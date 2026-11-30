@@ -1,16 +1,21 @@
 param(
     [ValidateSet('Test','Publish')][string]$Mode = 'Publish',
-    [string]$Dependencies = 'R:\Entwicklung\Dependencies',
+    [string]$Dependencies,
     [string]$OutputDirectory,
     [switch]$ExtractAll
 )
 $ErrorActionPreference = 'Stop'
 $projectRoot = Split-Path -Parent $PSScriptRoot
-$env:DOTNET_ROOT = Join-Path $Dependencies 'dotnet-10'
-$env:NUGET_PACKAGES = Join-Path $Dependencies 'nuget-packages'
 $env:DOTNET_CLI_TELEMETRY_OPTOUT = '1'
-$dotnet = Join-Path $env:DOTNET_ROOT 'dotnet.exe'
-if (-not (Test-Path -LiteralPath $dotnet)) { throw "Install the SDK selected by global.json under $env:DOTNET_ROOT" }
+if ($Dependencies) {
+    $env:DOTNET_ROOT = Join-Path $Dependencies 'dotnet-10'
+    $env:NUGET_PACKAGES = Join-Path $Dependencies 'nuget-packages'
+    $dotnet = Join-Path $env:DOTNET_ROOT 'dotnet.exe'
+    if (-not (Test-Path -LiteralPath $dotnet)) { throw "dotnet.exe not found at $dotnet" }
+} else {
+    $dotnet = (Get-Command dotnet -ErrorAction SilentlyContinue).Source
+    if (-not $dotnet) { throw 'dotnet not found in PATH' }
+}
 Push-Location $projectRoot
 try {
     if ($Mode -eq 'Test') {

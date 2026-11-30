@@ -36,6 +36,11 @@ namespace Claudestrap
                     LaunchRoblox(LaunchMode.Studio);
                     break;
 
+                case NextAction.LaunchRobloxDiagnostic:
+                    App.Logger.WriteLine(LOG_IDENT, "Opening Roblox without Claudestrap mods and FastFlags");
+                    LaunchRoblox(LaunchMode.Player, true);
+                    break;
+
                 default:
                     App.Logger.WriteLine(LOG_IDENT, "Closing");
                     App.Terminate(isUnfinishedInstall ? ErrorCode.ERROR_INSTALL_USEREXIT : ErrorCode.ERROR_SUCCESS);
@@ -226,7 +231,7 @@ namespace Claudestrap
             ProcessNextAction(dialog.CloseAction);
             return Task.CompletedTask;
         }
-        public static void LaunchRoblox(LaunchMode launchMode)
+        public static void LaunchRoblox(LaunchMode launchMode, bool diagnosticMode = false)
         {
             const string LOG_IDENT = "LaunchHandler::LaunchRoblox";
 
@@ -278,6 +283,13 @@ namespace Claudestrap
 
             App.Logger.WriteLine(LOG_IDENT, $"Live Roblox client detected: {robloxRunning}");
 
+            if (diagnosticMode && robloxRunning)
+            {
+                Frontend.ShowMessageBox("Close Roblox before starting diagnostics so its files can be restored safely.", MessageBoxImage.Warning);
+                App.Terminate();
+                return;
+            }
+
             bool multiInstanceEnabled = App.Settings.Prop.MultiInstanceLaunching && launchMode == LaunchMode.Player;
 
             if (App.Settings.Prop.ConfirmLaunches
@@ -325,7 +337,7 @@ namespace Claudestrap
             }
 
             App.Logger.WriteLine(LOG_IDENT, "Initializing bootstrapper");
-            App.Bootstrapper = new Bootstrapper(launchMode);
+            App.Bootstrapper = new Bootstrapper(launchMode, diagnosticMode);
 
             IBootstrapperDialog? dialog = null;
             if (!App.LaunchSettings.QuietFlag.Active)

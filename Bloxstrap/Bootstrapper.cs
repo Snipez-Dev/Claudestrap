@@ -16,8 +16,6 @@ using Microsoft.VisualBasic.Devices;
 using Strings = Claudestrap.Resources.Strings;
 using Microsoft.Win32;
 using Newtonsoft.Json.Linq;
-using SharpCompress.Archives;
-using SharpCompress.Common;
 using System;
 using System.Buffers;
 using System.Collections.Generic;
@@ -101,6 +99,7 @@ namespace Claudestrap
         private readonly CancellationTokenSource _cancelTokenSource = new();
         private readonly IAppData AppData;
         private readonly LaunchMode _launchMode;
+        private readonly bool _diagnosticMode;
 
         private string _launchCommandLine = App.LaunchSettings.RobloxLaunchArgs;
         private string _latestVersionGuid = null!;
@@ -154,9 +153,10 @@ namespace Claudestrap
 
         #region Constructor
 
-        public Bootstrapper(LaunchMode launchMode)
+        public Bootstrapper(LaunchMode launchMode, bool diagnosticMode = false)
         {
             _launchMode = launchMode;
+            _diagnosticMode = diagnosticMode;
 
             _fastZipEvents.FileFailure += (_, e) => throw e.Exception;
             _fastZipEvents.DirectoryFailure += (_, e) => throw e.Exception;
@@ -275,6 +275,13 @@ namespace Claudestrap
                 catch (Exception ex) { await HandleConnectionError(ex); }
             }
 
+            if (_diagnosticMode && _noConnection)
+            {
+                Frontend.ShowMessageBox("Diagnostics need a connection to restore the original Roblox files.", MessageBoxImage.Warning);
+                Dialog?.CloseBootstrapper();
+                return;
+            }
+
             if (!_noConnection)
             {
                 if ((AppData.State.VersionGuid != _latestVersionGuid || _mustUpgrade)
@@ -292,7 +299,7 @@ namespace Claudestrap
                         Path.Combine(_latestVersionDirectory, AppData.ExecutableName));
 
                 await ApplyModifications();
-                ApplyLockDefaultIfNeeded(LOG_IDENT);
+                if (!_diagnosticMode) ApplyLockDefaultIfNeeded(LOG_IDENT);
             }
 
             if (IsStudioLaunch) WindowsRegistry.RegisterStudio();
@@ -1256,7 +1263,7 @@ namespace Claudestrap
                 string metaPath = Path.Combine(backupDir, "brdf.json");
                 Directory.CreateDirectory(backupDir);
 
-                if (App.Settings.Prop?.Fullbright == false)
+                if (_diagnosticMode || App.Settings.Prop?.Fullbright == false)
                 {
                     RestoreFullBright(backupDir, metaPath, LOG_IDENT);
                     return;
@@ -1932,7 +1939,7 @@ namespace Claudestrap
             File.Delete(Path.Combine(Paths.Base, "ModManifest.txt"));
             Directory.CreateDirectory(Paths.Mods);
 
-            try
+            if (!_diagnosticMode) try
             {
                 await ApplySkyboxPatchToRobloxStorageAsync();
                 await EnsureSkyboxPackDownloadedAsync();
@@ -1945,10 +1952,10 @@ namespace Claudestrap
             }
 
             string modFontDir = Path.Combine(Paths.Mods, "content\\fonts\\families");
-            ApplyCustomFont(LOG_IDENT, modFontDir);
+            if (!_diagnosticMode) ApplyCustomFont(LOG_IDENT, modFontDir);
             var modFolderFiles = new List<string>();
 
-            foreach (string file in Directory.GetFiles(Paths.Mods, "*.*", SearchOption.AllDirectories))
+            foreach (string file in _diagnosticMode ? Array.Empty<string>() : Directory.GetFiles(Paths.Mods, "*.*", SearchOption.AllDirectories))
             {
                 if (_cancelTokenSource.IsCancellationRequested) return;
 
@@ -2001,6 +2008,7 @@ namespace Claudestrap
                 if (_cancelTokenSource.IsCancellationRequested) return;
                 var pkg = _versionPackageManifest.Find(x => x.Name == pkgName);
                 if (pkg is not null) { await DownloadPackage(pkg); ExtractPackage(pkg, files); }
+                else if (_diagnosticMode) throw new InvalidDataException($"Cannot restore Roblox package {pkgName} for diagnostics.");
             }
 
             App.State.Prop.ModManifest = modFolderFiles;

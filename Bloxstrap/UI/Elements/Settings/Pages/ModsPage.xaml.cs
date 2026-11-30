@@ -540,7 +540,9 @@ namespace Claudestrap.UI.Elements.Settings.Pages
 
                 foreach (var def in _previewSprites)
                 {
-                    if (def.W <= 0 || def.H <= 0) continue;
+                    if (def.W <= 0 || def.H <= 0 || def.X < 0 || def.Y < 0 ||
+                        def.X > sheetBmp.Width - def.W || def.Y > sheetBmp.Height - def.H)
+                        continue;
                     var rect = new Rectangle(def.X, def.Y, def.W, def.H);
 
                     if (string.Equals(def.Name, "roblox", StringComparison.OrdinalIgnoreCase) && customRoblox != null)

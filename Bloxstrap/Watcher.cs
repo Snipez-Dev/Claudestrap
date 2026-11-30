@@ -109,7 +109,8 @@ namespace Claudestrap
             if (!_lock.IsAcquired || _watcherData is null)
                 return;
 
-            ActivityWatcher?.Start();
+            if (ActivityWatcher is not null)
+                _ = RunActivityWatcherAsync();
 
             var diagnostics = App.Settings.Prop.CaptureHangDiagnostics
                 ? new ClientHangDiagnostics(_watcherData.LogFile) : null;
@@ -138,11 +139,24 @@ namespace Claudestrap
                 Process.Start(Paths.Process, "-settings -testmode");
         }
 
+        private async Task RunActivityWatcherAsync()
+        {
+            try
+            {
+                await ActivityWatcher!.StartAsync();
+            }
+            catch (Exception ex)
+            {
+                App.Logger.WriteException("Watcher::RunActivityWatcherAsync", ex);
+            }
+        }
+
         public void Dispose()
         {
             App.Logger.WriteLine("Watcher::Dispose", "Disposing Watcher");
 
             IntegrationWatcher?.Dispose();
+            ActivityWatcher?.Dispose();
             _notifyIcon?.Dispose();
             RichPresence?.Dispose();
 

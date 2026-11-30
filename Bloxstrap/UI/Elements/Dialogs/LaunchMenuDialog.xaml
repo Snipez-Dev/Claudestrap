@@ -420,6 +420,12 @@
                     <!-- Secondary actions : Studio / Clean / About -->
                     <StackPanel Orientation="Horizontal" HorizontalAlignment="Center" Margin="0,20,0,0">
                         <Button Style="{StaticResource SecondaryActionStyle}"
+                                Command="{Binding LaunchRobloxDiagnosticCommand, Mode=OneTime}"
+                                IsEnabled="{Binding IsLaunching, Converter={StaticResource InverseBooleanConverter}}"
+                                Content="Diagnose"
+                                ToolTip="Start once without client mods and FastFlags. Saved settings stay unchanged; skybox changes in Roblox storage may remain." />
+                        <Button Style="{StaticResource SecondaryActionStyle}"
+                                Margin="8,0,0,0"
                                 Command="{Binding LaunchRobloxStudioCommand, Mode=OneTime}"
                                 Content="Studio" />
                         <Button Style="{StaticResource SecondaryActionStyle}" Margin="8,0,0,0"

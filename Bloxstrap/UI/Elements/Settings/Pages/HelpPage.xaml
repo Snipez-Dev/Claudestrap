@@ -14,6 +14,13 @@
     <StackPanel>
         <TextBlock Text="Provides info on FFlags - Features." FontSize="13" />
 
+        <StackPanel Margin="0,12,0,0">
+            <TextBlock Text="Troubleshooting" FontSize="16" FontWeight="SemiBold" />
+            <TextBlock Text="Save a ZIP with the current Claudestrap log and version details. Sensitive log lines are removed. Review the ZIP before sharing it; nothing is sent automatically."
+                       Margin="0,4,0,8" TextWrapping="Wrap" />
+            <ui:Button Content="Export diagnostic ZIP" Click="ExportDiagnostics_Click" HorizontalAlignment="Left" />
+        </StackPanel>
+
         <Grid Margin="0,8,0,0" Height="578">
             <Grid.ColumnDefinitions>
                 <ColumnDefinition Width="*" />

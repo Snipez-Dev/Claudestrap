@@ -171,11 +171,11 @@ namespace Claudestrap.Integrations
             return Math.Max(countFromApi, countFromLogs);
         }
 
-        public async void Start()
+        public async Task StartAsync()
         {
             const string LOG_IDENT = "ActivityWatcher::Start";
 
-            FileInfo logFileInfo;
+            FileInfo? logFileInfo = null;
 
             if (string.IsNullOrEmpty(LogLocation))
             {
@@ -186,21 +186,23 @@ namespace Claudestrap.Integrations
 
                 App.Logger.WriteLine(LOG_IDENT, "Opening Roblox log file...");
 
-                while (true)
+                while (!IsDisposed)
                 {
                     logFileInfo = new DirectoryInfo(logDirectory)
                         .GetFiles()
                         .Where(x => x.Name.Contains("Player", StringComparison.OrdinalIgnoreCase)
                                  && x.CreationTime <= DateTime.Now)
                         .OrderByDescending(x => x.CreationTime)
-                        .First();
+                        .FirstOrDefault();
 
-                    if (logFileInfo.CreationTime.AddSeconds(15) > DateTime.Now)
+                    if (logFileInfo is not null && logFileInfo.CreationTime.AddSeconds(15) > DateTime.Now)
                         break;
 
-                    App.Logger.WriteLine(LOG_IDENT, $"Could not find recent enough log file, waiting... (newest is {logFileInfo.Name})");
                     await Task.Delay(750);
                 }
+
+                if (IsDisposed || logFileInfo is null)
+                    return;
 
                 LogLocation = logFileInfo.FullName;
             }

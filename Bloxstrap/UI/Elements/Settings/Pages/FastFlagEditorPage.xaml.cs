@@ -289,7 +289,6 @@ namespace Claudestrap.UI.Elements.Settings.Pages
                 App.FastFlags.LoadBackup(dialog.LoadBackup.SelectedValue.ToString(), dialog.ClearFlags.IsChecked);
             }
 
-            Thread.Sleep(1000);
             ReloadList();
             await LoadKnownFlagsAsync();
             UpdateExistsColumn();

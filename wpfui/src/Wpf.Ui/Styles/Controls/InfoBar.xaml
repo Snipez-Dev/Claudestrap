@@ -70,12 +70,12 @@
                                                   TextElement.FontSize="{TemplateBinding FontSize}"
                                                   TextElement.FontWeight="Bold" />
 
-                                <ContentPresenter Grid.Column="2"
-                                                  Margin="0"
-                                                  VerticalAlignment="{TemplateBinding VerticalContentAlignment}"
-                                                  Content="{TemplateBinding Message}"
-                                                  ScrollViewer.CanContentScroll="False"
-                                                  TextElement.FontSize="{TemplateBinding FontSize}" />
+                                <TextBlock Grid.Column="2"
+                                           Margin="0"
+                                           VerticalAlignment="{TemplateBinding VerticalContentAlignment}"
+                                           Text="{TemplateBinding Message}"
+                                           TextWrapping="Wrap"
+                                           FontSize="{TemplateBinding FontSize}" />
 
                                 <controls:Button x:Name="CloseButton"
                                                  Grid.Column="3"

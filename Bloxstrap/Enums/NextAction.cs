@@ -5,6 +5,7 @@ namespace Claudestrap.Enums
         Terminate,
         LaunchSettings,
         LaunchRoblox,
-        LaunchRobloxStudio
+        LaunchRobloxStudio,
+        LaunchRobloxDiagnostic
     }
 }

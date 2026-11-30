@@ -120,6 +120,8 @@ namespace Claudestrap.UI.ViewModels.Installer
 
         public ICommand LaunchRobloxCommand { get; }
 
+        public ICommand LaunchRobloxDiagnosticCommand { get; }
+
         public ICommand LaunchRobloxStudioCommand { get; }
 
         public ICommand LaunchAboutCommand { get; }
@@ -187,7 +189,8 @@ namespace Claudestrap.UI.ViewModels.Installer
         public LaunchMenuViewModel()
         {
             LaunchSettingsCommand = new RelayCommand(LaunchSettings);
-            LaunchRobloxCommand = new AsyncRelayCommand(LaunchRobloxAsync);
+            LaunchRobloxCommand = new AsyncRelayCommand(() => LaunchRobloxAsync());
+            LaunchRobloxDiagnosticCommand = new AsyncRelayCommand(() => LaunchRobloxAsync(true));
             LaunchRobloxStudioCommand = new RelayCommand(LaunchRobloxStudio);
             LaunchAboutCommand = new RelayCommand(LaunchAbout);
             CleanTracesCommand = new AsyncRelayCommand(CleanTracesAsync);
@@ -359,7 +362,7 @@ namespace Claudestrap.UI.ViewModels.Installer
 
         private void LaunchSettings() => CloseWindowRequest?.Invoke(this, NextAction.LaunchSettings);
 
-        private async Task LaunchRobloxAsync()
+        private async Task LaunchRobloxAsync(bool diagnosticMode = false)
         {
             var selected = SelectedAccountOption;
 
@@ -383,7 +386,7 @@ namespace Claudestrap.UI.ViewModels.Installer
                 App.LaunchSettings.RobloxLaunchArgs = result.Uri;
             }
 
-            CloseWindowRequest?.Invoke(this, NextAction.LaunchRoblox);
+            CloseWindowRequest?.Invoke(this, diagnosticMode ? NextAction.LaunchRobloxDiagnostic : NextAction.LaunchRoblox);
         }
 
         private void LaunchRobloxStudio() => CloseWindowRequest?.Invoke(this, NextAction.LaunchRobloxStudio);

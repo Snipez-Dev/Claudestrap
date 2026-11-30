@@ -1,8 +1,6 @@
 using CommunityToolkit.Mvvm.Input;
 using ICSharpCode.SharpZipLib.Zip;
 using Microsoft.Win32;
-using NAudio.Gui;
-using NAudio.Midi;
 using System;
 using System.Collections.ObjectModel;
 using System.Net.Http.Json;

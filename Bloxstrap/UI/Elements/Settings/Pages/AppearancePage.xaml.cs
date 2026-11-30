@@ -1,7 +1,4 @@
 using System;
-using System.IO;
-using System.Net.Http;
-using System.Threading.Tasks;
 using System.Windows;
 using System.Windows.Controls;
 using System.Windows.Media;
@@ -23,7 +20,6 @@ namespace Claudestrap.UI.Elements.Settings.Pages
 
             _appearanceViewModel = new AppearanceViewModel();
             DataContext = _appearanceViewModel;
-            _ = DownloadCustomThemeAsync();
         }
 
         #region Existing Theme Logic
@@ -99,33 +95,5 @@ namespace Claudestrap.UI.Elements.Settings.Pages
 
         #endregion
 
-        #region Custom Theme Download
-
-        private async Task DownloadCustomThemeAsync()
-        {
-            var url = "https://raw.githubusercontent.com/KloBraticc/ClaudestrapCustomThemes/main/Custom.xaml";
-            var destinationPath = Path.Combine(Paths.Base, "Custom.xaml");
-
-            try
-            {
-                if (!File.Exists(destinationPath))
-                {
-                    using var http = new HttpClient();
-                    var xaml = await http.GetStringAsync(url);
-
-                    Directory.CreateDirectory(Paths.Base);
-                    await File.WriteAllTextAsync(destinationPath, xaml);
-                }
-            }
-            catch (Exception ex)
-            {
-                Frontend.ShowMessageBox(
-                    $"Failed to download custom theme:\n{ex.Message}",
-                    MessageBoxImage.Warning
-                );
-            }
-        }
-
-        #endregion
     }
 }
