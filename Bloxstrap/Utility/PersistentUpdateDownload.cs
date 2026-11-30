@@ -20,7 +20,8 @@ public static class PersistentUpdateDownload
     }
 
     public static async Task<string> DownloadAsync(HttpClient client, Uri source, string cacheRoot, long size, string sha256,
-        Action<long, long>? progress = null, Action<string>? status = null, CancellationToken token = default)
+        Action<long, long>? progress = null, Action<string>? status = null, CancellationToken token = default,
+        Action<Exception>? fallbackError = null)
     {
         string directory = CacheDirectory(cacheRoot, sha256);
         Directory.CreateDirectory(directory);
@@ -48,7 +49,11 @@ public static class PersistentUpdateDownload
         if (OperatingSystem.IsWindows())
         {
             try { completed = await RunBitsAsync(source, bitsFile, size, sha256, progress, status, token); }
-            catch (BitsUnavailableException ex) { status?.Invoke("BITS unavailable; continuing with HTTP: " + ex.Message); }
+            catch (BitsUnavailableException ex)
+            {
+                fallbackError?.Invoke(ex);
+                status?.Invoke("Downloading update over HTTP...");
+            }
         }
         if (completed)
         {

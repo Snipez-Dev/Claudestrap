@@ -182,7 +182,7 @@ namespace Claudestrap.RobloxInterfaces
                 if (!resp.IsSuccessStatusCode)
                 {
                     App.Logger.WriteLine(logIdent, $"HTTP {(int)resp.StatusCode} from {ExploitsUrl}");
-                    return _executorsCache ?? new List<Executor>();
+                    return await AddKrypticAsync(_executorsCache ?? new List<Executor>(), forceRefresh).ConfigureAwait(false);
                 }
 
                 var body = await resp.Content.ReadAsStringAsync().ConfigureAwait(false);
@@ -192,25 +192,45 @@ namespace Claudestrap.RobloxInterfaces
                     .Where(e =>
                         !e.Hidden
                         && !string.IsNullOrWhiteSpace(e.Title)
+                        && !string.Equals(e.Title, KrypticAPI.ExecutorTitle, StringComparison.OrdinalIgnoreCase)
                         && string.Equals(e.Platform, WindowsPlatform, StringComparison.OrdinalIgnoreCase)
                         && !string.IsNullOrWhiteSpace(e.RbxVersion)
                         && e.RbxVersion.StartsWith("version-", StringComparison.OrdinalIgnoreCase))
                     .OrderBy(e => e.Title, StringComparer.OrdinalIgnoreCase)
                     .ToList();
 
-                _executorsCache = filtered;
+                _executorsCache = await AddKrypticAsync(filtered, forceRefresh).ConfigureAwait(false);
                 _executorsFetchedAt = DateTime.UtcNow;
                 return _executorsCache;
             }
             catch (Exception ex)
             {
                 App.Logger.WriteLine(logIdent, $"Failed: {ex.Message}");
-                return _executorsCache ?? new List<Executor>();
+                return await AddKrypticAsync(_executorsCache ?? new List<Executor>(), forceRefresh).ConfigureAwait(false);
             }
             finally
             {
                 ExecutorsLock.Release();
             }
+        }
+
+        private static async Task<List<Executor>> AddKrypticAsync(List<Executor> executors, bool forceRefresh)
+        {
+            var list = executors.Where(e => !string.Equals(e.Title, KrypticAPI.ExecutorTitle, StringComparison.OrdinalIgnoreCase)).ToList();
+            var kryptic = await KrypticAPI.GetSupportedVersionAsync(forceRefresh).ConfigureAwait(false);
+            if (kryptic is null)
+                return list;
+
+            var live = await GetCurrentVersionsAsync(forceRefresh).ConfigureAwait(false);
+            list.Add(new Executor
+            {
+                Title = KrypticAPI.ExecutorTitle,
+                Version = kryptic.Release,
+                RbxVersion = kryptic.VersionGuid,
+                UpdateStatus = string.Equals(kryptic.VersionGuid, live?.Windows, StringComparison.OrdinalIgnoreCase),
+                Platform = WindowsPlatform
+            });
+            return list.OrderBy(e => e.Title, StringComparer.OrdinalIgnoreCase).ToList();
         }
 
         /// <summary>
@@ -231,6 +251,9 @@ namespace Claudestrap.RobloxInterfaces
         /// </summary>
         public static async Task<string?> ResolveSupportedVersionGuidAsync(string executorTitle, bool forceRefresh = false)
         {
+            if (string.Equals(executorTitle, KrypticAPI.ExecutorTitle, StringComparison.OrdinalIgnoreCase))
+                return await KrypticAPI.GetSupportedVersionGuidAsync(forceRefresh).ConfigureAwait(false);
+
             var executor = await FindExecutorAsync(executorTitle, forceRefresh).ConfigureAwait(false);
             if (executor == null)
                 return null;

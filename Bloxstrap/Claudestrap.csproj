@@ -9,11 +9,11 @@
 		<UseWPF>true</UseWPF>
 		<UseWindowsForms>True</UseWindowsForms>
 		<ApplicationIcon>Claudestrap.ico</ApplicationIcon>
-		<Version>1.2.2</Version>
-		<InformationalVersion Condition="'$(ClaudestrapUpdateChannel)' != 'upstream'">1.2.2-local</InformationalVersion>
-		<InformationalVersion Condition="'$(ClaudestrapUpdateChannel)' == 'upstream'">1.2.2</InformationalVersion>
+		<Version>1.2.3</Version>
+		<InformationalVersion Condition="'$(ClaudestrapUpdateChannel)' != 'upstream'">1.2.3-local</InformationalVersion>
+		<InformationalVersion Condition="'$(ClaudestrapUpdateChannel)' == 'upstream'">1.2.3</InformationalVersion>
 		<ClaudestrapUpdateChannel Condition="'$(ClaudestrapUpdateChannel)' == ''">local</ClaudestrapUpdateChannel>
-		<FileVersion>1.2.2</FileVersion>
+		<FileVersion>1.2.3</FileVersion>
 		<ApplicationManifest>app.manifest</ApplicationManifest>
 		<AllowUnsafeBlocks>true</AllowUnsafeBlocks>
 		<RootNamespace>Claudestrap</RootNamespace>

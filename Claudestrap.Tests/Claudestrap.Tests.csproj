@@ -29,6 +29,7 @@
     <Compile Include="..\Bloxstrap\Utility\UpdateHandoff.cs" Link="Source\UpdateHandoff.cs" />
     <Compile Include="..\Bloxstrap\Utility\FastFlagSupportCatalog.cs" Link="Source\FastFlagSupportCatalog.cs" />
     <Compile Include="..\Bloxstrap\Utility\DiagnosticBundle.cs" Link="Source\DiagnosticBundle.cs" />
+    <Compile Include="..\Bloxstrap\RobloxInterfaces\KrypticAPI.cs" Link="Source\KrypticAPI.cs" />
     <Compile Include="..\Bloxstrap\Utility\RestartArguments.cs" Link="Source\RestartArguments.cs" />
     <Compile Include="..\Bloxstrap\Utility\PersistentUpdateDownload.cs" Link="Source\PersistentUpdateDownload.cs" />
     <EmbeddedResource Include="..\Bloxstrap\Resources\UpdateDownload.ps1" LogicalName="Claudestrap.Resources.UpdateDownload.ps1" />

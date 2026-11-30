@@ -527,7 +527,9 @@ namespace Claudestrap
                     return;
                 }
 
-                App.Logger.WriteLine(LOG_IDENT, $"Sync enabled. Resolving version for '{executorTitle}' via WEAO.");
+                string source = string.Equals(executorTitle, KrypticAPI.ExecutorTitle, StringComparison.OrdinalIgnoreCase)
+                    ? "Kryptic API" : "WEAO";
+                App.Logger.WriteLine(LOG_IDENT, $"Sync enabled. Resolving version for '{executorTitle}' via {source}.");
 
                 var supportedGuid = await Claudestrap.RobloxInterfaces.WeaoAPI
                     .ResolveSupportedVersionGuidAsync(executorTitle, forceRefresh: true)
@@ -536,7 +538,7 @@ namespace Claudestrap
                 if (string.IsNullOrWhiteSpace(supportedGuid))
                 {
                     App.Logger.WriteLine(LOG_IDENT,
-                        $"WEAO returned no usable version for '{executorTitle}'. Falling back to live Roblox guid '{_latestVersionGuid}'.");
+                        $"{source} returned no usable version for '{executorTitle}'. Falling back to live Roblox guid '{_latestVersionGuid}'.");
                     return;
                 }
 

@@ -256,7 +256,8 @@ public static class GithubUpdater
 
             string downloaded = await PersistentUpdateDownload.DownloadAsync(http, url, Path.Combine(Paths.Cache, "Updates"), size, digest[7..],
                 (received, total) => progress?.SetProgress(received, total),
-                status => progress?.SetStatus(status, indeterminate: true));
+                status => progress?.SetStatus(status, indeterminate: true),
+                fallbackError: ex => App.Logger.WriteException("GitHubUpdater::BITS fallback", ex));
             progress?.SetStatus("Installing and checking startup...", indeterminate: true);
             await ExecutableUpdate.ApplyAsync(downloaded, currentExe,
                 path => UpdateHandoff.StartAndConfirmAsync(path, RestartArguments.Clean(App.LaunchSettings.Args)));

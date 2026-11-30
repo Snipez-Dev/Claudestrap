@@ -69,6 +69,8 @@ the executor catches up, Claudestrap moves you forward automatically.
 It's off by default, and it only decides which Roblox version gets installed —
 Claudestrap doesn't run or contain any executor itself.
 
+Most executor versions come from WEAO. Kryptic uses its own version API.
+
 ### Everything else
 
 - **Discord Rich Presence** — show what you're playing, with a join button
