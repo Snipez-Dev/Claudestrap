@@ -20,6 +20,7 @@ namespace Claudestrap.UI.Elements.Crosshair
 
         private Image _imageCrosshair;
         private MediaElement _gifCrosshair;
+        private Point? _lastCenter;
 
         public CrosshairWindow(ModsViewModel vm)
         {
@@ -93,9 +94,15 @@ namespace Claudestrap.UI.Elements.Crosshair
         {
             if (!IsLoaded) return;
 
-            if (IsRobloxForeground())
+            if (RobloxForeground.IsActive())
             {
                 if (!IsVisible) Show();
+
+                if (RobloxForeground.TryGetClientCenter(out var center) && center != _lastCenter)
+                {
+                    _lastCenter = center;
+                    UpdateCrosshair();
+                }
             }
             else
             {
@@ -103,22 +110,6 @@ namespace Claudestrap.UI.Elements.Crosshair
             }
         }
 
-        private static bool IsRobloxForeground()
-        {
-            IntPtr hwnd = GetForegroundWindow();
-            if (hwnd == IntPtr.Zero) return false;
-
-            GetWindowThreadProcessId(hwnd, out uint pid);
-            try
-            {
-                var proc = System.Diagnostics.Process.GetProcessById((int)pid);
-                return proc.ProcessName.Equals("RobloxPlayerBeta", StringComparison.OrdinalIgnoreCase);
-            }
-            catch
-            {
-                return false;
-            }
-        }
 
         private void UpdateCrosshair()
         {
@@ -127,14 +118,11 @@ namespace Claudestrap.UI.Elements.Crosshair
             double centerX = Width / 2.0;
             double centerY = Height / 2.0;
 
-            if (IsRobloxForeground())
+            if (IsLoaded && _lastCenter is Point px)
             {
-                IntPtr hwnd = GetForegroundWindow();
-                if (hwnd != IntPtr.Zero && GetWindowRect(hwnd, out RECT rect))
-                {
-                    centerX = rect.Left + (rect.Right - rect.Left) / 2.0 - Left;
-                    centerY = rect.Top + (rect.Bottom - rect.Top) / 2.0 - Top;
-                }
+                var pos = CrosshairCanvas.PointFromScreen(px);
+                centerX = pos.X;
+                centerY = pos.Y;
             }
 
             double scale = 0.75;
@@ -143,12 +131,10 @@ namespace Claudestrap.UI.Elements.Crosshair
             double thickness = Math.Max(1, _viewModel.CrosshairThickness * scale);
             double opacity = Math.Clamp(_viewModel.CursorOpacity, 0.05, 1.0);
 
-            var mainBrush = new SolidColorBrush(
-                (Color)ColorConverter.ConvertFromString(_viewModel.CursorColorHex))
+            var mainBrush = new SolidColorBrush(ParseColor(_viewModel.CursorColorHex, Colors.Lime))
             { Opacity = opacity };
 
-            var outlineBrush = new SolidColorBrush(
-                (Color)ColorConverter.ConvertFromString(_viewModel.CursorOutlineColorHex))
+            var outlineBrush = new SolidColorBrush(ParseColor(_viewModel.CursorOutlineColorHex, Colors.Black))
             { Opacity = opacity };
 
             switch (_viewModel.SelectedShape)
@@ -249,6 +235,12 @@ namespace Claudestrap.UI.Elements.Crosshair
             }
         }
 
+        private static Color ParseColor(string hex, Color fallback)
+        {
+            try { return (Color)ColorConverter.ConvertFromString(hex); }
+            catch (FormatException) { return fallback; }
+        }
+
         private static BitmapImage LoadBitmap(string path)
         {
             var bmp = new BitmapImage();
@@ -323,18 +315,7 @@ namespace Claudestrap.UI.Elements.Crosshair
 
         [DllImport("user32.dll")] private static extern int GetWindowLong(IntPtr hwnd, int index);
         [DllImport("user32.dll")] private static extern int SetWindowLong(IntPtr hwnd, int index, int newStyle);
-        [DllImport("user32.dll")] private static extern IntPtr GetForegroundWindow();
-        [DllImport("user32.dll")] private static extern uint GetWindowThreadProcessId(IntPtr hWnd, out uint pid);
-        [DllImport("user32.dll")] private static extern bool GetWindowRect(IntPtr hWnd, out RECT rect);
         [DllImport("user32.dll")] private static extern bool SetProcessDpiAwarenessContext(IntPtr dpiContext);
 
-        [StructLayout(LayoutKind.Sequential)]
-        private struct RECT
-        {
-            public int Left;
-            public int Top;
-            public int Right;
-            public int Bottom;
-        }
     }
 }

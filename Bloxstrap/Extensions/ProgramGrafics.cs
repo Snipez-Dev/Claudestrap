@@ -28,10 +28,19 @@ namespace RobloxLightingOverlay
 
     public static class RobloxWindow
     {
+        static Process cached;
+
         public static bool TryGet(out RECT r)
         {
             r = new RECT();
-            var p = Process.GetProcessesByName("RobloxPlayerBeta").FirstOrDefault();
+            if (cached == null || cached.HasExited)
+            {
+                cached?.Dispose();
+                cached = Claudestrap.Utility.RobloxProcessDetector.GetLivePlayerProcesses().FirstOrDefault();
+            }
+
+            var p = cached;
+            p?.Refresh();
             if (p == null || p.MainWindowHandle == IntPtr.Zero) return false;
 
             GetWindowRect(p.MainWindowHandle, out r);
@@ -82,8 +91,7 @@ namespace RobloxLightingOverlay
         int dynamicScale = 1;
 
         static readonly Random rng = new Random();
-        Stopwatch timer = Stopwatch.StartNew();
-        double last;
+        readonly System.Windows.Threading.DispatcherTimer renderTimer = new() { Interval = TimeSpan.FromMilliseconds(200) };
 
         public FxOverlay()
         {
@@ -100,17 +108,20 @@ namespace RobloxLightingOverlay
             Loaded += (_, __) =>
             {
                 ClickThrough();
-                CompositionTarget.Rendering += OnRender;
+                renderTimer.Tick += OnRender;
+                renderTimer.Start();
             };
+            Closed += (_, __) => renderTimer.Stop();
         }
 
         void OnRender(object sender, EventArgs e)
         {
-            double now = timer.Elapsed.TotalSeconds;
-            double dt = now - last;
-            last = now;
-            if (dt <= 0 || dt > 0.1) dt = 1.0 / 60.0;
-            RenderFrame(dt);
+            var s = OverlayManager.UI?.Settings;
+            bool any = s != null && (s.Glow || s.Vignette || s.FilmGrain);
+
+            renderTimer.Interval = TimeSpan.FromMilliseconds(any && (s.FilmGrain || s.AutoExposure) ? 50 : 200);
+            Visibility = any ? Visibility.Visible : Visibility.Hidden;
+            if (any) RenderFrame();
         }
 
         void UpdateDynamicResolution(FxSettings s)
@@ -129,18 +140,19 @@ namespace RobloxLightingOverlay
             dynamicScale = Math.Clamp(dynamicScale, s.MinScale, s.MaxScale);
         }
 
-        unsafe void RenderFrame(double dt)
+        unsafe void RenderFrame()
         {
             var s = OverlayManager.UI?.Settings;
             if (s == null || !RobloxWindow.TryGet(out var r)) return;
 
-            Left = r.Left; Top = r.Top;
-            Width = r.Right - r.Left;
-            Height = r.Bottom - r.Top;
+            var dpi = VisualTreeHelper.GetDpi(this);
+            Left = r.Left / dpi.DpiScaleX; Top = r.Top / dpi.DpiScaleY;
+            Width = (r.Right - r.Left) / dpi.DpiScaleX;
+            Height = (r.Bottom - r.Top) / dpi.DpiScaleY;
 
             UpdateDynamicResolution(s);
 
-            int scale = dynamicScale;
+            int scale = Math.Max(dynamicScale, s.FilmGrain ? 2 : 4);
             int w = Math.Max(1, (int)Width / scale);
             int h = Math.Max(1, (int)Height / scale);
 

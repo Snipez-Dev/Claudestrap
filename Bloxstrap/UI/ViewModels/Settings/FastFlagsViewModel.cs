@@ -179,7 +179,12 @@ namespace Claudestrap.UI.ViewModels.Settings
         public bool LockDefault
         {
             get => App.Settings.Prop.LockDefault;
-            set => App.Settings.Prop.LockDefault = value;
+            set
+            {
+                App.Settings.Prop.LockDefault = value;
+                System.Windows.Application.Current.Windows.OfType<Claudestrap.UI.Elements.Settings.MainWindow>()
+                    .FirstOrDefault()?.UpdateFastFlagEditorVisibility();
+            }
         }
 
         private static readonly string[] LODLevels = { "L0", "L12", "L23", "L34" };
@@ -1030,6 +1035,8 @@ namespace Claudestrap.UI.ViewModels.Settings
                 OnPropertyChanged(nameof(DisablePostFX));
                 OnPropertyChanged(nameof(TaskSchedulerAvoidingSleep));
                 OnPropertyChanged(nameof(DisablePlayerShadows));
+                OnPropertyChanged(nameof(LowPolyMeshes));
+                OnPropertyChanged(nameof(SelectedTextureQuality));
                 OnPropertyChanged(nameof(SelectedMSAALevel));
                 OnPropertyChanged(nameof(SelectedLightingMode));
                 OnPropertyChanged(nameof(MinGrassDistance));

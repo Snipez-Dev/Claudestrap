@@ -62,11 +62,12 @@ namespace Claudestrap.UI.ViewModels.Settings
             _ = SafeRefreshAsync();
             _timer = new DispatcherTimer
             {
-                Interval = TimeSpan.FromSeconds(30)
+                Interval = TimeSpan.FromMinutes(10)
             };
             _timer.Tick += Timer_Tick;
-            _timer.Start();
         }
+
+        public void SetActive(bool active) => _timer.IsEnabled = active;
 
         private async void Timer_Tick(object? sender, EventArgs e)
         {

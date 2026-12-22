@@ -54,14 +54,11 @@ namespace Claudestrap.UI.ViewModels.Settings
             }
         }
 
-        private bool _exclusiveFullscreen;
-
         public bool ExclusiveFullscreen
         {
-            get => _exclusiveFullscreen;
+            get => App.Settings.Prop.ExclusiveFullscreen;
             set
             {
-                _exclusiveFullscreen = value;
                 App.Settings.Prop.ExclusiveFullscreen = value;
 
                 if (value)
@@ -199,22 +196,10 @@ namespace Claudestrap.UI.ViewModels.Settings
             set => App.Settings.Prop.IsBetterServersEnabled = value;
         }
 
-        public bool OverClockCPU
-        {
-            get => App.Settings.Prop.OverClockCPU;
-            set => App.Settings.Prop.OverClockCPU = value;
-        }
-
         public bool IsGameEnabled
         {
             get => App.Settings.Prop.IsGameEnabled;
             set => App.Settings.Prop.IsGameEnabled = value;
-        }
-
-        public bool OverClockGPU
-        {
-            get => App.Settings.Prop.OverClockGPU;
-            set => App.Settings.Prop.OverClockGPU = value;
         }
 
         public bool OptimizeRoblox

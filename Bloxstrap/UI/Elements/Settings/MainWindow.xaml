@@ -334,7 +334,7 @@
                     <ui:NavigationSeparator />
                     <ui:NavigationItem Content="Configuration" IsEnabled="False" Opacity="0.6" />
                     <ui:NavigationItem Content="FastFlag Settings" Icon="Settings28" Tag="SettingsChat24" PageType="{x:Type pages:FastFlagsPage}" />
-                    <ui:NavigationItem x:Name="FastFlagEditorNavItem" Content="FastFlag Editor" Icon="Flag28" Tag="Flag20" PageType="{x:Type pages:FastFlagEditorPage}" Visibility="{Binding IsFastFlagEditorVisible, Converter={StaticResource BooleanToVisibilityConverter}}" />
+                    <ui:NavigationItem x:Name="FastFlagEditorNavItem" Content="FastFlag Editor" Icon="Flag28" Tag="Flag20" PageType="{x:Type pages:FastFlagEditorPage}" />
                     <ui:NavigationItem Content="Global" Icon="GlobeLocation20" Tag="Globe20" PageType="{x:Type pages:GBSEditorPage}" />
                     <ui:NavigationItem Content="{x:Static resources:Strings.Menu_Mods_Title}" Icon="WrenchScrewdriver20" Tag="Wrench24" PageType="{x:Type pages:ModsPage}" />
                     <ui:NavigationSeparator />
@@ -378,8 +378,7 @@
                 PlaceholderText="Search..."
                 TextChanged="GlobalSearchBox_TextChanged"
                 ClearButtonEnabled="True"
-                Icon="Search24"
-                Visibility="{Binding ShowSearchBox, Converter={StaticResource BoolToVisibilityConverter}}" />
+                Icon="Search24" />
                     </StackPanel>
 
                     <ui:InfoBar Margin="0,0,28,0"

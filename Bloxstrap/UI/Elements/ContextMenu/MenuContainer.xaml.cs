@@ -37,8 +37,6 @@ namespace Claudestrap.UI.Elements.ContextMenu
         [DllImport("kernel32.dll")]
         private static extern bool SetProcessWorkingSetSize(IntPtr proc, UIntPtr min, UIntPtr max);
 
-        private DispatcherTimer memoryCleanTimer;
-
         private ActivityWatcher? _activityWatcher => _watcher.ActivityWatcher;
 
         private ServerInformation? _serverInformationWindow;
@@ -58,7 +56,6 @@ namespace Claudestrap.UI.Elements.ContextMenu
 
         private TimeSpan playTime = TimeSpan.Zero;
         private DispatcherTimer playTimer;
-        private Watcher watcher;
 
         private static string TrimWithThreeDots(string text, int maxChars = 18)
         {
@@ -121,7 +118,7 @@ namespace Claudestrap.UI.Elements.ContextMenu
             closestServerTimer = new DispatcherTimer { Interval = TimeSpan.FromSeconds(10) };
             closestServerTimer.Tick += async (_, _) =>
             {
-                if (_activityWatcher?.InGame == true)
+                if (_activityWatcher?.InGame == true && ContextMenu.IsOpen)
                     await UpdateClosestServerMenuItemText();
             };
             closestServerTimer.Start();
@@ -299,7 +296,7 @@ namespace Claudestrap.UI.Elements.ContextMenu
         {
             memoryTimer = new DispatcherTimer
             {
-                Interval = TimeSpan.FromSeconds(2)
+                Interval = TimeSpan.FromSeconds(1)
             };
             memoryTimer.Tick += MemoryTimer_Tick;
             memoryTimer.Start();
@@ -307,12 +304,16 @@ namespace Claudestrap.UI.Elements.ContextMenu
 
         private void MemoryTimer_Tick(object? sender, EventArgs e)
         {
+            if (!ContextMenu.IsOpen) return;
+
             try
             {
-                var ClaudestrapProcess = Process.GetProcessesByName("Claudestrap").FirstOrDefault();
-                long ClaudestrapMemory = ClaudestrapProcess?.WorkingSet64 ?? 0;
-                var robloxProcesses = Process.GetProcessesByName("RobloxPlayerBeta");
-                long robloxMemory = robloxProcesses.Sum(p => p.WorkingSet64);
+                long robloxMemory = 0;
+                foreach (int pid in RobloxProcessDetector.GetPlayerProcessIds())
+                {
+                    using var p = Process.GetProcessById(pid);
+                    robloxMemory += p.WorkingSet64;
+                }
 
                 Dispatcher.Invoke(() =>
                 {

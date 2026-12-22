@@ -442,10 +442,6 @@ namespace Claudestrap
                 Dispatcher.BeginInvoke(DispatcherPriority.ContextIdle, new Action(InitializeOptionalIntegrations));
                 if (Settings?.Prop?.WPFSoftwareRender == true)
                 {
-                    HardwareAcceleration.DisableAllAnimations();
-                    HardwareAcceleration.FreeMemory();
-                    HardwareAcceleration.OptimizeVisualRendering();
-                    HardwareAcceleration.DisableTransparencyEffects();
                     HardwareAcceleration.MinimizeMemoryFootprint();
                 }
 

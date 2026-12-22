@@ -19,6 +19,16 @@ namespace Claudestrap
 
         public readonly IntegrationWatcher? IntegrationWatcher;
 
+        public static bool NeedsActivity
+        {
+            get
+            {
+                var s = App.Settings.Prop;
+                return s.EnableActivityTracking || s.Crosshair || s.OverlaysEnabled || s.MotionBlurOverlay
+                    || s.IngameChatDiscord || (s.UsePlaceId && s.InGameResolution is not null);
+            }
+        }
+
         public Watcher()
         {
             const string LOG_IDENT = "Watcher";
@@ -50,11 +60,13 @@ namespace Claudestrap
             if (_watcherData is null)
                 throw new Exception("Watcher data is invalid");
 
-            if (App.Settings.Prop.EnableActivityTracking)
+            if (NeedsActivity)
             {
                 ActivityWatcher = new(_watcherData.LogFile);
 
-                if (App.Settings.Prop.UseDisableAppPatch)
+                bool tracking = App.Settings.Prop.EnableActivityTracking;
+
+                if (tracking && App.Settings.Prop.UseDisableAppPatch)
                 {
                     ActivityWatcher.OnAppClose += delegate
                     {
@@ -63,7 +75,7 @@ namespace Claudestrap
                     };
                 }
 
-                if (App.Settings.Prop.UseDiscordRichPresence)
+                if (tracking && App.Settings.Prop.UseDiscordRichPresence)
                     RichPresence = new(ActivityWatcher);
 
 

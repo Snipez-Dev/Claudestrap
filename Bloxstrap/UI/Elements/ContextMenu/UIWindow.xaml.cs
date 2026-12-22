@@ -39,6 +39,9 @@ namespace Claudestrap.UI.Elements.Overlay
         private double _lastAppliedBrightness = App.Settings.Prop.Brightness;
 
         private Border _darkOverlay;
+        private readonly StackPanel _panel;
+        private readonly DispatcherTimer _visibilityTimer;
+        private bool _rendering;
         private Border _brightOverlay;
 
         private string _serverIp;
@@ -97,41 +100,39 @@ namespace Claudestrap.UI.Elements.Overlay
             root.Children.Add(_darkOverlay);
             root.Children.Add(_brightOverlay);
 
-            var panel = new StackPanel
+            _panel = new StackPanel
             {
-                Orientation = Orientation.Vertical,
-                Margin = new Thickness(SystemParameters.PrimaryScreenWidth - 260 - -95, 10, 0, 0)
+                Orientation = Orientation.Vertical
             };
 
             if (_showFPS)
             {
                 _fpsTextBlock = CreateTextBlock(Brushes.Lime);
-                panel.Children.Add(_fpsTextBlock);
+                _panel.Children.Add(_fpsTextBlock);
             }
 
             if (_showPing)
             {
                 _pingTextBlock = CreateTextBlock(Brushes.LightSkyBlue);
-                panel.Children.Add(_pingTextBlock);
+                _panel.Children.Add(_pingTextBlock);
             }
 
             if (_showLocation)
             {
                 _locationTextBlock = CreateTextBlock(Brushes.LightGreen);
                 _locationTextBlock.Text = _serverLocation;
-                panel.Children.Add(_locationTextBlock);
+                _panel.Children.Add(_locationTextBlock);
             }
 
             if (_showTime)
             {
                 _timeTextBlock = CreateTextBlock(Brushes.Cyan);
-                panel.Children.Add(_timeTextBlock);
+                _panel.Children.Add(_timeTextBlock);
             }
 
-            root.Children.Add(panel);
+            root.Children.Add(_panel);
             Content = root;
 
-            CompositionTarget.Rendering += OnRendering;
 
             _updateTimer = new DispatcherTimer
             {
@@ -146,7 +147,16 @@ namespace Claudestrap.UI.Elements.Overlay
                 ApplyBrightness();
             };
 
-            Closing += (_, __) => CompositionTarget.Rendering -= OnRendering;
+            _visibilityTimer = new DispatcherTimer { Interval = TimeSpan.FromMilliseconds(250) };
+            _visibilityTimer.Tick += (_, __) => UpdateVisibility();
+            _visibilityTimer.Start();
+
+            Closing += (_, __) =>
+            {
+                _visibilityTimer.Stop();
+                _updateTimer.Stop();
+                SetRendering(false);
+            };
         }
 
         public double Brightness
@@ -165,8 +175,46 @@ namespace Claudestrap.UI.Elements.Overlay
             }
         }
 
+        private void SetRendering(bool on)
+        {
+            if (on == _rendering) return;
+            _rendering = on;
+
+            if (on) CompositionTarget.Rendering += OnRendering;
+            else CompositionTarget.Rendering -= OnRendering;
+        }
+
+        private void UpdateLayoutForBrightness()
+        {
+            bool full = _brightness != DefaultBrightness;
+            double x = SystemParameters.PrimaryScreenWidth - 165;
+
+            _panel.Margin = full ? new Thickness(x, 10, 0, 0) : new Thickness(0);
+            Left = full ? 0 : x;
+            Top = full ? 0 : 10;
+            Width = full ? SystemParameters.PrimaryScreenWidth : 165;
+            Height = full ? SystemParameters.PrimaryScreenHeight : 110;
+        }
+
+        private void UpdateVisibility()
+        {
+            if (Math.Abs(App.Settings.Prop.Brightness - _lastAppliedBrightness) > 0.01)
+            {
+                _lastAppliedBrightness = App.Settings.Prop.Brightness;
+                Brightness = _lastAppliedBrightness;
+            }
+
+            bool active = RobloxForeground.IsActive();
+            if (active && !IsVisible) Show();
+            else if (!active && IsVisible) Hide();
+
+            SetRendering(_showFPS && active);
+        }
+
         private void ApplyBrightness()
         {
+            UpdateLayoutForBrightness();
+
             if (_brightness == DefaultBrightness)
             {
                 _darkOverlay.Opacity = 0;
@@ -190,38 +238,19 @@ namespace Claudestrap.UI.Elements.Overlay
 
         private void OnRendering(object sender, EventArgs e)
         {
-            if (_showFPS)
-            {
-                _frames++;
-                if (_fpsStopwatch.ElapsedMilliseconds >= 1000)
-                {
-                    _fps = _frames;
-                    _frames = 0;
-                    _fpsStopwatch.Restart();
-                    _fpsTextBlock.Text = $"FPS: {_fps}";
-                }
-            }
+            _frames++;
+            if (_fpsStopwatch.ElapsedMilliseconds < 1000) return;
 
-            if (Math.Abs(App.Settings.Prop.Brightness - _lastAppliedBrightness) > 0.01)
-            {
-                _lastAppliedBrightness = App.Settings.Prop.Brightness;
-                Brightness = _lastAppliedBrightness;
-            }
-
-            if (!IsRobloxForeground())
-            {
-                if (IsVisible) Hide();
-            }
-            else if (!IsVisible)
-            {
-                Show();
-            }
+            _fps = _frames;
+            _frames = 0;
+            _fpsStopwatch.Restart();
+            _fpsTextBlock.Text = $"FPS: {_fps}";
         }
 
         private async Task UpdateStatsAsync()
         {
             if (_showTime)
-                _timeTextBlock.Text = DateTime.Now.ToString("h:mm tt");
+                _timeTextBlock.Text = DateTime.Now.ToShortTimeString();
 
             if (!_showPing) return;
 
@@ -323,21 +352,7 @@ namespace Claudestrap.UI.Elements.Overlay
             SetWindowLong(hwnd, -20, style | 0x20 | 0x80);
         }
 
-        private static bool IsRobloxForeground()
-        {
-            IntPtr hwnd = GetForegroundWindow();
-            GetWindowThreadProcessId(hwnd, out uint pid);
 
-            try
-            {
-                return Process.GetProcessById((int)pid)
-                    .ProcessName.Equals("RobloxPlayerBeta", StringComparison.OrdinalIgnoreCase);
-            }
-            catch { return false; }
-        }
-
-        [DllImport("user32.dll")] private static extern IntPtr GetForegroundWindow();
-        [DllImport("user32.dll")] private static extern uint GetWindowThreadProcessId(IntPtr hWnd, out uint lpdwProcessId);
         [DllImport("user32.dll")] private static extern int GetWindowLong(IntPtr hWnd, int nIndex);
         [DllImport("user32.dll")] private static extern int SetWindowLong(IntPtr hWnd, int nIndex, int dwNewLong);
 

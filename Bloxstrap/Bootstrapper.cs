@@ -83,9 +83,6 @@ namespace Claudestrap
         #region Native Methods
 
         [DllImport("kernel32.dll", SetLastError = true)]
-        private static extern bool SetProcessWorkingSetSize(IntPtr handle, IntPtr min, IntPtr max);
-
-        [DllImport("kernel32.dll", SetLastError = true)]
         private static extern bool SetPriorityClass(IntPtr handle, uint priorityClass);
 
         private const uint PROCESS_MODE_BACKGROUND_BEGIN = 0x00100000;
@@ -145,7 +142,8 @@ namespace Claudestrap
 
         public IBootstrapperDialog? Dialog = null;
         public bool IsStudioLaunch => _launchMode != LaunchMode.Player;
-        private bool _mustUpgrade => string.IsNullOrEmpty(AppData.State.VersionGuid)
+        private bool _forceReinstall => App.State.Prop.ForceReinstall && !IsStudioLaunch;
+        private bool _mustUpgrade => _forceReinstall || string.IsNullOrEmpty(AppData.State.VersionGuid)
                                        || !IsClientInstalled(AppData.Directory);
 
         private bool IsClientInstalled(string dir) => IsStudioLaunch
@@ -863,7 +861,7 @@ namespace Claudestrap
 
         private async Task LaunchWatcherIfNeeded(string logFileName, List<int> autoclosePids)
         {
-            bool needWatcher = (App.Settings?.Prop.EnableActivityTracking ?? false)
+            bool needWatcher = Watcher.NeedsActivity
                 || (App.Settings?.Prop.CaptureHangDiagnostics ?? false)
                 || autoclosePids.Count > 0
                 || RobloxMemoryCleaner.IntervalSeconds > 0
@@ -1029,7 +1027,6 @@ namespace Claudestrap
                                 optimizedPids.Add(proc.Id);
                             }
 
-                            SetProcessWorkingSetSize(proc.Handle, (IntPtr)(-1), (IntPtr)(-1));
                             await MonitorProcessCpu(proc, cpuCounters, token);
                         }
                         catch (Exception ex) when (!token.IsCancellationRequested)
@@ -1071,7 +1068,8 @@ namespace Claudestrap
             int cores = Environment.ProcessorCount;
             long affinityMask = cores >= 64 ? -1L : (1L << cores) - 1;
 
-            Safe(() => process.ProcessorAffinity = (IntPtr)affinityMask, "set CPU affinity");
+            if (App.Settings.Prop.SelectedCpuPriority is null or "" or "Automatic")
+                Safe(() => process.ProcessorAffinity = (IntPtr)affinityMask, "set CPU affinity");
 
             ulong totalMem = new ComputerInfo().TotalPhysicalMemory;
             long maxWS = totalMem switch
@@ -1411,7 +1409,13 @@ namespace Claudestrap
 
             try
             {
-                if (!App.Settings.Prop.UpdateRoblox)
+                if (!App.Settings.Prop.UpdateRoblox && _forceReinstall && !string.IsNullOrEmpty(AppData.State.VersionGuid))
+                {
+                    _latestVersionGuid = AppData.State.VersionGuid;
+                    _latestVersionDirectory = AppData.Directory;
+                    await LoadPackageManifestAsync();
+                }
+                else if (!App.Settings.Prop.UpdateRoblox && !_forceReinstall)
                 {
                     SetStatus(Strings.Bootstrapper_Status_CancelUpgrade);
                     await Task.Delay(250, ct).ConfigureAwait(false);
@@ -1555,6 +1559,8 @@ namespace Claudestrap
                 if (!IsClientInstalled(_latestVersionDirectory))
                     throw new InvalidDataException("Roblox executable is missing after package extraction.");
 
+                if (!IsStudioLaunch) App.State.Prop.ForceReinstall = false;
+
                 AppData.State.VersionGuid = _latestVersionGuid;
                 AppData.State.PackageHashes.Clear();
                 foreach (var p in _versionPackageManifest)
@@ -1579,10 +1585,7 @@ namespace Claudestrap
 
                 try
                 {
-                    if (!int.TryParse(App.Settings.Prop.BufferSizeKbte, out int bufKbte) || bufKbte <= 0)
-                        bufKbte = 1024;
-
-                    int distSize = _versionPackageManifest.Sum(x => x.Size + x.PackedSize) / bufKbte;
+                    int distSize = (int)(_versionPackageManifest.Sum(x => (long)x.Size + x.PackedSize) / 1024);
                     AppData.State.Size = distSize;
 
                     int totalSize = (App.State.Prop.Player?.Size ?? 0) + (App.State.Prop.Studio?.Size ?? 0);
@@ -1664,8 +1667,8 @@ namespace Claudestrap
 
             const int MaxRetries = 10;
             const int MaxParallelSegments = 4;
-            const int BufferSize = 1024 * 1024;
-            const long MinMultiPartSize = BufferSize * 4L;
+            const long MinMultiPartSize = 4L * 1024 * 1024;
+            int BufferSize = (int.TryParse(App.Settings.Prop.BufferSizeKbte, out int kb) && kb > 0 ? Math.Clamp(kb, 16, 16384) : 1024) * 1024;
 
             string tempFile = package.DownloadPath + ".part";
             if (File.Exists(tempFile)) File.Delete(tempFile);
@@ -1917,10 +1920,29 @@ namespace Claudestrap
 
             if (!_diagnosticMode) try
             {
-                await ApplySkyboxPatchToRobloxStorageAsync();
-                await EnsureSkyboxPackDownloadedAsync();
-                await ApplySkyboxAsync(App.Settings.Prop.SkyboxName, Paths.Mods);
-                App.Logger.WriteLine(LOG_IDENT, "Skybox applied.");
+                if (App.State.Prop.SkyboxApplied is null && File.Exists(Path.Combine(PackFolder, SkyboxVersionFile)))
+                {
+                    App.State.Prop.SkyboxApplied = true;
+                    if (!App.Settings.Prop.SkyBoxDataSending && App.Settings.Prop.SkyboxName != "Default")
+                    {
+                        App.Settings.Prop.SkyBoxDataSending = true;
+                        App.Settings.Save();
+                    }
+                }
+
+                if (App.Settings.Prop.SkyBoxDataSending)
+                {
+                    await ApplySkyboxPatchToRobloxStorageAsync();
+                    await EnsureSkyboxPackDownloadedAsync();
+                    await ApplySkyboxAsync(App.Settings.Prop.SkyboxName, Paths.Mods);
+                    App.State.Prop.SkyboxApplied = true;
+                    App.Logger.WriteLine(LOG_IDENT, "Skybox applied.");
+                }
+                else if (App.State.Prop.SkyboxApplied == true)
+                {
+                    RemoveSkybox();
+                    App.State.Prop.SkyboxApplied = false;
+                }
             }
             catch (Exception ex)
             {
@@ -1949,7 +1971,8 @@ namespace Claudestrap
                 string src = Path.Combine(Paths.Mods, rel);
                 string dest = Path.Combine(_latestVersionDirectory, rel);
 
-                if (File.Exists(dest) && MD5Hash.FromFile(src) == MD5Hash.FromFile(dest))
+                if (File.Exists(dest) && new FileInfo(src).Length == new FileInfo(dest).Length
+                    && MD5Hash.FromFile(src) == MD5Hash.FromFile(dest))
                     continue;
 
                 Directory.CreateDirectory(Path.GetDirectoryName(dest)!);
@@ -1966,10 +1989,10 @@ namespace Claudestrap
 
             foreach (string loc in oldManifest)
             {
-                if (modFolderFiles.Contains(loc)) continue;
+                if (modFolderFiles.Contains(loc, StringComparer.OrdinalIgnoreCase)) continue;
 
                 var entry = AppData.PackageDirectoryMap
-                    .SingleOrDefault(x => !string.IsNullOrEmpty(x.Value) && loc.StartsWith(x.Value));
+                    .SingleOrDefault(x => !string.IsNullOrEmpty(x.Value) && loc.StartsWith(x.Value, StringComparison.OrdinalIgnoreCase));
                 string pkgName = entry.Key;
 
                 if (string.IsNullOrEmpty(pkgName))
@@ -2081,10 +2104,24 @@ namespace Claudestrap
         {
             Directory.CreateDirectory(PackFolder);
 
-            string latest = await GetLatestCommitShaAsync();
-            if (GetLocalCommit() == latest &&
-                Directory.GetFiles(PackFolder, "*", SearchOption.AllDirectories).Length > 0)
+            string commitFile = Path.Combine(PackFolder, SkyboxVersionFile);
+            bool havePack = File.Exists(commitFile) && Directory.EnumerateDirectories(PackFolder).Any();
+            if (havePack && DateTime.UtcNow - File.GetLastWriteTimeUtc(commitFile) < TimeSpan.FromDays(1))
                 return;
+
+            string latest;
+            try { latest = await GetLatestCommitShaAsync(); }
+            catch (Exception ex) when (havePack)
+            {
+                App.Logger.WriteLine("Skybox", $"Update check failed, using the local pack: {ex.Message}");
+                return;
+            }
+
+            if (havePack && GetLocalCommit() == latest)
+            {
+                File.SetLastWriteTimeUtc(commitFile, DateTime.UtcNow);
+                return;
+            }
 
             SetStatus("Updating Skybox Pack...");
 
@@ -2169,11 +2206,30 @@ namespace Claudestrap
             }
         }
 
+        private static string RbxStorage => Path.Combine(Paths.LocalAppData, "Roblox", "rbx-storage");
+
+        private static void RemoveSkybox()
+        {
+            string sky = Path.Combine(Paths.Mods, "PlatformContent", "pc", "textures", "sky");
+            if (Directory.Exists(sky))
+            {
+                foreach (var f in Directory.GetFiles(sky, "*", SearchOption.AllDirectories))
+                    File.SetAttributes(f, FileAttributes.Normal);
+                Directory.Delete(sky, true);
+            }
+
+            foreach (var (hash, folder) in SkyboxPatchFolderMap)
+            {
+                string file = Path.Combine(RbxStorage, folder, hash);
+                if (!File.Exists(file)) continue;
+                File.SetAttributes(file, FileAttributes.Normal);
+                File.Delete(file);
+            }
+        }
+
         public static async Task ApplySkyboxPatchToRobloxStorageAsync()
         {
-            string rbxStorage = Path.Combine(
-                Environment.GetFolderPath(Environment.SpecialFolder.LocalApplicationData),
-                "Roblox", "rbx-storage");
+            string rbxStorage = RbxStorage;
 
             const string githubBase = "https://raw.githubusercontent.com/KloBraticc/SkyboxPatch/main/assets/";
 
@@ -2184,6 +2240,7 @@ namespace Claudestrap
                 string dir = Path.Combine(rbxStorage, folder);
                 Directory.CreateDirectory(dir);
                 string dest = Path.Combine(dir, hash);
+                if (File.Exists(dest) && File.GetAttributes(dest).HasFlag(FileAttributes.ReadOnly)) continue;
 
                 try
                 {

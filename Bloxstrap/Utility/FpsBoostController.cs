@@ -12,7 +12,9 @@ public sealed class FpsBoostController(Func<string, string?> read, Action<string
         ["FFlagDebugForceFSMCPULightCulling"] = "True",
         ["DFFlagTaskSchedulerAvoidSleep"] = "True",
         ["FFlagDisablePostFx"] = "True",
-        ["DFFlagEnableMeshPreloading2"] = "True"
+        ["DFFlagEnableMeshPreloading2"] = "True",
+        ["FIntFRMMinGrassDistance"] = "50",
+        ["FIntFRMMaxGrassDistance"] = "100"
     };
 
     private readonly Dictionary<string, string?> _applied = new(StringComparer.Ordinal);
@@ -21,8 +23,8 @@ public sealed class FpsBoostController(Func<string, string?> read, Action<string
     public string Detect()
     {
         if (_applied.Count == 0) return "Off";
-        if (!Balanced.All(x => read(x.Key) == x.Value)) return "Off";
-        return Maximum.All(x => read(x.Key) == x.Value) ? "Maximum" : "Balanced";
+        if (_applied.Any(x => read(x.Key) != x.Value)) return "Off";
+        return _applied.ContainsKey("DFFlagDebugRenderForceTechnologyVoxel") ? "Maximum" : "Balanced";
     }
 
     public static IReadOnlyDictionary<string, string?> Maximum { get; } = new Dictionary<string, string?>
@@ -34,6 +36,13 @@ public sealed class FpsBoostController(Func<string, string?> read, Action<string
         ["FIntFRMMinGrassDistance"] = "0",
         ["FIntFRMMaxGrassDistance"] = "0",
         ["FIntRenderGrassDetailStrands"] = "0",
+        ["DFFlagTextureQualityOverrideEnabled"] = "True",
+        ["DFIntTextureQualityOverride"] = "0",
+        ["DFFlagDebugPauseVoxelizer"] = "True",
+        ["DFIntCSGLevelOfDetailSwitchingDistance"] = "0",
+        ["DFIntCSGLevelOfDetailSwitchingDistanceL12"] = "0",
+        ["DFIntCSGLevelOfDetailSwitchingDistanceL23"] = "0",
+        ["DFIntCSGLevelOfDetailSwitchingDistanceL34"] = "0",
         ["DFFlagDebugRenderForceTechnologyVoxel"] = "True",
         ["FFlagDebugForceFutureIsBrightPhase2"] = null,
         ["FFlagDebugForceFutureIsBrightPhase3"] = null,

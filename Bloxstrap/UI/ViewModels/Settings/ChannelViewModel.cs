@@ -82,14 +82,7 @@ namespace Claudestrap.UI.ViewModels.Settings
         private const int DISP_CHANGE_SUCCESSFUL = 0;
         private CancellationTokenSource? _loadChannelCts;
 
-        public ObservableCollection<int> CpuLimitOptions { get; set; }
         public ObservableCollection<DisplayMode> AvailableResolutionsInGame { get; } = new();
-
-        // Executor version sync (WEAO)
-        public ObservableCollection<WeaoAPI.Executor> AvailableExecutors { get; } = new();
-        private bool _executorListLoading;
-        private string? _executorListError;
-        private string _executorStatusText = string.Empty;
 
 
         private bool _showLoadingError;
@@ -106,15 +99,6 @@ namespace Claudestrap.UI.ViewModels.Settings
             LoadAvailableResolutions();
             _ = LoadNetworkStreamingStateAsync();
 
-            CpuLimitOptions = new ObservableCollection<int>();
-            int coreCount = Environment.ProcessorCount;
-
-            for (int i = 1; i <= coreCount; i++)
-                CpuLimitOptions.Add(i);
-
-            if (!CpuLimitOptions.Contains(App.Settings.Prop.CpuCoreLimit))
-                SelectedCpuLimit = coreCount;
-
             PriorityOptions = new ObservableCollection<string>
             {
                 "Realtime",
@@ -127,137 +111,7 @@ namespace Claudestrap.UI.ViewModels.Settings
 
         _selectedPriority = App.Settings.Prop.PriorityLimit ?? "Normal";
             _ = LoadChannelDeployInfoSafeAsync(App.Settings.Prop.Channel);
-            _ = LoadExecutorListAsync();
         }
-
-        #region Executor Version Sync
-
-        public bool ExecutorSyncEnabled
-        {
-            get => App.Settings.Prop.ExecutorSyncEnabled;
-            set
-            {
-                if (App.Settings.Prop.ExecutorSyncEnabled == value)
-                    return;
-
-                App.Settings.Prop.ExecutorSyncEnabled = value;
-                App.Settings.Save();
-                OnPropertyChanged(nameof(ExecutorSyncEnabled));
-                _ = RefreshExecutorStatusAsync();
-            }
-        }
-
-        public string SelectedExecutor
-        {
-            get => App.Settings.Prop.SelectedExecutor ?? string.Empty;
-            set
-            {
-                var normalized = value ?? string.Empty;
-                if (App.Settings.Prop.SelectedExecutor == normalized)
-                    return;
-
-                App.Settings.Prop.SelectedExecutor = normalized;
-                App.Settings.Save();
-                OnPropertyChanged(nameof(SelectedExecutor));
-                _ = RefreshExecutorStatusAsync();
-            }
-        }
-
-        public bool ExecutorListLoading
-        {
-            get => _executorListLoading;
-            private set
-            {
-                if (_executorListLoading != value)
-                {
-                    _executorListLoading = value;
-                    OnPropertyChanged(nameof(ExecutorListLoading));
-                }
-            }
-        }
-
-        public string? ExecutorListError
-        {
-            get => _executorListError;
-            private set
-            {
-                if (_executorListError != value)
-                {
-                    _executorListError = value;
-                    OnPropertyChanged(nameof(ExecutorListError));
-                }
-            }
-        }
-
-        public string ExecutorStatusText
-        {
-            get => _executorStatusText;
-            private set
-            {
-                if (_executorStatusText != value)
-                {
-                    _executorStatusText = value;
-                    OnPropertyChanged(nameof(ExecutorStatusText));
-                }
-            }
-        }
-
-        public ICommand RefreshExecutorsCommand => new RelayCommand(() => _ = LoadExecutorListAsync(forceRefresh: true));
-
-        private async Task LoadExecutorListAsync(bool forceRefresh = false)
-        {
-            ExecutorListLoading = true;
-            ExecutorListError = null;
-
-            try
-            {
-                var executors = await WeaoAPI.GetExecutorsAsync(forceRefresh).ConfigureAwait(true);
-
-                AvailableExecutors.Clear();
-                foreach (var executor in executors)
-                    AvailableExecutors.Add(executor);
-
-                await RefreshExecutorStatusAsync();
-            }
-            catch (Exception ex)
-            {
-                ExecutorListError = ex.Message;
-            }
-            finally
-            {
-                ExecutorListLoading = false;
-            }
-        }
-
-        private async Task RefreshExecutorStatusAsync()
-        {
-            if (!App.Settings.Prop.ExecutorSyncEnabled)
-            {
-                ExecutorStatusText = "Sync disabled — using live Roblox version.";
-                return;
-            }
-
-            var title = App.Settings.Prop.SelectedExecutor;
-            if (string.IsNullOrWhiteSpace(title))
-            {
-                ExecutorStatusText = "Sync enabled — pick an executor.";
-                return;
-            }
-
-            var executor = await WeaoAPI.FindExecutorAsync(title).ConfigureAwait(true);
-            if (executor == null)
-            {
-                ExecutorStatusText = $"'{title}' isn't on the executor list.";
-                return;
-            }
-
-            var updateMark = executor.UpdateStatus ? "up to date" : "outdated vs live Roblox";
-            ExecutorStatusText =
-                $"{executor.Title} → {executor.RbxVersion} ({updateMark}). " +
-                $"Claudestrap will install this Roblox version on every launch.";
-        }
-
-        #endregion
 
         public bool UsePlaceId
         {
@@ -354,7 +208,7 @@ namespace Claudestrap.UI.ViewModels.Settings
 
             if (EnumDisplaySettings(null, ENUM_CURRENT_SETTINGS, ref devMode))
             {
-                SelectedResolution = AvailableResolutions.FirstOrDefault(m =>
+                _selectedResolution = AvailableResolutions.FirstOrDefault(m =>
                     m.Width == devMode.dmPelsWidth &&
                     m.Height == devMode.dmPelsHeight &&
                     m.RefreshRate == devMode.dmDisplayFrequency);
@@ -429,21 +283,6 @@ namespace Claudestrap.UI.ViewModels.Settings
                     _selectedPriority = value;
                     OnPropertyChanged(nameof(SelectedPriority));
                     App.Settings.Prop.PriorityLimit = value;
-                }
-            }
-        }
-
-        public int SelectedCpuLimit
-        {
-            get => App.Settings.Prop.CpuCoreLimit;
-            set
-            {
-                if (App.Settings.Prop.CpuCoreLimit != value)
-                {
-                    App.Settings.Prop.CpuCoreLimit = value;
-                    OnPropertyChanged(nameof(SelectedCpuLimit));
-                    App.Settings.Save();
-                    CpuCoreLimiter.SetCpuCoreLimit(value);
                 }
             }
         }
@@ -531,12 +370,6 @@ namespace Claudestrap.UI.ViewModels.Settings
             set => App.Settings.Prop.BufferSizeKbte = value;
         }
 
-        public string BufferSizeKbtes
-        {
-            get => App.Settings.Prop.BufferSizeKbtes;
-            set => App.Settings.Prop.BufferSizeKbtes = value;
-        }
-
         private string _viewChannel;
         public string ViewChannel
         {
@@ -563,70 +396,9 @@ namespace Claudestrap.UI.ViewModels.Settings
                     Debug.WriteLine($"[ChannelViewModel] Failed to save channel: {ex}");
                 }
 
-                try
-                {
-                    if (!string.IsNullOrEmpty(newValue) && Regex.IsMatch(newValue, @"^[a-z0-9_-]+$"))
-                    {
-                        DeleteDirectorySafe(Paths.Versions);
-                        DeleteDirectorySafe(Paths.Downloads);
-                        DeleteRobloxLocalStorageFiles();
-                        Debug.WriteLine($"[ChannelViewModel] Cleared Roblox cache for channel '{newValue}'.");
-                    }
-                }
-                catch (Exception ex)
-                {
-                    Debug.WriteLine($"[ChannelViewModel] Failed to clear old data: {ex}");
-                }
-
                 RunSafeAsync(() => LoadChannelDeployInfoAsync(newValue));
             }
         }
-        private static void DeleteRobloxLocalStorageFiles()
-        {
-            try
-            {
-                string localAppData = Environment.GetFolderPath(Environment.SpecialFolder.LocalApplicationData);
-                string localStoragePath = Path.Combine(localAppData, "Roblox", "LocalStorage");
-
-                if (!Directory.Exists(localStoragePath))
-                    return;
-
-                var files = Directory.GetFiles(localStoragePath, "memProfStorage*.json", SearchOption.TopDirectoryOnly);
-
-                foreach (var file in files)
-                {
-                    try
-                    {
-                        File.Delete(file);
-                        Debug.WriteLine($"[ChannelViewModel] Deleted {file}");
-                    }
-                    catch (Exception ex)
-                    {
-                        Debug.WriteLine($"[ChannelViewModel] Failed to delete {file}: {ex.Message}");
-                    }
-                }
-            }
-            catch (Exception ex)
-            {
-                Debug.WriteLine($"[ChannelViewModel] Error deleting LocalStorage files: {ex.Message}");
-            }
-        }
-
-        private static void DeleteDirectorySafe(string? path)
-        {
-            if (string.IsNullOrWhiteSpace(path) || !Directory.Exists(path))
-                return;
-
-            try
-            {
-                Directory.Delete(path, true);
-            }
-            catch (Exception ex)
-            {
-                Debug.WriteLine($"[ChannelViewModel] Error deleting {path}: {ex.Message}");
-            }
-        }
-
         private bool _networkStreamingEnabled;
         public bool NetworkStreamingEnabled
         {
@@ -745,22 +517,32 @@ namespace Claudestrap.UI.ViewModels.Settings
             }
         }
 
+        public bool ForceRobloxReinstallation
+        {
+            get => App.State.Prop.ForceReinstall;
+            set => App.State.Prop.ForceReinstall = value;
+        }
+
         public bool UpdateRoblox
         {
             get => App.Settings.Prop.UpdateRoblox;
             set => App.Settings.Prop.UpdateRoblox = value;
         }
 
-        public bool HWAccelEnabled
+        public bool SoftwareRendering
         {
-            get => !App.Settings.Prop.WPFSoftwareRender;
-            set => App.Settings.Prop.WPFSoftwareRender = !value;
+            get => App.Settings.Prop.WPFSoftwareRender;
+            set => App.Settings.Prop.WPFSoftwareRender = value;
         }
 
         public bool VoidRPC
         {
             get => App.Settings.Prop.VoidRPC;
-            set => App.Settings.Prop.VoidRPC = value;
+            set
+            {
+                App.Settings.Prop.VoidRPC = value;
+                Application.Current.Windows.OfType<UI.Elements.Settings.MainWindow>().FirstOrDefault()?.ToggleDiscordRPC(value);
+            }
         }
 
         private async Task LoadChannelDeployInfoSafeAsync(string channel)

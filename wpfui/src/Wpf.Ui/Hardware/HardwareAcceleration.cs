@@ -29,9 +29,6 @@ namespace Wpf.Ui.Hardware
         {
             DisableAllAnimations();
             OptimizeVisualRendering(disableTransparency: true, forceSoftwareRendering: true);
-            FreeMemory();
-            LowerProcessPriority();
-            TrimWorkingSet();
         }
 
         public static void FreeMemory()
@@ -97,7 +94,6 @@ namespace Wpf.Ui.Hardware
                 if (disableTransparency)
                     DisableTransparencyEffects();
 
-                DisableAnimationsOSLevel();
                 DisableHardwareAccelerationInWpf();
             }
             catch (Exception ex)
@@ -124,23 +120,6 @@ namespace Wpf.Ui.Hardware
             catch (Exception ex)
             {
                 Debug.WriteLine($"[DisableTransparencyEffects Error] {ex.Message}");
-            }
-        }
-
-        private static void DisableAnimationsOSLevel()
-        {
-            try
-            {
-                SystemParametersInfo(SPI_SETCLIENTAREAANIMATION, 0, IntPtr.Zero, SPIF_SENDCHANGE);
-                SystemParametersInfo(SPI_SETCOMBOBOXANIMATION, 0, IntPtr.Zero, SPIF_SENDCHANGE);
-                SystemParametersInfo(SPI_SETLISTBOXSMOOTHSCROLLING, 0, IntPtr.Zero, SPIF_SENDCHANGE);
-                SystemParametersInfo(SPI_SETMENUANIMATION, 0, IntPtr.Zero, SPIF_SENDCHANGE);
-                SystemParametersInfo(SPI_SETOBJECTANIMATION, 0, IntPtr.Zero, SPIF_SENDCHANGE);
-                SystemParametersInfo(SPI_SETTOOLTIPANIMATION, 0, IntPtr.Zero, SPIF_SENDCHANGE);
-            }
-            catch (Exception ex)
-            {
-                Debug.WriteLine($"[DisableAnimationsOSLevel Error] {ex.Message}");
             }
         }
 
@@ -180,17 +159,6 @@ namespace Wpf.Ui.Hardware
                 Debug.WriteLine($"[TrimWorkingSet Error] {ex.Message}");
             }
         }
-
-        private const uint SPI_SETCLIENTAREAANIMATION = 0x1042;
-        private const uint SPI_SETCOMBOBOXANIMATION = 0x1005;
-        private const uint SPI_SETLISTBOXSMOOTHSCROLLING = 0x1007;
-        private const uint SPI_SETMENUANIMATION = 0x1002;
-        private const uint SPI_SETOBJECTANIMATION = 0x1009;
-        private const uint SPI_SETTOOLTIPANIMATION = 0x1017;
-        private const uint SPIF_SENDCHANGE = 0x02;
-
-        [DllImport("user32.dll", SetLastError = true)]
-        private static extern bool SystemParametersInfo(uint uiAction, uint uiParam, IntPtr pvParam, uint fWinIni);
 
         private static class NativeMethods
         {

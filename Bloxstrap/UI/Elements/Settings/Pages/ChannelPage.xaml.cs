@@ -16,16 +16,12 @@ namespace Claudestrap.UI.Elements.Settings.Pages
         public ChannelPage()
         {
             InitializeComponent();
-            _ = AutoUpdateRobloxVersionAsync();
+            Loaded += async (_, _) => await GetRobloxVersionAPPAsync();
             DataContext = new ChannelViewModel();
         }
 
         private void ToggleSwitch_Checked_1(object sender, RoutedEventArgs e)
         {
-            HardwareAcceleration.DisableAllAnimations();
-            HardwareAcceleration.FreeMemory();
-            HardwareAcceleration.OptimizeVisualRendering();
-            HardwareAcceleration.DisableTransparencyEffects();
             HardwareAcceleration.MinimizeMemoryFootprint();
         }
 
@@ -36,22 +32,6 @@ namespace Claudestrap.UI.Elements.Settings.Pages
                 MessageBoxImage.Warning,
                 MessageBoxButton.OK
             );
-        }
-
-        private async Task AutoUpdateRobloxVersionAsync()
-        {
-            while (true)
-            {
-                try
-                {
-                    await GetRobloxVersionAPPAsync();
-                }
-                catch (Exception ex)
-                {
-                    Debug.WriteLine($"[AutoUpdate] Error updating Roblox version: {ex.Message}");
-                }
-                await Task.Delay(1000);
-            }
         }
 
         private async Task GetRobloxVersionAPPAsync()
@@ -219,15 +199,15 @@ namespace Claudestrap.UI.Elements.Settings.Pages
 
         private void Button_Click(object sender, RoutedEventArgs e)
         {
+            if (Frontend.ShowMessageBox("Reset all Claudestrap settings and restart?", MessageBoxImage.Warning,
+                MessageBoxButton.YesNo, MessageBoxResult.No) != MessageBoxResult.Yes)
+                return;
+
             try
             {
-                string basePath = Paths.Base;
-                string appSettingsPath = Path.Combine(basePath, "AppSettings.json");
+                File.Delete(App.Settings.FileLocation);
+                File.Delete(App.Settings.FileLocation + ".bak");
 
-                if (File.Exists(appSettingsPath))
-                {
-                    File.Delete(appSettingsPath);
-                }
                 Process.Start(new ProcessStartInfo // this alr caused me enough fucking pain as is
                 {
                     FileName = Process.GetCurrentProcess().MainModule.FileName,

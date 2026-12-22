@@ -214,14 +214,14 @@ namespace Claudestrap.UI.ViewModels.Settings
             if (!File.Exists(_appStoragePath))
                 return;
 
-            var jsonText = File.ReadAllText(_appStoragePath);
-            _jsonData = JsonNode.Parse(jsonText)?.AsObject();
+            try { _jsonData = JsonNode.Parse(File.ReadAllText(_appStoragePath))?.AsObject(); }
+            catch (Exception ex) { App.Logger.WriteException("IntegrationsViewModel", ex); }
 
             if (_jsonData == null)
                 return;
 
-            RobloxSystemTray = GetBool("MinimizeToTray");
-            LaunchStartup = GetBool("LaunchAtStartup");
+            _robloxSystemTray = GetBool("MinimizeToTray");
+            _launchStartup = GetBool("LaunchAtStartup");
         }
 
         private bool GetBool(string key)
@@ -341,12 +341,6 @@ namespace Claudestrap.UI.ViewModels.Settings
         {
             get => App.Settings.Prop.NotificationWindowShow;
             set => App.Settings.Prop.NotificationWindowShow = value;
-        }
-
-        public bool exitondissy
-        {
-            get => App.Settings.Prop.exitondissy;
-            set => App.Settings.Prop.exitondissy = value;
         }
 
         public string gamename

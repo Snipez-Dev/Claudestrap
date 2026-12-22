@@ -39,15 +39,6 @@
             Text="Claudestrap" />
 
 
-        <controls:OptionControl 
-    Header="CPU Core Limit"
-    Description="Limit the max CPU cores that the app uses.">
-
-            <ComboBox Grid.Column="1" Margin="8,0,8,0" Padding="10,5,10,5" Width="200"
-              ItemsSource="{Binding CpuLimitOptions}" 
-              SelectedItem="{Binding SelectedCpuLimit, Mode=TwoWay, UpdateSourceTrigger=PropertyChanged}" />
-        </controls:OptionControl>
-
         <!--  Auto Update Toggle  -->
         <controls:OptionControl 
             Header="{x:Static resources:Strings.Menu_Behaviour_AutoUpdate_Title}"
@@ -80,7 +71,7 @@
 
                 <controls:OptionControl Header="Disable hardware acceleration (WIP)"
     Description="When disabled, Claudestrap won't take up as much memory usage and disables All Animations and Transparency effects. Requires App Restart.">
-                    <ui:ToggleSwitch IsChecked="{Binding HWAsselEnabled, Mode=TwoWay}"
+                    <ui:ToggleSwitch IsChecked="{Binding SoftwareRendering, Mode=TwoWay}"
                      Checked="ToggleSwitch_Checked_1"
                      Unchecked="ToggleSwitch_Unchecked_1" />
                 </controls:OptionControl>
@@ -107,21 +98,12 @@
             Text="Installer" />
 
         <controls:OptionControl
-    Header="BufferSize kilobyte"
-    Description="Specify the buffer size in kilobytes.">
+    Header="Download buffer (KB)"
+    Description="Buffer size used while downloading Roblox. Default is 1024.">
             <ui:TextBox
         Width="200"
         Margin="5,0,0,0"
         Padding="10,5,10,5" Text="{Binding BufferSizeKbte, Mode=TwoWay}" />
-        </controls:OptionControl>
-
-        <controls:OptionControl
-    Header="BufferSize kilobytes"
-    Description="Enter the desired buffer size in kilobytes.">
-            <ui:TextBox
-        Width="200"
-        Margin="5,0,0,0"
-        Padding="10,5,10,5" Text="{Binding BufferSizeKbtes, Mode=TwoWay}" />
         </controls:OptionControl>
 
         <TextBlock
@@ -236,7 +218,7 @@
                      FontSize="13"
                      VerticalContentAlignment="Center"
                      ToolTip="Enter deployment channel (e.g., production, zlive, live)"
-                     Text="{Binding ViewChannel, Mode=TwoWay, UpdateSourceTrigger=PropertyChanged, FallbackValue=production}"
+                     Text="{Binding ViewChannel, Mode=TwoWay, UpdateSourceTrigger=LostFocus, FallbackValue=production}"
                      MaxLength="2147483647"
                      AcceptsReturn="False"
                      TextWrapping="NoWrap"

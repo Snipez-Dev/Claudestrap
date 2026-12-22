@@ -39,7 +39,6 @@ namespace Claudestrap.UI.Elements.Settings
         private readonly Random _snowRandom = new();
         private readonly List<Snowflake> _snowflakes = new();
         private readonly DispatcherTimer _snowTimer;
-        private readonly DispatcherTimer _visibilityTimer = new DispatcherTimer();
         private DiscordRpcClient? _discordClient;
         private bool _discordRpcEnabled = App.Settings.Prop.VoidRPC;
         private AppearanceViewModel _appearanceViewModel;
@@ -80,12 +79,8 @@ namespace Claudestrap.UI.Elements.Settings
             _appearanceViewModel = new AppearanceViewModel();
             InitializeBackgroundSettingsWatcher();
             ApplyBackgroundSettings();
-            GlobalSearchBox.TextChanged += GlobalSearchBox_TextChanged;
             GlobalSearchBox.LostFocus += GlobalSearchBox_LostFocus;
-            // shi finna be laggy :sob:
-            _visibilityTimer.Interval = TimeSpan.FromSeconds(0.8);
-            _visibilityTimer.Tick += (s, e) => UpdateFastFlagEditorVisibility();
-            _visibilityTimer.Start();
+            UpdateFastFlagEditorVisibility();
             _snowTimer = new DispatcherTimer(DispatcherPriority.Background)
             {
                 Interval = TimeSpan.FromMilliseconds(50)
@@ -1272,7 +1267,7 @@ namespace Claudestrap.UI.Elements.Settings
             // Skip the frame entirely once the parallax has settled. WPF was recomposing
             // the whole gradient layer every 16 ms even when the values had converged,
             // which was the single biggest render cost on the settings window.
-            if (Math.Abs(offsetDelta.X) < 0.05 && Math.Abs(offsetDelta.Y) < 0.05
+            if (Math.Abs(offsetDelta.X) < 0.001 && Math.Abs(offsetDelta.Y) < 0.001
                 && Math.Abs(rotationDelta) < 0.05)
                 return;
 
@@ -1286,6 +1281,8 @@ namespace Claudestrap.UI.Elements.Settings
 
         private void InitializeDiscordRPC()
         {
+            if (!_discordRpcEnabled || _discordClient != null) return;
+
             _discordClient = new DiscordRpcClient("1459679943498661910");
 
             _discordClient.Logger = new ConsoleLogger() { Level = LogLevel.Warning };
@@ -1343,6 +1340,7 @@ namespace Claudestrap.UI.Elements.Settings
         {
             _discordRpcEnabled = enabled;
 
+            if (enabled) InitializeDiscordRPC();
             if (_discordClient == null) return;
 
             if (!_discordRpcEnabled)
@@ -1385,7 +1383,7 @@ namespace Claudestrap.UI.Elements.Settings
             });
         }
 
-        private void UpdateFastFlagEditorVisibility()
+        public void UpdateFastFlagEditorVisibility()
         {
             if (FastFlagEditorNavItem == null)
                 return;

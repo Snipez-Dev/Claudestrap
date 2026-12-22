@@ -22,7 +22,6 @@ namespace Claudestrap.Models.Persistable
         public string PackageUpdateSource { get; set; } = "";
         public string PackageUpdateChannel { get; set; } = "local";
         public string SelectedCpuPriority { get; set; } = "Automatic";
-        public int MaxCpuCores { get; set; } = Environment.ProcessorCount;
         public int TotalLogicalCores { get; set; } = Environment.ProcessorCount;
         public int TotalPhysicalCores { get; set; } = Environment.ProcessorCount;
         public bool IsChannelEnabled { get; set; } = false;
@@ -35,7 +34,6 @@ namespace Claudestrap.Models.Persistable
         public Dictionary<string, string?> FpsBoostAppliedValues { get; set; } = new();
         public bool ClientStabilityMode { get; set; } = true;
         public bool CaptureHangDiagnostics { get; set; } = false;
-        public int CpuCoreLimit { get; set; } = Environment.ProcessorCount;
         public string ShiftlockCursorSelectedPath { get; set; } = "";
         public string UseCustomIcon { get; set; } = "";
         public string CustomGameName { get; set; } = "";
@@ -80,7 +78,6 @@ namespace Claudestrap.Models.Persistable
 
         public string Locale { get; set; } = "nil";
         public string BufferSizeKbte { get; set; } = "1024";
-        public string BufferSizeKbtes { get; set; } = "2048";
         public string SkyboxName { get; set; } = "Default";
         public string FontName { get; set; } = "Default";
         public string LastServerSave { get; set; } = "112757576021097";
@@ -100,14 +97,10 @@ namespace Claudestrap.Models.Persistable
         public bool IngameChatDiscord { get; set; } = false;
 
         // Analytics & Tracking
-        public bool DarkTextures { get; set; } = false;
         public bool EnableActivityTracking { get; set; } = true;
-        public bool OverClockCPU { get; set; } = false;
-        public bool exitondissy { get; set; } = false;
         public bool ServerUptimeBetterBLOXcuzitsbetterXD { get; set; } = true;
 
         public string DownloadingStringFormat { get; set; } = Strings.Bootstrapper_Status_Downloading + " {0} - {1}MB / {2}MB";
-        public bool ConnectCloset { get; set; } = false;
 
         public bool Fullbright { get; set; } = false;
 
@@ -180,7 +173,6 @@ namespace Claudestrap.Models.Persistable
         public bool MatchUniverseId { get; set; } = true;
         public long? TargetUniverseId { get; set; }
         public bool IsBetterServersEnabled { get; set; } = false;
-        public bool OverClockGPU { get; set; } = false;
         public bool GRADmentFR { get; set; } = false;
         public bool VoidRPC { get; set; } = true;
 

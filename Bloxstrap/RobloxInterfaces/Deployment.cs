@@ -11,7 +11,7 @@ namespace Claudestrap.RobloxInterfaces
         public const string DefaultChannel = "production";
         private const string VersionStudioHash = "version-012732894899482c";
 
-        public static string Channel { get; set; } = App.Settings.Prop.Channel;
+        public static string Channel { get; set; } = App.Settings.Prop.IsChannelEnabled ? App.Settings.Prop.Channel : DefaultChannel;
         public static string BinaryType { get; set; } = "WindowsPlayer";
         public static bool IsDefaultChannel =>
             string.Equals(Channel, DefaultChannel, StringComparison.OrdinalIgnoreCase);
@@ -165,7 +165,8 @@ namespace Claudestrap.RobloxInterfaces
             {
                 try
                 {
-                    using var resp = await SharedHttp.GetAsync($"{entry.Key}/versionStudio");
+                    using var timeout = new CancellationTokenSource(TimeSpan.FromSeconds(6));
+                    using var resp = await SharedHttp.GetAsync($"{entry.Key}/versionStudio", timeout.Token);
                     if (!resp.IsSuccessStatusCode)
                         continue;
 

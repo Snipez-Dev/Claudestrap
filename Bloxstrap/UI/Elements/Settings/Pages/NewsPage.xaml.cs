@@ -12,8 +12,10 @@ namespace Claudestrap.UI.Elements.Settings.Pages
         public NewsPage()
         {
             InitializeComponent();
+            Unloaded += (_, _) => _viewModel.SetActive(false);
             Loaded += (_, _) =>
             {
+                _viewModel.SetActive(true);
                 if (DataContext is not NewsViewModel)
                 {
                     DataContext = _viewModel;

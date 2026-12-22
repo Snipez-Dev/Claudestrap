@@ -36,13 +36,7 @@ namespace Claudestrap.UI.Elements.Settings.Pages
             InitializeComponent();
             InitializePreview();
 
-            ViewModel = new ModsViewModel();
-            DataContext = ViewModel;
-
-            Loaded += async (s, e) =>
-            {
-                await ViewModel.InitializeAsync();
-            };
+            _ = ViewModel.LoadSkyboxPacksFromGithub();
 
             GradientAngleTextBox.Text = "0.0";
             IncludeModificationsCheckBox.IsChecked = true;

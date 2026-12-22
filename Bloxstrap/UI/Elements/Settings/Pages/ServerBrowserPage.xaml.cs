@@ -22,6 +22,7 @@ namespace Claudestrap.UI.Elements.Settings.Pages
         };
 
         private readonly ObservableCollection<Server> servers = new();
+        private List<Server> allServers = new();
         private DispatcherTimer refreshTimer;
         private DispatcherTimer debounceTimer;
         private CancellationTokenSource loadCts;
@@ -66,34 +67,17 @@ namespace Claudestrap.UI.Elements.Settings.Pages
 
         private void ApplyServerSorting()
         {
-            if (servers.Count == 0) return;
+            if (allServers.Count == 0) return;
 
             IOrderedEnumerable<Server> ordered = playerSortMode.Equals("Highest Players", StringComparison.OrdinalIgnoreCase)
-                ? servers.OrderByDescending(s => s.Playing)
-                : servers.OrderBy(s => s.Playing);
+                ? allServers.OrderByDescending(s => s.Playing)
+                : allServers.OrderBy(s => s.Playing);
 
             ordered = pingSortMode.Equals("Lowest Ping", StringComparison.OrdinalIgnoreCase)
                 ? ordered.ThenBy(s => s.Ping)
                 : ordered.ThenByDescending(s => s.Ping);
 
             var limited = ordered.Take(serverDisplayLimit).ToList();
-
-            Dispatcher.InvokeAsync(() =>
-            {
-                servers.Clear();
-                foreach (var s in limited)
-                    servers.Add(s);
-            });
-        }
-
-        private void ApplyServerLimit()
-        {
-            if (servers.Count == 0) return;
-
-            var limited = servers
-                .OrderBy(s => s.Ping)
-                .Take(serverDisplayLimit)
-                .ToList();
 
             Dispatcher.InvokeAsync(() =>
             {
@@ -131,7 +115,7 @@ namespace Claudestrap.UI.Elements.Settings.Pages
                 int.TryParse(item.Content.ToString(), out int limit))
             {
                 serverDisplayLimit = limit;
-                ApplyServerLimit();
+                ApplyServerSorting();
             }
         }
 
@@ -166,7 +150,7 @@ namespace Claudestrap.UI.Elements.Settings.Pages
 
         private void JoinLowestPingButton_Click(object sender, RoutedEventArgs e)
         {
-            var lowest = servers.FirstOrDefault(s => s.IsLowestPing);
+            var lowest = allServers.FirstOrDefault(s => s.IsLowestPing);
             if (lowest != null)
                 JoinServer(lowest.Id);
         }
@@ -177,6 +161,7 @@ namespace Claudestrap.UI.Elements.Settings.Pages
 
         private async void Page_Loaded(object sender, RoutedEventArgs e)
         {
+            isUnloaded = false;
             if (!string.IsNullOrWhiteSpace(lastLoadedPlaceId))
                 await LoadServersAsync(manual: true, ignoreCooldown: true);
 
@@ -188,12 +173,9 @@ namespace Claudestrap.UI.Elements.Settings.Pages
             isUnloaded = true;
 
             refreshTimer.Stop();
-            refreshTimer.Tick -= RefreshTimer_Tick;
 
             debounceTimer.Stop();
-            debounceTimer.Tick -= DebounceTimer_Tick;
 
-            PlaceIdTextBox.TextChanged -= PlaceIdTextBox_TextChanged;
             loadCts?.Cancel();
         }
 
@@ -289,10 +271,7 @@ namespace Claudestrap.UI.Elements.Settings.Pages
 
         private async Task UpdateServersAsync(List<Server> newServers, CancellationToken token)
         {
-            var ordered = newServers
-                .OrderBy(s => s.Ping)
-                .Take(serverDisplayLimit)
-                .ToList();
+            var ordered = newServers.OrderBy(s => s.Ping).ToList();
 
             var lowest = ordered.FirstOrDefault();
 
@@ -306,10 +285,7 @@ namespace Claudestrap.UI.Elements.Settings.Pages
             {
                 if (token.IsCancellationRequested || isUnloaded) return;
 
-                servers.Clear();
-                foreach (var s in ordered)
-                    servers.Add(s);
-
+                allServers = ordered;
                 ApplyServerSorting();
 
                 DataGrid.SelectedItem = lowest;
@@ -324,18 +300,18 @@ namespace Claudestrap.UI.Elements.Settings.Pages
             refreshTimer.Stop();
 
             int remaining = rateLimitBackoffSeconds;
-            while (remaining > 0)
-            {
-                if (token.IsCancellationRequested || isUnloaded)
-                    return;
-
-                SetStatus($"Rate limited — retrying in {remaining}s…");
-                await Task.Delay(1000, token);
-                remaining--;
-            }
-
             rateLimitBackoffSeconds = Math.Min(rateLimitBackoffSeconds * 2, 120);
-            refreshTimer.Start();
+
+            try
+            {
+                while (remaining > 0)
+                {
+                    SetStatus($"Rate limited — retrying in {remaining}s…");
+                    await Task.Delay(1000, token);
+                    remaining--;
+                }
+            }
+            finally { if (!isUnloaded) refreshTimer.Start(); }
         }
 
         #endregion
@@ -346,6 +322,7 @@ namespace Claudestrap.UI.Elements.Settings.Pages
         {
             Dispatcher.InvokeAsync(() =>
             {
+                allServers.Clear();
                 servers.Clear();
                 JoinLowestPingButton.Content = "No Server Detected";
             });

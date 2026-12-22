@@ -25,5 +25,9 @@ namespace Claudestrap.Models.Persistable
         public List<string> ModManifest { get; set; } = new();
 
         public List<string>? StudioModManifest { get; set; }
+
+        public bool ForceReinstall { get; set; } = false;
+
+        public bool? SkyboxApplied { get; set; }
     }
 }

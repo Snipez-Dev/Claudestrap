@@ -25,10 +25,6 @@ namespace Claudestrap.UI.ViewModels.Settings
 {
     public class ModsViewModel : NotifyPropertyChangedViewModel
     {
-        private const string GitHubApiBase = "https://api.github.com/repos/KloBraticc/ModsHub-Reworked-/contents"; // fuckass nneda do this after this update ngl..
-        public ObservableCollection<ModInfo> AvailableMods { get; set; }
-        = new ObservableCollection<ModInfo>();
-
         public string BrightnessDisplay =>
         Brightness == 50
         ? "(Disabled)"
@@ -76,50 +72,6 @@ namespace Claudestrap.UI.ViewModels.Settings
             OnPropertyChanged(nameof(DeleteCustomFontVisibility));
         }
 
-        public async Task LoadModsAsync() // was working on this but idk fuc
-        {
-            using var http = new HttpClient();
-            http.DefaultRequestHeaders.UserAgent.ParseAdd("ClaudestrapApp");
-
-            var json = await http.GetStringAsync(GitHubApiBase);
-            var items = JsonSerializer.Deserialize<List<GitHubContent>>(json);
-
-            var mods = new List<ModInfo>();
-
-            foreach (var item in items)
-            {
-                if (item.Type == "dir")
-                {
-                    var mod = new ModInfo
-                    {
-                        Name = item.Name,
-                        FolderPath = item.Path
-                    };
-
-                    mod.ImageUrl = await GetPreviewImageUrl(item.Path, http);
-
-                    mods.Add(mod);
-                }
-            }
-
-            AvailableMods = new ObservableCollection<ModInfo>(mods);
-        }
-
-        private async Task<string> GetPreviewImageUrl(string folder, HttpClient http)
-        {
-            string[] extensions = { "png", "jpg", "jpeg" };
-
-            foreach (var ext in extensions)
-            {
-                string rawUrl = $"https://raw.githubusercontent.com/KloBraticc/ModsHub-Reworked-/main/{folder}/Preview.{ext}";
-                var response = await http.GetAsync(rawUrl);
-                if (response.IsSuccessStatusCode)
-                    return rawUrl;
-            }
-
-            return null;
-        }
-
         public ObservableCollection<SkyboxPack> AvailableSkyboxPacks { get; } = new();
 
         public class SkyboxPack
@@ -139,8 +91,16 @@ namespace Claudestrap.UI.ViewModels.Settings
 
             AvailableSkyboxPacks.Clear();
 
-            var response = await _http.GetFromJsonAsync<JsonElement[]>(RepoRoot);
-            if (response == null) return;
+            JsonElement[]? response = null;
+            try { response = await _http.GetFromJsonAsync<JsonElement[]>(RepoRoot); }
+            catch (Exception ex) { App.Logger.WriteException("ModsViewModel::Skybox", ex); }
+
+            if (response == null || response.Length == 0)
+            {
+                SelectedSkyboxPack = new SkyboxPack { Name = App.Settings.Prop.SkyboxName };
+                AvailableSkyboxPacks.Add(SelectedSkyboxPack);
+                return;
+            }
             var folders = response
                 .Where(e => e.GetProperty("type").GetString() == "dir")
                 .Select(e => e.GetProperty("name").GetString()!)
@@ -628,15 +588,9 @@ namespace Claudestrap.UI.ViewModels.Settings
                 DispatcherPriority.Loaded,
                 new Action(UpdatePreview));
 
-            _ = LoadSkyboxPacksFromGithub();
             LoadCustomCursorSets();
             LoadCursorPathsForSelectedSet();
             NotifyCursorVisibilities();
-        }
-
-        public async Task InitializeAsync()
-        {
-            await LoadModsAsync();
         }
 
         public enum CrosshairShape

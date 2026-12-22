@@ -62,4 +62,25 @@ public sealed class FpsBoostControllerTests
         Assert.Equal("4", _flags["FIntDebugForceMSAASamples"]);
         Assert.Equal("True", _flags["FFlagDebugForceFutureIsBrightPhase3"]);
     }
+
+    [Theory]
+    [InlineData("Balanced")]
+    [InlineData("Maximum")]
+    public void EveryLevelSetsFlagsRobloxStillAccepts(string level)
+    {
+        var boost = Create();
+        boost.Select(level);
+        Assert.Equal(level, boost.Detect());
+        Assert.Contains(boost.AppliedValues, p => p.Value is not null && FastFlagSupportCatalog.InPublishedReference(p.Key));
+    }
+
+    [Fact]
+    public void LevelSavedByAnOlderVersionIsStillRecognised()
+    {
+        var old = new Dictionary<string, string?> { ["FFlagDisablePostFx"] = "True" };
+        _flags["FFlagDisablePostFx"] = "True";
+        var boost = Create();
+        boost.RestoreState(new Dictionary<string, string?>(), old);
+        Assert.Equal("Balanced", boost.Detect());
+    }
 }
