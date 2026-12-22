@@ -74,13 +74,14 @@ namespace Claudestrap.UI.Elements.Dialogs
                 var allFlags = new Dictionary<string, object>();
                 var flagMetadata = new Dictionary<string, FlagMetadata>();
 
-                foreach (var source in _dataSources)
+                var downloads = _dataSources.Select(s => (Source: s, Task: FetchFlagsFromSourceAsync(s.Url))).ToList();
+
+                foreach (var (source, download) in downloads)
                 {
                     try
                     {
                         source.Status = "Loading...";
-
-                        var flags = await FetchFlagsFromSourceAsync(source.Url, source.Name);
+                        var flags = await download;
                         
                         foreach (var flag in flags)
                         {
@@ -123,102 +124,8 @@ namespace Claudestrap.UI.Elements.Dialogs
             }
         }
 
-        private async Task<Dictionary<string, object>> FetchFlagsFromSourceAsync(string url, string sourceName)
-        {
-            var flags = new Dictionary<string, object>();
-            string response = string.Empty; // Declare response outside try block
-            
-            try
-            {
-                response = await _httpClient.GetStringAsync(url);
-
-                // Try to parse as JSON first
-                if (url.EndsWith(".json") || url.Contains("clientsettings.roblox.com"))
-                {
-                    var jsonDoc = JsonDocument.Parse(response);
-                    
-                    if (jsonDoc.RootElement.ValueKind == JsonValueKind.Object)
-                    {
-                        foreach (var property in jsonDoc.RootElement.EnumerateObject())
-                        {
-                            flags[property.Name] = property.Value.ValueKind switch
-                            {
-                                JsonValueKind.String => property.Value.GetString() ?? "",
-                                JsonValueKind.Number => property.Value.TryGetInt32(out var intVal) ? intVal : property.Value.GetDouble(),
-                                JsonValueKind.True => true,
-                                JsonValueKind.False => false,
-                                _ => property.Value.GetRawText()
-                            };
-                        }
-                    }
-                }
-                else if (url.EndsWith(".txt"))
-                {
-                    // Parse text format (key=value pairs)
-                    var lines = response.Split('\n', StringSplitOptions.RemoveEmptyEntries);
-                    foreach (var line in lines)
-                    {
-                        var parts = line.Split('=', 2);
-                        if (parts.Length == 2)
-                        {
-                            var key = parts[0].Trim();
-                            var value = parts[1].Trim();
-                            
-                            // Try to parse as appropriate type
-                            if (bool.TryParse(value, out var boolVal))
-                                flags[key] = boolVal;
-                            else if (int.TryParse(value, out var intVal))
-                                flags[key] = intVal;
-                            else if (double.TryParse(value, out var doubleVal))
-                                flags[key] = doubleVal;
-                            else
-                                flags[key] = value;
-                        }
-                    }
-                }
-                else
-                {
-                    // Try JSON anyway for other endpoints
-                    var jsonDoc = JsonDocument.Parse(response);
-                    foreach (var property in jsonDoc.RootElement.EnumerateObject())
-                    {
-                        flags[property.Name] = property.Value.ValueKind switch
-                        {
-                            JsonValueKind.String => property.Value.GetString() ?? "",
-                            JsonValueKind.Number => property.Value.TryGetInt32(out var intVal) ? intVal : property.Value.GetDouble(),
-                            JsonValueKind.True => true,
-                            JsonValueKind.False => false,
-                            _ => property.Value.GetRawText()
-                        };
-                    }
-                }
-            }
-            catch (JsonException)
-            {
-                // If JSON parsing fails, try text format
-                // Now response is accessible since it's declared outside the try block
-                if (!string.IsNullOrEmpty(response))
-                {
-                    var lines = response.Split('\n', StringSplitOptions.RemoveEmptyEntries);
-                    foreach (var line in lines)
-                    {
-                        var parts = line.Split('=', 2);
-                        if (parts.Length == 2)
-                        {
-                            flags[parts[0].Trim()] = parts[1].Trim();
-                        }
-                    }
-                }
-            }
-            catch (HttpRequestException ex)
-            {
-                // Log HTTP errors but don't crash - some sources may be unavailable
-                App.Logger.WriteLine("FFlagSearch", $"Failed to fetch from {sourceName}: {ex.Message}");
-                throw; // Re-throw to update status
-            }
-
-            return flags;
-        }
+        private async Task<Dictionary<string, object>> FetchFlagsFromSourceAsync(string url)
+            => FlagSourceParser.Parse(await _httpClient.GetStringAsync(url));
 
         private async void SearchTextBox_TextChanged(object sender, TextChangedEventArgs e)
         {

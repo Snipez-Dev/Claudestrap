@@ -162,6 +162,21 @@ namespace Claudestrap
             }
         }
 
+        public static bool CopyText(string? text)
+        {
+            try
+            {
+                System.Windows.Clipboard.SetDataObject(text ?? "", true);
+                return true;
+            }
+            catch (System.Runtime.InteropServices.ExternalException ex)
+            {
+                App.Logger.WriteLine("Utilities::CopyText", $"Clipboard is in use: {ex.Message}");
+                Frontend.ShowMessageBox("Could not copy, another program is using the clipboard. Try again.");
+                return false;
+            }
+        }
+
         public static bool DoesMutexExist(string name)
         {
             try

@@ -11,6 +11,7 @@ namespace Claudestrap.UI.Elements.Settings.Pages
             InitializeComponent();
             _viewModel = new HistoryPageViewModel();
             DataContext = _viewModel;
+            Loaded += async (_, _) => await _viewModel.LoadAsync();
         }
     }
 }

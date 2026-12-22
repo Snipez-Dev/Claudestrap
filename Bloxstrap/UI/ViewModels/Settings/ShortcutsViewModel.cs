@@ -222,6 +222,9 @@ namespace Claudestrap.UI.ViewModels.Settings
                 _gameIconCache.TryRemove(gameId, out _);
             }
 
+            await Task.Delay(400);
+            if (gameId != GameID) return;
+
             try
             {
                 var fetchTask = _ongoingRequests.GetOrAdd(gameId, _ => FetchGameIconAsync(gameId));
@@ -229,6 +232,7 @@ namespace Claudestrap.UI.ViewModels.Settings
 
                 _ongoingRequests.TryRemove(gameId, out _);
                 _gameIconCache[gameId] = (imageUrl, DateTime.UtcNow.Add(CacheDuration));
+                if (gameId != GameID) return;
 
                 GameIconUrl = imageUrl;
                 IsGameIconVisible = !string.IsNullOrEmpty(imageUrl);
@@ -236,6 +240,7 @@ namespace Claudestrap.UI.ViewModels.Settings
             }
             catch
             {
+                _ongoingRequests.TryRemove(gameId, out _);
                 GameIconUrl = null;
                 IsGameIconVisible = false;
                 GameName = null;

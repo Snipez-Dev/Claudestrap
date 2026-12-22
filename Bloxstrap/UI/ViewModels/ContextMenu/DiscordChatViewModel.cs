@@ -68,6 +68,11 @@ namespace Claudestrap.UI.Chat
                 AllEmojis.Add(c.ToString());
         }
 
+        public void StopAll()
+        {
+            foreach (var tab in ChatTabs) tab.Stop();
+        }
+
         #region Chat Management
 
         private void JoinChat()
@@ -97,12 +102,13 @@ namespace Claudestrap.UI.Chat
             if (tab == null) return;
 
             var result = Frontend.ShowMessageBox(
-                $"Are you sure you want to delete the group chat '{tab.TabName}'?"
-            );
+                $"Are you sure you want to delete the group chat '{tab.TabName}'?",
+                MessageBoxImage.Question, MessageBoxButton.YesNo);
 
             if (result != MessageBoxResult.Yes)
                 return;
 
+            tab.Stop();
             ChatTabs.Remove(tab);
 
             if (SelectedTab == tab)
@@ -276,6 +282,10 @@ namespace Claudestrap.UI.Chat
         {
             private readonly HttpClient _httpClient = new();
             private readonly DiscordChatViewModel _parentVm;
+            private readonly CancellationTokenSource _stop = new();
+
+            public void Stop() => _stop.Cancel();
+
 
             public ObservableCollection<ChatMessage> Messages { get; } = new();
             public string TabName { get; }
@@ -369,7 +379,7 @@ namespace Claudestrap.UI.Chat
 
             private async Task StartPolling()
             {
-                while (true)
+                while (!_stop.IsCancellationRequested)
                 {
                     try
                     {
@@ -381,7 +391,8 @@ namespace Claudestrap.UI.Chat
                         System.Diagnostics.Debug.WriteLine(ex);
                     }
 
-                    await Task.Delay(1000);
+                    try { await Task.Delay(2000, _stop.Token); }
+                    catch (OperationCanceledException) { return; }
                 }
             }
 
@@ -446,40 +457,12 @@ namespace Claudestrap.UI.Chat
 
             private async Task SendMessage()
             {
-                if (string.IsNullOrWhiteSpace(MessageText) && (Messages.LastOrDefault()?.Attachments?.Count ?? 0) == 0)
+                if (string.IsNullOrWhiteSpace(MessageText))
                     return;
 
                 try
                 {
-                    HttpContent content;
-                    if (Messages.LastOrDefault()?.Attachments?.Count > 0)
-                    {
-                        var multipart = new MultipartFormDataContent();
-                        if (!string.IsNullOrWhiteSpace(MessageText))
-                        {
-                            var payload = new { content = MessageText };
-                            var payloadJson = new StringContent(JsonSerializer.Serialize(payload), Encoding.UTF8, "application/json");
-                            multipart.Add(payloadJson, "payload_json");
-                        }
-
-                        foreach (var attachmentPath in Messages.Last().Attachments)
-                        {
-                            if (File.Exists(attachmentPath))
-                            {
-                                var stream = File.OpenRead(attachmentPath);
-                                var streamContent = new StreamContent(stream);
-                                streamContent.Headers.ContentType = new System.Net.Http.Headers.MediaTypeHeaderValue("application/octet-stream");
-                                multipart.Add(streamContent, "files[0]", Path.GetFileName(attachmentPath)); // Discord expects files[0], files[1], etc.
-                            }
-                        }
-
-                        content = multipart;
-                    }
-                    else
-                    {
-                        var payload = new { content = MessageText };
-                        content = new StringContent(JsonSerializer.Serialize(payload), Encoding.UTF8, "application/json");
-                    }
+                    var content = new StringContent(JsonSerializer.Serialize(new { content = MessageText }), Encoding.UTF8, "application/json");
 
                     var response = await _httpClient.PostAsync($"https://discord.com/api/v10/channels/{ChannelId}/messages", content);
                     response.EnsureSuccessStatusCode();

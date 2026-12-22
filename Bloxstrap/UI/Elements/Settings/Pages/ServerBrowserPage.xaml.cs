@@ -137,8 +137,8 @@ namespace Claudestrap.UI.Elements.Settings.Pages
         {
             if (DataGrid.SelectedItem is Server s)
             {
-                Clipboard.SetText(s.Id);
-                Frontend.ShowMessageBox("Server ID copied.");
+                if (Utilities.CopyText(s.Id))
+                    Frontend.ShowMessageBox("Server ID copied.");
             }
         }
 

@@ -33,7 +33,7 @@ namespace Claudestrap.UI.Elements.Settings.Pages
         private const int _debounceDelay = 70;
 
         private readonly HttpClient _httpClient = new();
-        private readonly HashSet<string> _knownFlagNames = new();
+        private static readonly HashSet<string> _knownFlagNames = new();
         private readonly List<string> _flagSourceUrls = new()
         {
     "https://raw.githubusercontent.com/DynamicFastFlag/DynamicFastFlag/refs/heads/main/FvaribleV2.json",
@@ -103,68 +103,31 @@ namespace Claudestrap.UI.Elements.Settings.Pages
                 return;
             }
 
-            var filteredFlags = App.FastFlags.Prop
-                .Where(kvp =>
-                    kvp.Key.StartsWith("FFlag") ||
-                    kvp.Key.StartsWith("DFFlag") ||
-                    kvp.Key.StartsWith("FInt") ||
-                    kvp.Key.StartsWith("DFInt") ||
-                    kvp.Key.StartsWith("FString") ||
-                    kvp.Key.StartsWith("FDouble"))
-                .ToDictionary(kvp => kvp.Key, kvp => kvp.Value?.ToString() ?? string.Empty);
-
-            if (!filteredFlags.Any())
-            {
-                Frontend.ShowMessageBox("No matching flags found to copy.");
-                return;
-            }
-
-            string json = JsonSerializer.Serialize(filteredFlags, new JsonSerializerOptions { WriteIndented = true });
+            string json = JsonSerializer.Serialize(App.FastFlags.Prop, new JsonSerializerOptions { WriteIndented = true });
             string base64 = Convert.ToBase64String(Encoding.UTF8.GetBytes(json));
-            Clipboard.SetText(base64);
+            Utilities.CopyText(base64);
         }
 
-        private async Task LoadKnownFlagsAsync()
+        private static Task? _knownFlagsTask;
+
+        private Task LoadKnownFlagsAsync() => _knownFlagsTask ??= FetchKnownFlagsAsync();
+
+        private async Task FetchKnownFlagsAsync()
         {
-            if (_knownFlagNames.Count > 0)
-                return;
-
-            foreach (var url in _flagSourceUrls)
+            var names = await Task.WhenAll(_flagSourceUrls.Select(async url =>
             {
-                try
+                try { return FlagSourceParser.Parse(await _httpClient.GetStringAsync(url)).Keys.ToList(); }
+                catch (Exception ex)
                 {
-                    using var responseStream = await _httpClient.GetStreamAsync(url).ConfigureAwait(false);
-
-                    if (url.EndsWith(".json") || url.Contains("clientsettings.roblox.com"))
-                    {
-                        using var doc = await JsonDocument.ParseAsync(responseStream).ConfigureAwait(false);
-
-                        if (doc.RootElement.ValueKind == JsonValueKind.Object)
-                        {
-                            foreach (var prop in doc.RootElement.EnumerateObject())
-                                _knownFlagNames.Add(prop.Name);
-                        }
-                    }
-                    else
-                    {
-                        using var reader = new StreamReader(responseStream);
-                        string? line;
-                        while ((line = await reader.ReadLineAsync().ConfigureAwait(false)) != null)
-                        {
-                            int eq = line.IndexOf('=');
-                            if (eq > 0)
-                            {
-                                string name = line[..eq].Trim();
-                                if (!string.IsNullOrEmpty(name))
-                                    _knownFlagNames.Add(name);
-                            }
-                        }
-                    }
+                    App.Logger.WriteLine("FastFlagEditor", $"Flag source {url} failed: {ex.Message}");
+                    return new List<string>();
                 }
-                catch
-                {
-                }
-            }
+            }));
+
+            foreach (var name in names.SelectMany(x => x))
+                _knownFlagNames.Add(name);
+
+            if (_knownFlagNames.Count == 0) _knownFlagsTask = null;
         }
 
         private void UpdateExistsColumn()
@@ -432,7 +395,7 @@ namespace Claudestrap.UI.Elements.Settings.Pages
                 if (val is null)
                     continue;
 
-                App.FastFlags.SetValue(pair.Key, val);
+                App.FastFlags.SetValue(pair.Key.Trim(), val.Trim());
             }
 
             ClearSearch();
@@ -569,103 +532,22 @@ namespace Claudestrap.UI.Elements.Settings.Pages
 
         private void ExportJSONButton_Click(object sender, RoutedEventArgs e)
         {
-            var flags = App.FastFlags.Prop;
-
-            var groupedFlags = flags
-                .GroupBy(kvp =>
-                {
-                    var match = Regex.Match(kvp.Key, @"^[A-Z]+[a-z]*");
-                    return match.Success ? match.Value : "Other";
-                })
-                .OrderBy(g => g.Key);
-
-            var formattedJson = new StringBuilder();
-            formattedJson.AppendLine("{");
-
-            int totalItems = flags.Count;
-            int writtenItems = 0;
-            int groupIndex = 0;
-
-            foreach (var group in groupedFlags)
-            {
-                if (groupIndex > 0)
-                    formattedJson.AppendLine();
-
-                var sortedGroup = group
-                    .OrderByDescending(kvp => kvp.Key.Length + (kvp.Value?.ToString()?.Length ?? 0));
-
-                foreach (var kvp in sortedGroup)
-                {
-                    writtenItems++;
-                    bool isLast = (writtenItems == totalItems);
-                    string line = $"    \"{kvp.Key}\": \"{kvp.Value}\"";
-
-                    if (!isLast)
-                        line += ",";
-
-                    formattedJson.AppendLine(line);
-                }
-
-                groupIndex++;
-            }
-
-            formattedJson.AppendLine("}");
-
-            SaveJSONToFile(formattedJson.ToString());
+            SaveJSONToFile(FlagSourceParser.ToJson(FlagPairs()));
         }
 
         private void CopyJSONButton_Click1(object sender, RoutedEventArgs e)
         {
             string json = JsonSerializer.Serialize(App.FastFlags.Prop, new JsonSerializerOptions { WriteIndented = true });
-            Clipboard.SetText(json);
+            Utilities.CopyText(json);
         }
 
         private void CopyJSONButton_Click2(object sender, RoutedEventArgs e)
         {
-            var flags = App.FastFlags.Prop;
-
-            var groupedFlags = flags
-                .GroupBy(kvp =>
-                {
-                    var match = Regex.Match(kvp.Key, @"^[A-Z]+[a-z]*");
-                    return match.Success ? match.Value : "Other";
-                })
-                .OrderBy(g => g.Key);
-
-            var formattedJson = new StringBuilder();
-            formattedJson.AppendLine("{");
-
-            int totalItems = flags.Count;
-            int writtenItems = 0;
-            int groupIndex = 0;
-
-            foreach (var group in groupedFlags)
-            {
-                if (groupIndex > 0)
-                    formattedJson.AppendLine();
-
-                var sortedGroup = group
-                    .OrderByDescending(kvp => kvp.Key.Length + (kvp.Value?.ToString()?.Length ?? 0));
-
-                foreach (var kvp in sortedGroup)
-                {
-                    writtenItems++;
-                    bool isLast = (writtenItems == totalItems);
-                    string line = $"    \"{kvp.Key}\": \"{kvp.Value}\"";
-
-                    if (!isLast)
-                        line += ",";
-
-                    formattedJson.AppendLine(line);
-                }
-
-                groupIndex++;
-            }
-
-            formattedJson.AppendLine("}");
-
-            Clipboard.SetText(formattedJson.ToString());
+            Utilities.CopyText(FlagSourceParser.ToJson(FlagPairs()));
         }
+
+        private static IEnumerable<KeyValuePair<string, string>> FlagPairs()
+            => App.FastFlags.Prop.Select(x => new KeyValuePair<string, string>(x.Key, x.Value?.ToString() ?? ""));
 
         private void SaveJSONToFile(string json)
         {

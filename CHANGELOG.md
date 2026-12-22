@@ -20,6 +20,16 @@
 [/] Accounts are no longer shown as logged out when you are offline.
 [/] Your desktop resolution is restored when Roblox crashes.
 [/] The FPS unlocker setting is saved where Roblox reads it.
+[/] Continue Playing lists every game you played, even if you never opened the history window.
+[/] Game shortcuts on the desktop open the game and show its icon.
+[/] Private servers start from a share link without entering a game ID.
+[/] Apply Recommended keeps your other FastFlags.
+[/] Exported FastFlags can always be imported again, and flag lists load faster.
+[/] The music player no longer stutters and keeps its state when you reopen it.
+[/] Deleting a group chat works, and closed chats stop loading in the background.
+[/] A cancelled Fleasion download is no longer treated as installed.
+[/] Extracted icons can be removed again.
+[/] Copying no longer closes the app when another program blocks the clipboard.
 [/] FPS Boost uses options that Roblox still accepts.
 [/] Roblox starts with fewer downloads when no skybox is selected, and overlays use less CPU.
 [-] CPU core limit for Claudestrap itself, because it could slow Roblox down.

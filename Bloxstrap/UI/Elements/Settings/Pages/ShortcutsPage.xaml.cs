@@ -110,7 +110,6 @@ namespace Claudestrap.UI.Elements.Settings.Pages
                 }
 
                 string code = privateServerInput;
-                string placeId = launchGameId;
 
                 if (privateServerInput.StartsWith("https://www.roblox.com/share?", StringComparison.OrdinalIgnoreCase))
                 {
@@ -121,28 +120,12 @@ namespace Claudestrap.UI.Elements.Settings.Pages
                         var extractedCode = query["code"];
                         if (!string.IsNullOrEmpty(extractedCode))
                             code = extractedCode;
-
-                        using var client = new HttpClient(new HttpClientHandler { AllowAutoRedirect = false });
-                        var resp = await client.GetAsync(privateServerInput);
-
-                        if (resp.StatusCode == System.Net.HttpStatusCode.Found && resp.Headers.Location != null)
-                        {
-                            var match = Regex.Match(resp.Headers.Location.ToString(), @"/games/(\d+)/");
-                            if (match.Success)
-                                placeId = match.Groups[1].Value;
-                        }
                     }
                     catch (Exception ex)
                     {
                         Frontend.ShowMessageBox($"Failed to parse Roblox share link.\n\nError: {ex.Message}");
                         return;
                     }
-                }
-
-                if (string.IsNullOrEmpty(placeId))
-                {
-                    Frontend.ShowMessageBox("Could not detect Game ID from the share link.");
-                    return;
                 }
 
                 launchUrl = $"https://www.roblox.com/share?code={Uri.EscapeDataString(code)}&type=Server";
@@ -162,17 +145,17 @@ namespace Claudestrap.UI.Elements.Settings.Pages
                     UseShellExecute = true
                 });
 
-                await Task.Run(() =>
-                {
-                    Process? robloxProcess = null;
-                    while (robloxProcess == null)
-                    {
-                        robloxProcess = Process.GetProcessesByName("RobloxPlayerBeta").FirstOrDefault();
-                        Thread.Sleep(500);
-                    }
+                var before = Claudestrap.Utility.RobloxProcessDetector.GetPlayerProcessIds();
 
-                    Application.Current.Dispatcher.Invoke(() => Application.Current.Shutdown());
-                });
+                for (int i = 0; i < 120; i++)
+                {
+                    await Task.Delay(500);
+                    if (Claudestrap.Utility.RobloxProcessDetector.GetPlayerProcessIds().Except(before).Any())
+                    {
+                        Application.Current.Shutdown();
+                        return;
+                    }
+                }
             }
             catch (Exception ex)
             {
@@ -212,12 +195,12 @@ namespace Claudestrap.UI.Elements.Settings.Pages
                     File.Delete(shortcutPath);
 
                 string contents =
-                    "[InternetShortcut]\n" +
-                    $"URL={launchUrl}\n" +
-                    $"IconFile={iconPath}\n" +
-                    "IconIndex=0\n";
+                    "[InternetShortcut]\r\n" +
+                    $"URL={launchUrl}\r\n" +
+                    $"IconFile={iconPath}\r\n" +
+                    "IconIndex=0\r\n";
 
-                await File.WriteAllTextAsync(shortcutPath, contents, Encoding.UTF8);
+                await File.WriteAllTextAsync(shortcutPath, contents, Encoding.Latin1);
 
                 Frontend.ShowMessageBox($"Shortcut created with game icon:\n{displayName}");
             }

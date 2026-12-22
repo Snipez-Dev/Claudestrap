@@ -132,7 +132,11 @@ private void UpdateFilteredLibrary()
         }
 
         private static readonly Random _rng = new Random();
-        public MusicPlayerViewModel()
+        private static MusicPlayerViewModel? _shared;
+        public static MusicPlayerViewModel Shared => _shared ??= new();
+        public static void DisposeShared() => _shared?.Dispose();
+
+        private MusicPlayerViewModel()
         {
             Directory.CreateDirectory(Paths.Base);
             Encoding.RegisterProvider(CodePagesEncodingProvider.Instance);
@@ -155,7 +159,9 @@ private void UpdateFilteredLibrary()
 
                 if (_isPlaying && Math.Abs(PositionSeconds - currentPos) > 0.25)
                 {
-                    PositionSeconds = currentPos;
+                    _positionSeconds = currentPos;
+                    OnPropertyChanged(nameof(PositionSeconds));
+                    OnPropertyChanged(nameof(PositionString));
                     SaveLibraryThrottled();
                 }
 
@@ -199,7 +205,6 @@ private void UpdateFilteredLibrary()
             if (Tracks.Count > 0 && string.IsNullOrEmpty(NowPlaying.FilePath))
             {
                 SelectedTrack = Tracks.First();
-                LoadAndPlay(SelectedTrack!, autoPlay: true);
             }
             UpdateFilteredLibrary();
         }
@@ -268,7 +273,6 @@ private void UpdateFilteredLibrary()
             if (Tracks.Count > 0 && string.IsNullOrEmpty(NowPlaying.FilePath))
             {
                 SelectedTrack = Tracks.First();
-                LoadAndPlay(SelectedTrack!, autoPlay: true);
             }
 
             SaveLibraryThrottled();
@@ -390,7 +394,6 @@ private void UpdateFilteredLibrary()
                     if (Tracks.Count > 0)
                     {
                         SelectedTrack = Tracks.First();
-                        LoadAndPlay(SelectedTrack!, autoPlay: true);
                     }
                     else
                     {
@@ -502,8 +505,6 @@ private void UpdateFilteredLibrary()
             }
 
             SelectedTrack = Tracks[nextIndex];
-            NowPlaying = SelectedTrack!;
-            LoadAndPlay(NowPlaying, autoPlay: true);
             UpdateNowPlayingBindings();
             RefreshUI();
             SaveLibraryThrottled();
@@ -516,7 +517,6 @@ private void UpdateFilteredLibrary()
             int idx = SelectedTrack != null ? Tracks.IndexOf(SelectedTrack) : 0;
             idx = (idx - 1 + Tracks.Count) % Tracks.Count;
             SelectedTrack = Tracks[idx];
-            LoadAndPlay(SelectedTrack!, autoPlay: true);
         }
 
         private void Stop()

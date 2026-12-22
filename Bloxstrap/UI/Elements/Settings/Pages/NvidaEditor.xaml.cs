@@ -29,7 +29,7 @@ namespace Claudestrap.UI.Elements.Settings.Pages
 
         private FileSystemWatcher? _watcher;
         private bool _pendingSave;
-        private bool _internalWrite;
+        private DateTime _lastWrite;
 
         public event PropertyChangedEventHandler? PropertyChanged;
 
@@ -104,7 +104,6 @@ namespace Claudestrap.UI.Elements.Settings.Pages
         {
             try
             {
-                _internalWrite = true;
                 NvidiaProfileManager.SaveToNip(NipPath, Entries.ToList());
             }
             catch (Exception ex)
@@ -113,7 +112,7 @@ namespace Claudestrap.UI.Elements.Settings.Pages
             }
             finally
             {
-                _internalWrite = false;
+                _lastWrite = DateTime.UtcNow;
             }
         }
 
@@ -302,7 +301,7 @@ namespace Claudestrap.UI.Elements.Settings.Pages
 
             _watcher.Changed += (_, __) =>
             {
-                if (_internalWrite)
+                if (DateTime.UtcNow - _lastWrite < TimeSpan.FromSeconds(1))
                     return;
 
                 Dispatcher.BeginInvoke(LoadFromNipSafe);

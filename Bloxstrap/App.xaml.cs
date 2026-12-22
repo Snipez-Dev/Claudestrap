@@ -492,10 +492,7 @@ namespace Claudestrap
 
                 DiscordClient?.Dispose();
                 DiscordClient = null;
-                if (Current.MainWindow?.DataContext is MusicPlayerViewModel musicVm)
-                {
-                    musicVm.Dispose();
-                }
+                MusicPlayerViewModel.DisposeShared();
             }
             catch (Exception ex)
             {

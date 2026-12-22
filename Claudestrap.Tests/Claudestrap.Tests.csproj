@@ -23,6 +23,7 @@
     <Compile Include="..\Bloxstrap\Utility\CleanerPolicy.cs" Link="Source\CleanerPolicy.cs" />
     <Compile Include="..\Bloxstrap\Utility\LogFileNames.cs" Link="Source\LogFileNames.cs" />
     <Compile Include="..\Bloxstrap\Utility\RobloxFileNames.cs" Link="Source\RobloxFileNames.cs" />
+    <Compile Include="..\Bloxstrap\Utility\FlagSourceParser.cs" Link="Source\FlagSourceParser.cs" />
     <Compile Include="..\Bloxstrap\Utility\RobloxSettingsXml.cs" Link="Source\RobloxSettingsXml.cs" />
     <Compile Include="..\Bloxstrap\Utility\UpdateBuildPolicy.cs" Link="Source\UpdateBuildPolicy.cs" />
     <Compile Include="..\Bloxstrap\Utility\FpsBoostController.cs" Link="Source\FpsBoostController.cs" />

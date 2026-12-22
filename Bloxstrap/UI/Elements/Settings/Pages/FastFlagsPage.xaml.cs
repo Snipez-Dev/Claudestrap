@@ -114,6 +114,8 @@ namespace Claudestrap.UI.Elements.Settings.Pages
             const string url =
                 "https://raw.githubusercontent.com/LeventGameing/allowlist/main/allowlist.json";
 
+            if (FFlags.Count > 0) return;
+
             try
             {
                 string json = await _httpClient.GetStringAsync(url).ConfigureAwait(false);
@@ -152,20 +154,9 @@ namespace Claudestrap.UI.Elements.Settings.Pages
                     DataGrid.ItemsSource = FFlags;
                 });
             }
-            catch (HttpRequestException ex)
-            {
-                Frontend.ShowMessageBox(
-                    $"Network error while loading FFlags:\n{ex.Message}");
-            }
-            catch (JsonException ex)
-            {
-                Frontend.ShowMessageBox(
-                    $"Invalid FFlags JSON format:\n{ex.Message}");
-            }
             catch (Exception ex)
             {
-                Frontend.ShowMessageBox(
-                    $"Failed to load FFlags:\n{ex}");
+                App.Logger.WriteLine("FastFlagsPage", $"Flag list unavailable: {ex.Message}");
             }
         }
 
@@ -262,33 +253,22 @@ namespace Claudestrap.UI.Elements.Settings.Pages
         {
         }
 
-        private async void CheckSystemButton_Click(object sender, RoutedEventArgs e)
+        private void CheckSystemButton_Click(object sender, RoutedEventArgs e)
         {
-            CheckSystemButton.IsEnabled = false;
-            SystemCheckProgress.Visibility = Visibility.Visible;
-            SystemCheckProgress.Value = 0;
-
-            string logFile = Path.Combine(
-                Environment.GetFolderPath(Environment.SpecialFolder.MyDocuments),
-                "SystemCheckLog.txt");
-
-            string configFolder = Path.Combine(Paths.Base, "ClaudestrapMods", "ClientSettings");
-            string configFile = Path.Combine(configFolder, "ClientAppSettings.json");
-            Directory.CreateDirectory(configFolder);
+            if (Frontend.ShowMessageBox("Apply recommended FastFlags for this PC? Existing values of these flags are replaced, all other flags stay.",
+                MessageBoxImage.Question, MessageBoxButton.YesNo) != MessageBoxResult.Yes)
+                return;
 
             var ci = new Microsoft.VisualBasic.Devices.ComputerInfo();
             double totalRamGb = Math.Round(ci.TotalPhysicalMemory / (1024.0 * 1024.0 * 1024.0), 2);
             int cpuCores = Environment.ProcessorCount;
-
-            SystemCheckProgress.Value = 20;
-            await Task.Delay(350);
 
             var tierFlags = new Dictionary<string, Dictionary<string, string>>
             {
                 ["Low"] = new Dictionary<string, string>
                 {
                     ["DFFlagDisableDPIScale"] = "True",
-                    ["DFFlagTextureQualityOverrideEnabled"] = "False",
+                    ["DFFlagTextureQualityOverrideEnabled"] = "True",
                     ["DFIntTextureQualityOverride"] = "1",
                     ["DFIntCSGLevelOfDetailSwitchingDistance"] = "10",
                     ["DFIntCSGLevelOfDetailSwitchingDistanceL12"] = "5",
@@ -326,7 +306,7 @@ namespace Claudestrap.UI.Elements.Settings.Pages
                 {
                     ["DFFlagDisableDPIScale"] = "True",
                     ["DFFlagTextureQualityOverrideEnabled"] = "True",
-                    ["DFIntTextureQualityOverride"] = "4",
+                    ["DFIntTextureQualityOverride"] = "3",
                     ["DFIntCSGLevelOfDetailSwitchingDistance"] = "50",
                     ["DFIntCSGLevelOfDetailSwitchingDistanceL12"] = "30",
                     ["DFIntCSGLevelOfDetailSwitchingDistanceL23"] = "20",
@@ -334,9 +314,6 @@ namespace Claudestrap.UI.Elements.Settings.Pages
                     ["FIntGrassMovementReducedMotionFactor"] = "100"
                 }
             };
-
-            SystemCheckProgress.Value = 40;
-            await Task.Delay(350);
 
             string tier = "Mid";
             if (totalRamGb < 4 || cpuCores <= 2)
@@ -346,43 +323,14 @@ namespace Claudestrap.UI.Elements.Settings.Pages
             else if (totalRamGb >= 12 && cpuCores >= 8)
                 tier = "High";
 
-            SystemCheckProgress.Value = 60;
-            await Task.Delay(350);
+            foreach (var flag in tierFlags[tier])
+                App.FastFlags.SetValue(flag.Key, flag.Value);
 
-            var flags = tierFlags.ContainsKey(tier) ? new Dictionary<string, string>(tierFlags[tier]) : new Dictionary<string, string>();
+            App.FastFlags.Save();
+            SetupViewModel();
 
-            SystemCheckProgress.Value = 80;
-            await Task.Delay(350);
-
-            string json = System.Text.Json.JsonSerializer.Serialize(flags, new System.Text.Json.JsonSerializerOptions { WriteIndented = true });
-            await File.WriteAllTextAsync(configFile, json);
-
-            SystemCheckProgress.Value = 90;
-            await Task.Delay(350);
-
-            using (StreamWriter writer = new StreamWriter(logFile, false))
-            {
-                await writer.WriteLineAsync($"System Check Log - {DateTime.Now}");
-                await writer.WriteLineAsync($"Machine: {Environment.MachineName}");
-                await writer.WriteLineAsync($"OS: {Environment.OSVersion}");
-                await writer.WriteLineAsync($"CPU Cores: {cpuCores}");
-                await writer.WriteLineAsync($"RAM: {totalRamGb} GB");
-                await writer.WriteLineAsync($"Chosen Tier: {tier}");
-                await writer.WriteLineAsync($"FFlags written to: {configFile}");
-            }
-
-            SystemCheckProgress.Value = 100;
-            await Task.Delay(350);
-            Frontend.ShowMessageBox($"System check complete! Flags applied for {tier}-tier.\nConfig saved to: {configFile}\nLog saved to Documents.\nApp Restart is needed!", MessageBoxImage.Information);
-
-            string exePath = System.Diagnostics.Process.GetCurrentProcess().MainModule!.FileName!;
-            System.Diagnostics.Process.Start(new System.Diagnostics.ProcessStartInfo
-            {
-                FileName = exePath,
-                UseShellExecute = true
-            });
-
-            Application.Current.Shutdown();
+            if (App.FastFlags.LastSaveSucceeded)
+                Frontend.ShowMessageBox($"Applied the {tier} settings ({cpuCores} threads, {totalRamGb} GB RAM).", MessageBoxImage.Information);
         }
     }
 }

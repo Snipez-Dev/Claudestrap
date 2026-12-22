@@ -201,7 +201,7 @@ namespace Claudestrap.UI.Elements.ContextMenu
                 }
 
                 errorText = $"Error at line {_lastErrorLine}:\n{errorText}";
-                Clipboard.SetText(errorText);
+                Utilities.CopyText(errorText);
             }
             catch (Exception ex)
             {

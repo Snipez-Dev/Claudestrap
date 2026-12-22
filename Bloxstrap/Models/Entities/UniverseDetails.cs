@@ -16,12 +16,8 @@ namespace Claudestrap.Models.Entities
 
         public static UniverseDetails? LoadFromCache(long id)
         {
-            var cacheQuery = _cache.Where(x => x.Data?.Id == id);
-
-            if (cacheQuery.Any())
-                return cacheQuery.First();
-
-            return null;
+            lock (_cache)
+                return _cache.FirstOrDefault(x => x.Data?.Id == id);
         }
 
         public static Task FetchSingle(long id) => FetchBulk(id.ToString());
@@ -41,12 +37,15 @@ namespace Claudestrap.Models.Entities
             foreach (string strId in ids.Split(','))
             {
                 long id = long.Parse(strId);
+                var data = gameDetailResponse.Data.FirstOrDefault(x => x.Id == id);
+                var thumbnail = universeThumbnailResponse.Data.FirstOrDefault(x => x.TargetId == id);
+                if (data is null || thumbnail is null) continue;
 
-                _cache.Add(new UniverseDetails
+                lock (_cache)
                 {
-                    Data = gameDetailResponse.Data.Where(x => x.Id == id).First(),
-                    Thumbnail = universeThumbnailResponse.Data.Where(x => x.TargetId == id).First(),
-                });
+                    _cache.RemoveAll(x => x.Data?.Id == id);
+                    _cache.Add(new UniverseDetails { Data = data, Thumbnail = thumbnail });
+                }
             }
         }
     }

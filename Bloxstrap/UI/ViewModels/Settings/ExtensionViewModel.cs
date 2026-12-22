@@ -125,6 +125,7 @@ namespace Claudestrap.UI.Elements.Settings.Pages
 
             _isDownloading = true;
             string outputPath = Path.Combine(fleasionDir, "Fleasion.exe");
+            string partPath = outputPath + ".part";
 
             try
             {
@@ -157,7 +158,7 @@ namespace Claudestrap.UI.Elements.Settings.Pages
                 response.EnsureSuccessStatusCode();
 
                 using Stream stream = await response.Content.ReadAsStreamAsync(ct);
-                using FileStream fs = new FileStream(outputPath, FileMode.Create, FileAccess.Write, FileShare.None);
+                await using FileStream fs = new FileStream(partPath, FileMode.Create, FileAccess.Write, FileShare.None);
 
                 long totalBytes = response.Content.Headers.ContentLength ?? -1L;
                 long totalRead = 0L;
@@ -176,6 +177,8 @@ namespace Claudestrap.UI.Elements.Settings.Pages
                     }
                 }
 
+                await fs.DisposeAsync();
+                File.Move(partPath, outputPath, true);
                 OnProgressChanged?.Invoke("Complete!", true);
             }
             catch (OperationCanceledException)
@@ -188,6 +191,7 @@ namespace Claudestrap.UI.Elements.Settings.Pages
             }
             finally
             {
+                try { File.Delete(partPath); } catch (IOException) { }
                 _isDownloading = false;
                 _downloadLock.Release();
                 OnProgressChanged?.Invoke("", false);

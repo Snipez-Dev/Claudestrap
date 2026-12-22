@@ -24,6 +24,7 @@ namespace Claudestrap.UI.Elements.Overlay
 
             Loaded += OnLoaded;
             Closing += OnClosing;
+            Closed += (_, _) => ViewModel.StopAll();
         }
 
         private void WindowDrag(object sender, MouseButtonEventArgs e)

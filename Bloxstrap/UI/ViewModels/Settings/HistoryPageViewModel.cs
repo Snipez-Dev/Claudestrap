@@ -58,7 +58,6 @@ namespace Claudestrap.UI.ViewModels.Pages
             ClearCommand = new RelayCommand(ClearHistory);
             LaunchCommand = new RelayCommand<ActivityData>(LaunchDeeplink);
             CopyLinkCommand = new RelayCommand<ActivityData>(CopyDeeplink);
-            _ = LoadAsync();
         }
 
         public async Task LoadAsync()

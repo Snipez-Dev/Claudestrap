@@ -14,8 +14,10 @@ namespace Claudestrap.UI.Elements.ContextMenu
         public DiscordChatWindow()
         {
             InitializeComponent();
-            DataContext = new DiscordChatViewModel();
             DataContextChanged += DiscordChatWindow_DataContextChanged;
+            var vm = new DiscordChatViewModel();
+            DataContext = vm;
+            Closed += (_, _) => vm.StopAll();
         }
 
         private async void Emoji_SelectionChanged(object sender, SelectionChangedEventArgs e)

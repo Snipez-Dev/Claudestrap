@@ -25,7 +25,7 @@ namespace Claudestrap.UI.Elements.Dialogs
                 {
                     var textToCopy = string.Join(Environment.NewLine, selectedItems.Select(i => i.ChannelName));
 
-                    Clipboard.SetText(textToCopy);
+                    Utilities.CopyText(textToCopy);
 
                     e.Handled = true;
                 }

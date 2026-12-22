@@ -22,7 +22,7 @@ namespace Claudestrap.UI.Elements.ContextMenu
             InitializeComponent();
             _activityWatcher = activityWatcher;
 
-            _viewModel = new MusicPlayerViewModel();
+            _viewModel = MusicPlayerViewModel.Shared;
             DataContext = _viewModel;
             Loaded += MusicPlayer_Loaded;
         }

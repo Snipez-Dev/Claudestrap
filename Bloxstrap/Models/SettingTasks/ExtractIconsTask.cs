@@ -29,7 +29,7 @@ namespace Claudestrap.Models.SettingTasks
 
         public override void Execute()
         {
-            if (!Directory.Exists(_path))
+            if (NewState)
             {
                 Directory.CreateDirectory(_path);
 
@@ -53,8 +53,14 @@ namespace Claudestrap.Models.SettingTasks
                 }
             }
             else if (Directory.Exists(_path))
+            {
+                foreach (string iconName in AllowedIconNames)
+                    File.Delete(Path.Combine(_path, iconName));
 
-            NewState = Directory.Exists(_path);
+                if (!Directory.EnumerateFileSystemEntries(_path).Any())
+                    Directory.Delete(_path);
+            }
+
             OriginalState = NewState;
         }
     }

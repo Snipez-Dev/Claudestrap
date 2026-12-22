@@ -66,6 +66,9 @@ namespace Claudestrap
 
                 bool tracking = App.Settings.Prop.EnableActivityTracking;
 
+                if (tracking)
+                    ActivityWatcher.OnGameLeave += (_, _) => ServerHistoryFile.Add(ActivityWatcher.History[0]);
+
                 if (tracking && App.Settings.Prop.UseDisableAppPatch)
                 {
                     ActivityWatcher.OnAppClose += delegate
@@ -174,6 +177,12 @@ namespace Claudestrap
         public void Dispose()
         {
             App.Logger.WriteLine("Watcher::Dispose", "Disposing Watcher");
+
+            if (App.Settings.Prop.EnableActivityTracking && ActivityWatcher?.InGame == true)
+            {
+                ActivityWatcher.Data.TimeLeft = DateTime.Now;
+                ServerHistoryFile.Add(ActivityWatcher.Data);
+            }
 
             IntegrationWatcher?.Dispose();
             ActivityWatcher?.Dispose();
