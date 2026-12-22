@@ -1,0 +1,20 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1024 1024" role="img" aria-label="Claudestrap">
+  <style>
+    .r { fill:none; stroke:#D97757; stroke-width:76; stroke-linecap:round; stroke-dasharray:1 2; stroke-dashoffset:.107; animation:ray 2.4s ease-in-out infinite }
+    .p { transform-origin:604px 512px; animation:play 2.4s ease-in-out infinite }
+    @keyframes ray { 0%,4% { stroke-dashoffset:.107 } 16% { stroke-dashoffset:.78 } 30% { stroke-dashoffset:0 } 38%,100% { stroke-dashoffset:.107 } }
+    @keyframes play { 0%,44% { transform:none } 53% { transform:translateX(-16px) scale(.9) } 64% { transform:translateX(26px) scale(1.1) } 76%,100% { transform:none } }
+    @media (prefers-reduced-motion:reduce) { .r,.p { animation:none } }
+  </style>
+  <rect width="1024" height="1024" rx="230" fill="#2B211D"/>
+  <path class="r" style="animation-delay:0.56s" pathLength="1" d="M674.2 673.5L798.3 832.4"/>
+  <path class="r" style="animation-delay:0.49s" pathLength="1" d="M569.4 715.9L585.1 864.9"/>
+  <path class="r" style="animation-delay:0.42s" pathLength="1" d="M458.1 696.3L369.8 877.4"/>
+  <path class="r" style="animation-delay:0.35s" pathLength="1" d="M374.2 620.6L247.1 700.0"/>
+  <path class="r" style="animation-delay:0.28s" pathLength="1" d="M343.0 512.0L141.4 512.0"/>
+  <path class="r" style="animation-delay:0.21s" pathLength="1" d="M374.2 403.4L247.1 324.0"/>
+  <path class="r" style="animation-delay:0.14s" pathLength="1" d="M458.1 327.7L369.8 146.6"/>
+  <path class="r" style="animation-delay:0.07s" pathLength="1" d="M569.4 308.1L585.1 159.1"/>
+  <path class="r" style="animation-delay:0.00s" pathLength="1" d="M674.2 350.5L798.3 191.6"/>
+  <path class="p" d="M506 390.5L506 633.5L725.5 512Z" fill="#FFF9F3" stroke="#FFF9F3" stroke-width="46" stroke-linejoin="round"/>
+</svg>
