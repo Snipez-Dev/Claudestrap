@@ -276,7 +276,9 @@ namespace Claudestrap.UI.ViewModels
                 foreach (var p in Process.GetProcessesByName(name))
                 {
                     if (!p.HasExited)
-                        throw new IOException("Close all Roblox instances before switching accounts.");
+                        throw new IOException(name == App.RobloxStudioAppName
+                            ? "Close Roblox Studio first."
+                            : "Close Roblox first.");
                 }
             }
         }

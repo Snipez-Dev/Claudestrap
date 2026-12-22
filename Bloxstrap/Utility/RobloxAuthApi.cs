@@ -34,7 +34,7 @@ namespace Claudestrap.Utility
 
         private const string UA = "Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/136.0.0.0 Safari/537.36";
 
-        public sealed record UserInfoResult(bool Ok, string? Username, string? UserId, string? Reason);
+        public sealed record UserInfoResult(bool Ok, string? Username, string? UserId, string? Reason, bool Unauthorized = false);
 
         public static async Task<UserInfoResult> FetchUserInfoAsync(string cookie)
         {
@@ -56,7 +56,8 @@ namespace Claudestrap.Utility
                     return new UserInfoResult(true, username, userId, null);
                 }
 
-                return new UserInfoResult(false, null, null, body.Length > 200 ? body[..200] : body);
+                return new UserInfoResult(false, null, null, body.Length > 200 ? body[..200] : body,
+                    res.StatusCode == HttpStatusCode.Unauthorized);
             }
             catch (Exception ex)
             {

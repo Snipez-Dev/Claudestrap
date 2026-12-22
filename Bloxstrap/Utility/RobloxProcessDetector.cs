@@ -1,3 +1,5 @@
+using System.Runtime.InteropServices;
+
 namespace Claudestrap.Utility
 {
     /// <summary>
@@ -107,7 +109,7 @@ namespace Claudestrap.Utility
 
         private static bool IsBackgroundClient(Process process, int? sessionId)
         {
-            if (process.HasExited)
+            if (process.HasExited || !IsRobloxExecutable(process))
                 return false;
 
             if (sessionId is not null && process.SessionId != sessionId)
@@ -128,6 +130,49 @@ namespace Claudestrap.Utility
             }
 
             return DateTime.Now - startTime >= BackgroundGracePeriod;
+        }
+
+        [DllImport("kernel32.dll", SetLastError = true)]
+        private static extern IntPtr OpenProcess(int access, bool inherit, int pid);
+
+        [DllImport("kernel32.dll")]
+        private static extern bool CloseHandle(IntPtr handle);
+
+        [DllImport("kernel32.dll", CharSet = CharSet.Unicode, SetLastError = true)]
+        private static extern bool QueryFullProcessImageName(IntPtr process, int flags, StringBuilder name, ref int size);
+
+        public static string? GetExecutablePath(int pid)
+        {
+            IntPtr handle = OpenProcess(0x1000, false, pid);
+            if (handle == IntPtr.Zero)
+                return null;
+
+            try
+            {
+                var sb = new StringBuilder(1024);
+                int size = sb.Capacity;
+                return QueryFullProcessImageName(handle, 0, sb, ref size) ? sb.ToString() : null;
+            }
+            finally { CloseHandle(handle); }
+        }
+
+        private static bool IsRobloxExecutable(Process process)
+            => RobloxFileNames.IsRobloxProcess(process.ProcessName, GetExecutablePath(process.Id));
+
+        public static HashSet<int> GetPlayerProcessIds()
+        {
+            var pids = new HashSet<int>();
+
+            foreach (var process in PlayerProcessNames.SelectMany(Process.GetProcessesByName))
+            {
+                using (process)
+                {
+                    if (IsRobloxExecutable(process))
+                        pids.Add(process.Id);
+                }
+            }
+
+            return pids;
         }
 
         private static bool HasLiveProcess(IEnumerable<string> names)
@@ -200,6 +245,9 @@ namespace Claudestrap.Utility
         {
             if (process.HasExited)
                 return false; // already dead, just still enumerated because a handle is open
+
+            if (!IsRobloxExecutable(process))
+                return false;
 
             if (sessionId is not null && process.SessionId != sessionId)
                 return false; // another user's desktop, not ours to worry about

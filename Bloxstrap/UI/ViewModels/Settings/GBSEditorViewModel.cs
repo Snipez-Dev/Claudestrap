@@ -47,16 +47,7 @@ namespace Claudestrap.UI.ViewModels.Settings
             if (_props == null) return defaultValue;
 
             var element = _props.Elements().FirstOrDefault(e => e.Attribute("name")?.Value == name);
-            if (element == null)
-            {
-                element = new XElement("string", defaultValue);
-                element.SetAttributeValue("name", name);
-                _props.Add(element);
-                SaveSettings();
-                return defaultValue;
-            }
-
-            return element.Value;
+            return element?.Value ?? defaultValue;
         }
 
         private void SetValue(string name, string value, string? type = null)
@@ -72,6 +63,7 @@ namespace Claudestrap.UI.ViewModels.Settings
             }
             else
             {
+                if (type != null && element.Name == "string") element.Name = type;
                 element.Value = value;
             }
 
@@ -95,9 +87,9 @@ namespace Claudestrap.UI.ViewModels.Settings
             return int.TryParse(val, out var result) ? result : defaultValue;
         }
 
-        private void SetInt(string name, int value)
+        private void SetInt(string name, int value, string type = "int")
         {
-            SetValue(name, value.ToString(), "int");
+            SetValue(name, value.ToString(), type);
         }
 
         private float GetFloat(string name, float defaultValue)
@@ -122,7 +114,7 @@ namespace Claudestrap.UI.ViewModels.Settings
         public int PreferredTextSize
         {
             get => GetInt("PreferredTextSize", 1);
-            set { SetInt("PreferredTextSize", value); OnPropertyChanged(); }
+            set { SetInt("PreferredTextSize", value, "token"); OnPropertyChanged(); }
         }
 
         public bool ReducedMotion
@@ -152,7 +144,7 @@ namespace Claudestrap.UI.ViewModels.Settings
         public int GraphicsQuality
         {
             get => GetInt("SavedQualityLevel", 10);
-            set { SetInt("SavedQualityLevel", value); OnPropertyChanged(); }
+            set { SetInt("SavedQualityLevel", value, "token"); OnPropertyChanged(); }
         }
 
         public bool Fullscreen

@@ -146,9 +146,7 @@ namespace Claudestrap
         {
             const string LOG_IDENT = "MultiInstance::CloseExistingSingletonEventHandles";
 
-            var robloxPids = new HashSet<int>();
-            foreach (var p in Process.GetProcessesByName(App.RobloxPlayerAppName))
-                robloxPids.Add(p.Id);
+            var robloxPids = RobloxProcessDetector.GetPlayerProcessIds();
 
             if (robloxPids.Count == 0)
                 return;

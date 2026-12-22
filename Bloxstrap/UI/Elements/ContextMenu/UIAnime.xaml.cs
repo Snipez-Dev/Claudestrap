@@ -2,6 +2,7 @@ using Claudestrap.Integrations;
 using Microsoft.Web.WebView2.Core;
 using System;
 using System.Diagnostics;
+using System.Globalization;
 using System.Windows;
 using System.Windows.Controls;
 using System.Windows.Controls.Primitives;
@@ -62,7 +63,7 @@ namespace Claudestrap.UI.Elements.Overlay
         {
             try
             {
-                string data = $"{this.Left},{this.Top}";
+                string data = FormattableString.Invariant($"{this.Left},{this.Top}");
                 File.WriteAllText(saveFilePath, data);
             }
             catch {}
@@ -74,8 +75,8 @@ namespace Claudestrap.UI.Elements.Overlay
             {
                 string[] parts = File.ReadAllText(saveFilePath).Split(',');
                 if (parts.Length == 2 &&
-                    double.TryParse(parts[0], out double savedLeft) &&
-                    double.TryParse(parts[1], out double savedTop))
+                    double.TryParse(parts[0], NumberStyles.Float, CultureInfo.InvariantCulture, out double savedLeft) &&
+                    double.TryParse(parts[1], NumberStyles.Float, CultureInfo.InvariantCulture, out double savedTop))
                 {
                     var screenBounds = Screen.PrimaryScreen.WorkingArea;
                     if (savedLeft >= 0 && savedLeft + this.Width <= screenBounds.Width &&

@@ -3,6 +3,7 @@ using ICSharpCode.SharpZipLib.Zip;
 using Microsoft.Win32;
 using System;
 using System.Collections.ObjectModel;
+using System.Globalization;
 using System.Net.Http.Json;
 using System.Windows;
 using System.Windows.Forms;
@@ -984,13 +985,16 @@ namespace Claudestrap.UI.ViewModels.Settings
         {
             if (SelectedShape == CrosshairShape.Image && !string.IsNullOrWhiteSpace(ImageUrl))
             {
-                CursorCode = $"VXH:IMAGE|{ImageUrl}|{CursorSize}|{CursorOpacity}";
+                CursorCode = $"VXH:IMAGE|{ImageUrl}|{CursorSize}|{CursorOpacity.ToString(CultureInfo.InvariantCulture)}";
                 return;
             }
 
             CursorCode =
-                $"VXH:{SelectedShape}|{CursorColorHex}|{CursorOutlineColorHex}|{CursorSize}|{CrosshairThickness}|{Gap}|{CursorOpacity}";
+                $"VXH:{SelectedShape}|{CursorColorHex}|{CursorOutlineColorHex}|{CursorSize}|{CrosshairThickness}|{Gap}|{CursorOpacity.ToString(CultureInfo.InvariantCulture)}";
         }
+
+        private static bool TryParseOpacity(string text, out double opacity)
+            => double.TryParse(text.Replace(',', '.'), NumberStyles.Float, CultureInfo.InvariantCulture, out opacity);
 
         private void ApplyCode()
         {
@@ -1005,7 +1009,7 @@ namespace Claudestrap.UI.ViewModels.Settings
                     SelectedShape = CrosshairShape.Image;
                     ImageUrl = parts.Length > 1 ? parts[1] : "";
                     CursorSize = (parts.Length > 2 && int.TryParse(parts[2], out var size)) ? size : 20;
-                    CursorOpacity = (parts.Length > 3 && double.TryParse(parts[3], out var opacity)) ? opacity : 1.0;
+                    CursorOpacity = (parts.Length > 3 && TryParseOpacity(parts[3], out var opacity)) ? opacity : 1.0;
                     return;
                 }
 
@@ -1018,7 +1022,7 @@ namespace Claudestrap.UI.ViewModels.Settings
                 CursorSize = (parts.Length > 3 && int.TryParse(parts[3], out var sizeVal)) ? sizeVal : 20;
                 CrosshairThickness = (parts.Length > 4 && int.TryParse(parts[4], out var thickVal)) ? thickVal : 2;
                 Gap = (parts.Length > 5 && int.TryParse(parts[5], out var gapVal)) ? gapVal : 4;
-                CursorOpacity = (parts.Length > 6 && double.TryParse(parts[6], out var opVal)) ? opVal : 1.0;
+                CursorOpacity = (parts.Length > 6 && TryParseOpacity(parts[6], out var opVal)) ? opVal : 1.0;
             }
             catch
             {
@@ -1182,7 +1186,7 @@ namespace Claudestrap.UI.ViewModels.Settings
                 ["Size"] = CursorSize.ToString(),
                 ["Thickness"] = CrosshairThickness.ToString(),
                 ["Gap"] = Gap.ToString(),
-                ["Opacity"] = CursorOpacity.ToString(),
+                ["Opacity"] = CursorOpacity.ToString(CultureInfo.InvariantCulture),
                 ["ImageUrl"] = ImageUrl ?? ""
             });
         }
@@ -1213,7 +1217,7 @@ namespace Claudestrap.UI.ViewModels.Settings
                 gap = 4;
             Gap = gap;
 
-            if (!double.TryParse(ini.GetValueOrDefault("Opacity", "1.0"), out double opacity))
+            if (!TryParseOpacity(ini.GetValueOrDefault("Opacity", "1.0"), out double opacity))
                 opacity = 1.0;
             CursorOpacity = opacity;
 

@@ -59,8 +59,7 @@ namespace Claudestrap
                     ActivityWatcher.OnAppClose += delegate
                     {
                         App.Logger.WriteLine(LOG_IDENT, "Received desktop app exit, closing Roblox");
-                        using var process = Process.GetProcessById(_watcherData.ProcessId);
-                        process.CloseMainWindow();
+                        CloseProcess(_watcherData.ProcessId);
                     };
                 }
 
@@ -118,8 +117,17 @@ namespace Claudestrap
             try
             {
                 using var process = Process.GetProcessById(_watcherData.ProcessId);
+                int cleanInterval = RobloxMemoryCleaner.IntervalSeconds;
+                var sinceClean = Stopwatch.StartNew();
+
                 while (!process.HasExited)
                 {
+                    if (cleanInterval > 0 && sinceClean.Elapsed.TotalSeconds >= cleanInterval)
+                    {
+                        RobloxMemoryCleaner.CleanAllRobloxMemory();
+                        sinceClean.Restart();
+                    }
+
                     if (diagnostics is not null) await diagnostics.ObserveAsync(process);
                     await Task.Delay(2000);
                 }

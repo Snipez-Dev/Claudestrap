@@ -119,7 +119,6 @@ namespace Claudestrap
         private double _taskbarProgressMaximum;
 
         private Process? _robloxProcess;
-        private DispatcherTimer? _memoryCleanerTimer;
         private CancellationTokenSource? _optimizationCts;
         private CancellationTokenSource? _cpuWatcherCts;
         private AsyncMutex? _mutex;
@@ -147,7 +146,11 @@ namespace Claudestrap
         public IBootstrapperDialog? Dialog = null;
         public bool IsStudioLaunch => _launchMode != LaunchMode.Player;
         private bool _mustUpgrade => string.IsNullOrEmpty(AppData.State.VersionGuid)
-                                       || !File.Exists(AppData.ExecutablePath);
+                                       || !IsClientInstalled(AppData.Directory);
+
+        private bool IsClientInstalled(string dir) => IsStudioLaunch
+            ? File.Exists(Path.Combine(dir, AppData.ExecutableName))
+            : File.Exists(Path.Combine(dir, ProcRobloxExe)) || File.Exists(Path.Combine(dir, ProcEuroTrucks));
 
         #endregion
 
@@ -293,8 +296,7 @@ namespace Claudestrap
 
                 if (_cancelTokenSource.IsCancellationRequested) return;
 
-                if (!File.Exists(Path.Combine(_latestVersionDirectory, AppData.ExecutableName))
-                    && (IsStudioLaunch || !File.Exists(Path.Combine(_latestVersionDirectory, ProcRobloxExe))))
+                if (!IsClientInstalled(_latestVersionDirectory))
                     throw new FileNotFoundException("Roblox installation is incomplete. Enable Roblox updates and try again.",
                         Path.Combine(_latestVersionDirectory, AppData.ExecutableName));
 
@@ -471,6 +473,13 @@ namespace Claudestrap
 
             _latestVersionDirectory = Path.Combine(Paths.Versions, _latestVersionGuid);
 
+            await LoadPackageManifestAsync();
+        }
+
+        private async Task LoadPackageManifestAsync()
+        {
+            const string LOG_IDENT = "Bootstrapper::LoadPackageManifest";
+
             string manifestUrl = $"https://setup.rbxcdn.com/{_latestVersionGuid}-rbxPkgManifest.txt";
             App.Logger.WriteLine(LOG_IDENT, $"Fetching manifest: {manifestUrl}");
 
@@ -612,6 +621,9 @@ namespace Claudestrap
 
                 ClearTrayResidentsForAccountSwitch();
 
+                var autoclosePids = new List<int>();
+                if (!IsStudioLaunch) await LaunchCustomIntegrations(LOG_IDENT, true, autoclosePids);
+
                 string? logFileName = await WaitForLogFileAsync(rbxLogDir, startInfo, ct);
 
                 if (string.IsNullOrEmpty(logFileName))
@@ -626,9 +638,9 @@ namespace Claudestrap
 
                 if (IsStudioLaunch) return;
 
-                await LaunchCustomIntegrations(LOG_IDENT);
+                await LaunchCustomIntegrations(LOG_IDENT, false, autoclosePids);
                 await DisableCrashHandlerIfNeeded(LOG_IDENT, ct);
-                await LaunchWatcherIfNeeded(logFileName, ct);
+                await LaunchWatcherIfNeeded(logFileName, autoclosePids);
 
                 await Task.Delay(2500, ct).ConfigureAwait(false);
 
@@ -642,10 +654,6 @@ namespace Claudestrap
             {
                 App.Logger.WriteLine(LOG_IDENT, $"Unexpected error in StartRoblox: {ex}");
                 Frontend.ShowPlayerErrorDialog();
-            }
-            finally
-            {
-                StopMemoryAndProcessOptimizer();
             }
         }
 
@@ -730,6 +738,7 @@ namespace Claudestrap
 
             watcher.Created += (_, e) => Task.Run(async () =>
             {
+                if (!RobloxFileNames.IsLogFor(e.FullPath, IsStudioLaunch)) return;
                 for (int i = 0; i < 10; i++)
                 {
                     if (File.Exists(e.FullPath)) { logFileName = e.FullPath; logEvent.Set(); return; }
@@ -739,7 +748,8 @@ namespace Claudestrap
 
             watcher.Renamed += (_, e) =>
             {
-                if (e.FullPath.EndsWith(".log", StringComparison.OrdinalIgnoreCase))
+                if (e.FullPath.EndsWith(".log", StringComparison.OrdinalIgnoreCase)
+                    && RobloxFileNames.IsLogFor(e.FullPath, IsStudioLaunch))
                 { logFileName = e.FullPath; logEvent.Set(); }
             };
 
@@ -761,7 +771,6 @@ namespace Claudestrap
                 try { _robloxProcess.WaitForInputIdle(1000); } catch { }
 
                 StartCpuLimitWatcherIfNeeded();
-                RestartMemoryCleanerFromSettings();
                 StartOptimizerIfNeeded();
 
                 if (App.Settings.Prop?.MultiAccount == true && !App.Settings.Prop.ClientStabilityMode)
@@ -781,6 +790,7 @@ namespace Claudestrap
                 {
                     logFileName = Directory
                         .EnumerateFiles(rbxLogDir, "*.log")
+                        .Where(f => RobloxFileNames.IsLogFor(f, IsStudioLaunch))
                         .OrderByDescending(File.GetLastWriteTimeUtc)
                         .FirstOrDefault();
                 }
@@ -793,11 +803,10 @@ namespace Claudestrap
             return logFileName;
         }
 
-        private async Task LaunchCustomIntegrations(string logIdent)
+        private async Task LaunchCustomIntegrations(string logIdent, bool preLaunch, List<int> autoclosePids)
         {
-            var autoclosePids = new List<int>();
             foreach (var integration in (App.Settings.Prop?.CustomIntegrations ?? Enumerable.Empty<CustomIntegration>())
-                     .Where(i => !i.SpecifyGame))
+                     .Where(i => !i.SpecifyGame && i.PreLaunch == preLaunch))
             {
                 if (string.IsNullOrWhiteSpace(integration.Location) ||
                     !File.Exists(integration.Location))
@@ -808,6 +817,8 @@ namespace Claudestrap
 
                 try
                 {
+                    if (integration.Delay > 0) await Task.Delay(integration.Delay, _cancelTokenSource.Token);
+
                     var ip = Process.Start(new ProcessStartInfo
                     {
                         FileName = integration.Location,
@@ -836,7 +847,7 @@ namespace Claudestrap
             {
                 try
                 {
-                    if (handler.HasExited) continue;
+                    if (handler.HasExited || IsStudioCrashHandler(handler)) continue;
                     handler.CloseMainWindow();
                     if (!handler.WaitForExit(1000))
                         handler.Kill(entireProcessTree: true);
@@ -850,10 +861,12 @@ namespace Claudestrap
             }
         }
 
-        private async Task LaunchWatcherIfNeeded(string logFileName, CancellationToken ct)
+        private async Task LaunchWatcherIfNeeded(string logFileName, List<int> autoclosePids)
         {
             bool needWatcher = (App.Settings?.Prop.EnableActivityTracking ?? false)
                 || (App.Settings?.Prop.CaptureHangDiagnostics ?? false)
+                || autoclosePids.Count > 0
+                || RobloxMemoryCleaner.IntervalSeconds > 0
                 || App.LaunchSettings.TestModeFlag?.Active == true;
 
             if (!needWatcher) return;
@@ -864,7 +877,7 @@ namespace Claudestrap
             {
                 ProcessId = _appPid,
                 LogFile = logFileName,
-                AutoclosePids = new List<int>()
+                AutoclosePids = autoclosePids
             };
 
             string b64 = Convert.ToBase64String(
@@ -964,50 +977,6 @@ namespace Claudestrap
         #endregion
 
         #region Memory / Process Optimization
-
-        private void RestartMemoryCleanerFromSettings()
-        {
-            _memoryCleanerTimer?.Stop();
-            _memoryCleanerTimer = null;
-
-            if (App.Settings.Prop.ClientStabilityMode)
-            {
-                App.Logger.WriteLine("MemoryCleaner", "Skipped by client stability mode.");
-                return;
-            }
-
-            var settings = ClaudestrapRobloxSettingsManager.Load();
-            int seconds = settings.MemoryCleanerIntervalSeconds;
-
-            if (seconds <= 0)
-            {
-                App.Logger.WriteLine("MemoryCleaner", "Memory cleaner disabled.");
-                return;
-            }
-
-            _memoryCleanerTimer = new DispatcherTimer { Interval = TimeSpan.FromSeconds(seconds) };
-            _memoryCleanerTimer.Tick += (_, __) =>
-            {
-                try
-                {
-                    RobloxMemoryCleaner.CleanAllRobloxMemory();
-                    App.Logger.WriteLine("MemoryCleaner", $"Memory cleaned at {DateTime.Now:T}");
-                }
-                catch (Exception ex)
-                {
-                    App.Logger.WriteLine("MemoryCleaner", $"Error: {ex.Message}");
-                }
-            };
-
-            _memoryCleanerTimer.Start();
-            App.Logger.WriteLine("MemoryCleaner", $"Started with interval {seconds}s");
-        }
-
-        private void StopMemoryAndProcessOptimizer()
-        {
-            _memoryCleanerTimer?.Stop();
-            _memoryCleanerTimer = null;
-        }
 
         private void StartOptimizerIfNeeded()
         {
@@ -1181,7 +1150,7 @@ namespace Claudestrap
                         {
                             int total = Environment.ProcessorCount;
                             coreCount = Math.Clamp(coreCount, 1, total);
-                            long mask = (1L << coreCount) - 1;
+                            long mask = coreCount >= 64 ? -1L : (1L << coreCount) - 1;
 
                             foreach (var proc in Process.GetProcessesByName(ProcRobloxPlayer))
                             {
@@ -1271,35 +1240,25 @@ namespace Claudestrap
                     return;
                 }
 
-                if (App.Settings.Prop?.Fullbright != true) return;
+                if (App.Settings.Prop?.Fullbright != true || IsStudioLaunch) return;
 
-                foreach (var versionDir in Directory.GetDirectories(Paths.Versions, "version-*"))
-                {
-                    var brdf = Directory
-                        .EnumerateFiles(
-                            Path.Combine(versionDir, "PlatformContent", "pc", "textures"),
-                            "brdfLUT.*",
-                            SearchOption.AllDirectories)
-                        .FirstOrDefault();
+                string textures = Path.Combine(AppData.Directory, "PlatformContent", "pc", "textures");
+                if (!Directory.Exists(textures)) return;
 
-                    if (brdf == null || !File.Exists(brdf)) continue;
+                var brdf = Directory.EnumerateFiles(textures, "brdfLUT.*", SearchOption.AllDirectories).FirstOrDefault();
+                if (brdf == null) return;
 
-                    string relPath = Path.GetRelativePath(Paths.Versions, Path.GetDirectoryName(brdf)!);
-                    string fileName = Path.GetFileName(brdf);
-                    string backup = Path.Combine(backupDir, fileName);
+                RestoreFullBright(backupDir, metaPath, LOG_IDENT);
 
-                    if (!File.Exists(backup))
-                    {
-                        File.Copy(brdf, backup);
-                        File.WriteAllText(metaPath, JsonSerializer.Serialize(
-                            new BrdfBackupInfo { RelativePath = relPath, FileName = fileName }));
-                        App.Logger.WriteLine(LOG_IDENT, $"Backed up {fileName}");
-                    }
+                string relPath = Path.GetRelativePath(Paths.Versions, Path.GetDirectoryName(brdf)!);
+                string fileName = Path.GetFileName(brdf);
 
-                    File.Delete(brdf);
-                    App.Logger.WriteLine(LOG_IDENT, "brdfLUT removed (FullBright ON).");
-                    break;
-                }
+                File.Copy(brdf, Path.Combine(backupDir, fileName), overwrite: true);
+                File.WriteAllText(metaPath, JsonSerializer.Serialize(
+                    new BrdfBackupInfo { RelativePath = relPath, FileName = fileName }));
+
+                File.Delete(brdf);
+                App.Logger.WriteLine(LOG_IDENT, "brdfLUT removed (FullBright ON).");
             }
             catch (Exception ex)
             {
@@ -1317,10 +1276,10 @@ namespace Claudestrap
             string restorePath = Path.Combine(Paths.Versions, meta.RelativePath, meta.FileName);
             string backupFile = Path.Combine(backupDir, meta.FileName);
 
-            if (!File.Exists(backupFile)) return;
+            if (!File.Exists(backupFile) || File.Exists(restorePath)
+                || !Directory.Exists(Path.GetDirectoryName(restorePath))) return;
 
-            Directory.CreateDirectory(Path.GetDirectoryName(restorePath)!);
-            File.Copy(backupFile, restorePath, overwrite: true);
+            File.Copy(backupFile, restorePath);
             App.Logger.WriteLine(logIdent, $"Restored {meta.FileName}");
         }
 
@@ -1351,12 +1310,20 @@ namespace Claudestrap
             }
         }
 
+        private static bool IsStudioCrashHandler(Process handler)
+        {
+            string? dir = Path.GetDirectoryName(RobloxProcessDetector.GetExecutablePath(handler.Id));
+            return dir is not null && File.Exists(Path.Combine(dir, ProcRobloxStudio + ".exe"));
+        }
+
         private static void KillRobloxPlayers()
         {
             const string LOG_IDENT = "KillRobloxPlayers";
 
-            foreach (var proc in Process.GetProcessesByName(ProcRobloxPlayer)
-                .Concat(Process.GetProcessesByName(ProcRobloxCrash)))
+            var players = RobloxProcessDetector.GetPlayerProcessIds();
+
+            foreach (var proc in Process.GetProcesses().Where(p => players.Contains(p.Id))
+                .Concat(Process.GetProcessesByName(ProcRobloxCrash).Where(p => !IsStudioCrashHandler(p))))
             {
                 try { proc.Kill(); }
                 catch (Exception ex)
@@ -1434,6 +1401,7 @@ namespace Claudestrap
         {
             const string LOG_IDENT = "Bootstrapper::UpgradeRoblox";
             var ct = _cancelTokenSource.Token;
+            Exception? packageError = null;
 
             if (Interlocked.Exchange(ref _isInstalling, 1) == 1)
             {
@@ -1448,7 +1416,7 @@ namespace Claudestrap
                     SetStatus(Strings.Bootstrapper_Status_CancelUpgrade);
                     await Task.Delay(250, ct).ConfigureAwait(false);
 
-                    if (!File.Exists(AppData.ExecutablePath))
+                    if (!IsClientInstalled(AppData.Directory))
                     {
                         Frontend.ShowMessageBox(
                             Strings.Bootstrapper_Dialog_NoUpgradeWithoutClient,
@@ -1458,6 +1426,13 @@ namespace Claudestrap
 
                     _latestVersionGuid = AppData.State.VersionGuid;
                     _latestVersionDirectory = AppData.Directory;
+
+                    try { await LoadPackageManifestAsync(); }
+                    catch (Exception ex)
+                    {
+                        App.Logger.WriteLine(LOG_IDENT, $"Manifest for {_latestVersionGuid} unavailable: {ex.Message}");
+                        _versionPackageManifest = new("");
+                    }
                     return true;
                 }
 
@@ -1473,6 +1448,9 @@ namespace Claudestrap
                     ? Directory.GetFiles(Paths.Downloads).Select(Path.GetFileName).ToList()
                     : new List<string?>();
 
+                if (_versionPackageManifest is null || !_versionPackageManifest.Any())
+                    throw new Exception("Package manifest is null or empty.");
+
                 if (!IsStudioLaunch)
                     await Task.Run(KillRobloxPlayers, ct).ConfigureAwait(false);
 
@@ -1480,9 +1458,6 @@ namespace Claudestrap
                     await SafeDeleteDirectoryAsync(_latestVersionDirectory, LOG_IDENT, ct).ConfigureAwait(false);
 
                 Directory.CreateDirectory(_latestVersionDirectory);
-
-                if (_versionPackageManifest is null || !_versionPackageManifest.Any())
-                    throw new Exception("Package manifest is null or empty.");
 
                 long totalPacked = _versionPackageManifest.Sum(p => (long)p.PackedSize);
                 long totalUnpacked = _versionPackageManifest.Sum(p => (long)p.Size);
@@ -1507,7 +1482,6 @@ namespace Claudestrap
 
                 int totalPackages = _versionPackageManifest.Count;
                 int packagesComplete = 0;
-                int failedPackages = 0;
                 long bytesDownloaded = 0;
                 var sw = Stopwatch.StartNew();
 
@@ -1542,10 +1516,11 @@ namespace Claudestrap
                             isTransient: ex => ex is IOException or UnauthorizedAccessException,
                             ct: ct).ConfigureAwait(false);
                     }
-                    catch (TaskCanceledException) { throw; }
+                    catch (OperationCanceledException) when (ct.IsCancellationRequested) { throw; }
                     catch (Exception ex)
                     {
-                        Interlocked.Increment(ref failedPackages);
+                        if (!ct.IsCancellationRequested)
+                            Interlocked.CompareExchange(ref packageError, new Exception($"{package.Name}: {ex.Message}", ex), null);
                         App.Logger.WriteLine(LOG_IDENT, $"Package {package.Name} failed: {ex}");
                         _cancelTokenSource.Cancel();
                     }
@@ -1555,9 +1530,8 @@ namespace Claudestrap
                 await Task.WhenAll(tasks).ConfigureAwait(false);
                 sw.Stop();
 
+                if (packageError is not null) throw packageError;
                 if (ct.IsCancellationRequested) return false;
-                if (failedPackages > 0)
-                    throw new Exception($"{failedPackages} package(s) failed during upgrade.");
 
                 if (Dialog is not null)
                 {
@@ -1578,8 +1552,7 @@ namespace Claudestrap
                 catch (Exception ex)
                 { App.Logger.WriteLine(LOG_IDENT, $"MigrateCompatibilityFlags: {ex.Message}"); }
 
-                if (!File.Exists(Path.Combine(_latestVersionDirectory, AppData.ExecutableName))
-                    && (IsStudioLaunch || !File.Exists(Path.Combine(_latestVersionDirectory, ProcRobloxExe))))
+                if (!IsClientInstalled(_latestVersionDirectory))
                     throw new InvalidDataException("Roblox executable is missing after package extraction.");
 
                 AppData.State.VersionGuid = _latestVersionGuid;
@@ -1622,13 +1595,14 @@ namespace Claudestrap
                 App.State.Save();
                 return true;
             }
-            catch (TaskCanceledException)
+            catch (OperationCanceledException) when (packageError is null && ct.IsCancellationRequested)
             {
                 App.Logger.WriteLine(LOG_IDENT, "Upgrade cancelled.");
                 return false;
             }
-            catch (Exception ex)
+            catch (Exception e)
             {
+                var ex = packageError ?? e;
                 App.Logger.WriteLine(LOG_IDENT, $"Upgrade error: {ex}");
                 Frontend.ShowMessageBox(
                     $"{Strings.Bootstrapper_Status_Upgrading} failed:\n{ex.Message}",
@@ -1986,7 +1960,11 @@ namespace Claudestrap
             }
 
             var fileRestoreMap = new Dictionary<string, List<string>>();
-            foreach (string loc in App.State.Prop.ModManifest)
+            var oldManifest = IsStudioLaunch
+                ? App.State.Prop.StudioModManifest ?? App.State.Prop.ModManifest
+                : App.State.Prop.ModManifest;
+
+            foreach (string loc in oldManifest)
             {
                 if (modFolderFiles.Contains(loc)) continue;
 
@@ -2013,10 +1991,16 @@ namespace Claudestrap
                 else if (_diagnosticMode) throw new InvalidDataException($"Cannot restore Roblox package {pkgName} for diagnostics.");
             }
 
-            App.State.Prop.ModManifest = modFolderFiles;
+            if (IsStudioLaunch) App.State.Prop.StudioModManifest = modFolderFiles;
+            else
+            {
+                App.State.Prop.StudioModManifest ??= App.State.Prop.ModManifest;
+                App.State.Prop.ModManifest = modFolderFiles;
+            }
             App.State.Save();
 
-  
+            if (IsStudioLaunch) return;
+
             try
             {
                 bool isEuro = File.Exists(Path.Combine(_latestVersionDirectory, ProcEuroTrucks));

@@ -121,7 +121,7 @@ namespace Claudestrap.UI.Elements.ContextMenu
             closestServerTimer = new DispatcherTimer { Interval = TimeSpan.FromSeconds(10) };
             closestServerTimer.Tick += async (_, _) =>
             {
-                if (_activityWatcher?.Data != null)
+                if (_activityWatcher?.InGame == true)
                     await UpdateClosestServerMenuItemText();
             };
             closestServerTimer.Start();
@@ -221,7 +221,7 @@ namespace Claudestrap.UI.Elements.ContextMenu
 
         private async Task UpdateClosestServerMenuItemText()
         {
-            if (_activityWatcher?.Data == null)
+            if (_activityWatcher?.InGame != true)
             {
                 JoinClosestServerMenuItem.Visibility = Visibility.Collapsed;
                 return;
@@ -408,7 +408,7 @@ namespace Claudestrap.UI.Elements.ContextMenu
             {
                 _watcher?.KillRobloxProcess();
                 Process.Start(new ProcessStartInfo(
-                    $"roblox://experiences/start?placeId={placeId}&serverId={serverId}")
+                    $"roblox://experiences/start?placeId={placeId}&gameInstanceId={serverId}")
                 {
                     UseShellExecute = true
                 });

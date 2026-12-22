@@ -23,5 +23,7 @@ namespace Claudestrap.Models.Persistable
         public WindowState SettingsWindow { get; set; } = new();
 
         public List<string> ModManifest { get; set; } = new();
+
+        public List<string>? StudioModManifest { get; set; }
     }
 }

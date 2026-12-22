@@ -225,7 +225,10 @@ namespace Claudestrap.Integrations
                 if (log is null)
                     await Task.Delay(700);
                 else
-                    ReadLogEntry(log);
+                {
+                    try { ReadLogEntry(log); }
+                    catch (Exception ex) { App.Logger.WriteException(LOG_IDENT, ex); }
+                }
             }
         }
 
@@ -485,6 +488,7 @@ namespace Claudestrap.Integrations
         public void Dispose()
         {
             IsDisposed = true;
+            RestoreOriginalResolution();
             GC.SuppressFinalize(this);
         }
     }

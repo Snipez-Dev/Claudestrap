@@ -23,9 +23,8 @@ namespace Claudestrap.UI.ViewModels.Bootstrapper
         {
             get
             {
-                var guid = App.State?.Prop?.Player?.VersionGuid;
-                if (string.IsNullOrWhiteSpace(guid))
-                    guid = App.State?.Prop?.Studio?.VersionGuid;
+                var state = App.State?.Prop;
+                var guid = (App.Bootstrapper?.IsStudioLaunch == true ? state?.Studio : state?.Player)?.VersionGuid;
                 return string.IsNullOrWhiteSpace(guid) ? "no build installed" : guid;
             }
         }
@@ -36,6 +35,7 @@ namespace Claudestrap.UI.ViewModels.Bootstrapper
             get
             {
                 if (App.Settings?.Prop?.ExecutorSyncEnabled == true &&
+                    App.Bootstrapper?.IsStudioLaunch != true &&
                     !string.IsNullOrWhiteSpace(App.Settings.Prop.SelectedExecutor))
                     return $"Executor Sync · {App.Settings.Prop.SelectedExecutor}";
                 return "Official Roblox";

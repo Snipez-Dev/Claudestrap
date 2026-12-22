@@ -196,7 +196,8 @@ namespace Claudestrap
 
             if (interlock.IsAcquired)
             {
-                bool showAlreadyRunningWarning = Process.GetProcessesByName(App.ProjectName).Length > 1;
+                bool showAlreadyRunningWarning = Process.GetProcessesByName(App.ProjectName).Length > 1
+                    && RobloxProcessDetector.IsAnyRunning();
 
                 var window = new UI.Elements.Settings.MainWindow(showAlreadyRunningWarning);
                 window.ShowDialog();
@@ -279,7 +280,7 @@ namespace Claudestrap
             // abnormal exits (crash, kill, sign-out), and crashed/half-shut-down clients
             // leave windowless processes behind that keep showing up in the process list.
             // RobloxProcessDetector filters both out.
-            bool robloxRunning = RobloxProcessDetector.IsAnyRunning();
+            bool robloxRunning = RobloxProcessDetector.IsPlayerRunning();
 
             App.Logger.WriteLine(LOG_IDENT, $"Live Roblox client detected: {robloxRunning}");
 
@@ -293,6 +294,7 @@ namespace Claudestrap
             bool multiInstanceEnabled = App.Settings.Prop.MultiInstanceLaunching && launchMode == LaunchMode.Player;
 
             if (App.Settings.Prop.ConfirmLaunches
+                && launchMode == LaunchMode.Player
                 && robloxRunning
                 && !multiInstanceEnabled
                 && !(App.Settings.Prop.IsGameEnabled && !string.IsNullOrWhiteSpace(App.Settings.Prop.LaunchGameID)))

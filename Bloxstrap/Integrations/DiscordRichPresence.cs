@@ -27,6 +27,7 @@ namespace Claudestrap.Integrations
         private DiscordRPC.RichPresence? _originalPresence;
 
         private bool _visible = true;
+        private volatile bool _updatePending;
         private long? _previousPlaceId;
         private DateTime _lastPresenceUpdate = DateTime.MinValue;
         private readonly TimeSpan _updateCooldown = TimeSpan.FromSeconds(5);
@@ -181,7 +182,7 @@ namespace Claudestrap.Integrations
 
         private async Task SetCurrentGameAsync()
         {
-            if (!await _updateLock.WaitAsync(0)) return;
+            await _updateLock.WaitAsync();
             try
             {
                 await SetCurrentGame();
@@ -346,8 +347,8 @@ namespace Claudestrap.Integrations
                         SmallImageText = smallText
                     }
                 };
-                _originalPresence = _currentPresence;
             }
+            _originalPresence = _currentPresence.Clone();
 
             while (_messageQueue.TryDequeue(out var msg))
                 ProcessRPCMessage(msg, false);
@@ -459,7 +460,19 @@ namespace Claudestrap.Integrations
             }
 
             if (!_visible) return;
-            if ((DateTime.UtcNow - _lastPresenceUpdate) < _updateCooldown) return;
+
+            var wait = _updateCooldown - (DateTime.UtcNow - _lastPresenceUpdate);
+            if (wait > TimeSpan.Zero)
+            {
+                if (_updatePending) return;
+                _updatePending = true;
+                Task.Delay(wait).ContinueWith(_ =>
+                {
+                    _updatePending = false;
+                    if (!_rpcClient.IsDisposed) UpdatePresence();
+                });
+                return;
+            }
 
             _lastPresenceUpdate = DateTime.UtcNow;
             _rpcClient.SetPresence(_currentPresence);

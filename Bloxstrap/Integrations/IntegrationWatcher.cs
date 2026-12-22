@@ -34,7 +34,7 @@ namespace Claudestrap.Integrations
             foreach (var pid in _activeIntegrations.Keys.ToList())
             {
                 var integration = _activeIntegrations[pid];
-                if (integration.AutoCloseOnGame)
+                if (integration.AutoClose && integration.AutoCloseOnGame)
                 {
                     TerminateProcess(pid);
                     _activeIntegrations.Remove(pid);
@@ -87,9 +87,10 @@ namespace Claudestrap.Integrations
 
         public void Dispose()
         {
-            foreach (var pid in _activeIntegrations.Keys)
+            foreach (var (pid, integration) in _activeIntegrations)
             {
-                TerminateProcess(pid);
+                if (integration.AutoClose)
+                    TerminateProcess(pid);
             }
 
             _activeIntegrations.Clear();

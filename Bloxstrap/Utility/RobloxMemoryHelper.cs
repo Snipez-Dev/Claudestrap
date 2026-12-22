@@ -87,6 +87,9 @@ public static class RobloxMemoryCleaner
         AdjustTokenPrivileges(token, false, ref tp, 0, IntPtr.Zero, IntPtr.Zero);
     }
 
+    public static int IntervalSeconds => App.Settings.Prop.ClientStabilityMode
+        ? 0 : ClaudestrapRobloxSettingsManager.Load().MemoryCleanerIntervalSeconds;
+
     public static void CleanAllRobloxMemory()
     {
         if (App.Settings.Prop.ClientStabilityMode) return;
@@ -118,6 +121,10 @@ public static class RobloxMemoryCleaner
                 Console.WriteLine(
                     $"[{proc.ProcessName}:{proc.Id}] " +
                     $"{FormatBytes(before)} → {FormatBytes(after)}");
+            }
+            catch (Exception ex)
+            {
+                App.Logger.WriteLine("MemoryCleaner", $"Skipped {proc.ProcessName}: {ex.Message}");
             }
             finally
             {

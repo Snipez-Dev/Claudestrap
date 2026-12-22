@@ -549,7 +549,7 @@ namespace Claudestrap
             { DynamicResolution.Resolution6, "2074" },
             { DynamicResolution.Resolution7, "3686" },
             { DynamicResolution.Resolution8, "8294" },
-            { DynamicResolution.Resolution9, "33178 " },
+            { DynamicResolution.Resolution9, "33178" },
         };
 
         public static IReadOnlyDictionary<TextureQuality, string?> TextureQualityLevels => new Dictionary<TextureQuality, string?>
@@ -662,7 +662,7 @@ public static IReadOnlyDictionary<RefreshRate, string?> RefreshRates => new Dict
 {
     { RefreshRate.Default, null },
     { RefreshRate.RefreshRate75, "75" },
-    { RefreshRate.RefreshRate85, "80" },
+    { RefreshRate.RefreshRate85, "85" },
     { RefreshRate.RefreshRate90, "90" },
     { RefreshRate.RefreshRate100, "100" },
     { RefreshRate.RefreshRate120, "120" },
@@ -698,7 +698,7 @@ public static IReadOnlyDictionary<RefreshRate, string?> RefreshRates => new Dict
             {
                 if (Prop.ContainsKey(key))
                 {
-                    if (key == Prop[key].ToString())
+                    if (value.ToString() == Prop[key].ToString())
                         return;
 
                     App.Logger.WriteLine(LOG_IDENT, $"Changing of '{key}' from '{Prop[key]}' to '{value}' is pending");

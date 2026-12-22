@@ -22,6 +22,7 @@
     <Compile Include="..\Bloxstrap\Utility\AtomicJsonFile.cs" Link="Source\AtomicJsonFile.cs" />
     <Compile Include="..\Bloxstrap\Utility\CleanerPolicy.cs" Link="Source\CleanerPolicy.cs" />
     <Compile Include="..\Bloxstrap\Utility\LogFileNames.cs" Link="Source\LogFileNames.cs" />
+    <Compile Include="..\Bloxstrap\Utility\RobloxFileNames.cs" Link="Source\RobloxFileNames.cs" />
     <Compile Include="..\Bloxstrap\Utility\UpdateBuildPolicy.cs" Link="Source\UpdateBuildPolicy.cs" />
     <Compile Include="..\Bloxstrap\Utility\FpsBoostController.cs" Link="Source\FpsBoostController.cs" />
     <Compile Include="..\Bloxstrap\Utility\VerifiedUpdateDownload.cs" Link="Source\VerifiedUpdateDownload.cs" />

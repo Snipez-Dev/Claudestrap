@@ -68,8 +68,6 @@ namespace Claudestrap.UI.ViewModels.Installer
             get
             {
                 var guid = App.State?.Prop?.Player?.VersionGuid;
-                if (string.IsNullOrWhiteSpace(guid))
-                    guid = App.State?.Prop?.Studio?.VersionGuid;
                 return string.IsNullOrWhiteSpace(guid) ? "no build installed" : guid;
             }
         }
@@ -274,7 +272,8 @@ namespace Claudestrap.UI.ViewModels.Installer
             if (_backgroundWork.IsCancellationRequested)
                 return;
 
-            item.IsLoggedOut = !info.Ok;
+            if (info.Ok || info.Unauthorized)
+                item.IsLoggedOut = !info.Ok;
         }
 
         private void DeleteAccount(AccountDropdownItem? item)

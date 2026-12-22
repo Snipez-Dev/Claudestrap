@@ -368,7 +368,7 @@ namespace Claudestrap.UI.Elements.Settings.Pages
             try
             {
                 Process.Start(new ProcessStartInfo(
-                    $"roblox://experiences/start?placeId={placeId}&serverId={serverId}")
+                    $"roblox://experiences/start?placeId={placeId}&gameInstanceId={serverId}")
                 {
                     UseShellExecute = true
                 });

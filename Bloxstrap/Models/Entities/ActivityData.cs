@@ -126,7 +126,7 @@ namespace Claudestrap.Models.Entities
             const string LOG_IDENT = "ActivityData::QueryServerLocation";
 
             if (!MachineAddressValid)
-                throw new InvalidOperationException($"Machine address is invalid ({MachineAddress})");
+                return null;
 
             await serverQuerySemaphore.WaitAsync();
             if (GlobalCache.ServerLocation.TryGetValue(MachineAddress, out string? cachedLocation))
