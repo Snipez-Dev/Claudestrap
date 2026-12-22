@@ -35,8 +35,7 @@
                      ShowMaximize="False"
                      CanMaximize="False"
                      KeyboardNavigation.TabNavigation="None"
-                     Title="Sign in to SwiftTunnel"
-                     Foreground="White" />
+                     Title="Sign in to SwiftTunnel" />
 
         <Grid Grid.Row="1">
             <!-- Loading overlay -->

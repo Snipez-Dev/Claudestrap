@@ -68,7 +68,7 @@ namespace Claudestrap.UI.Elements.Bootstrapper
                 return;
 
             IconBox.BackgroundImage =
-                App.Settings.Prop.BootstrapperIcon.GetIcon().ToBitmap();
+                App.Settings.Prop.BootstrapperIcon.GetLogoBitmap(true);
 
             buttonCancel.Text = Strings.Common_Cancel;
 

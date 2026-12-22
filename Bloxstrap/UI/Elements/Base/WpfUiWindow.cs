@@ -51,6 +51,14 @@ namespace Claudestrap.UI.Elements.Base
             _themeService.SetTheme(currentTheme);
             Accent.Apply(ClaudeAccentColor, currentTheme);
 
+            if (Application.Current != null)
+            {
+                bool light = currentTheme == ThemeType.Light;
+                Application.Current.Resources["AppLogo"] = BootstrapperIconEx.LoadLogo(light);
+                Application.Current.Resources["WeaoBackgroundBase"] = new System.Windows.Media.SolidColorBrush(
+                    light ? System.Windows.Media.Color.FromRgb(0xF3, 0xF3, 0xF6) : System.Windows.Media.Color.FromRgb(0x0F, 0x10, 0x15));
+            }
+
             ResourceDictionary themeDict = null;
 
             if (isCustom)

@@ -40,7 +40,7 @@
             Grid.Row="0"
             Padding="8"
             Title="{x:Static resources:Strings.About_Title}"
-            Icon="pack://application:,,,/Claudestrap.ico"
+            Icon="{DynamicResource AppLogo}"
             ForceShutdown="False"
             MinimizeToTray="False"
             UseSnapLayout="True" />

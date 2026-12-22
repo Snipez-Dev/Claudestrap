@@ -43,7 +43,7 @@
             Padding="8"
             CanMaximize="False"
             Foreground="White"
-            Icon="pack://application:,,,/Claudestrap.ico"
+            Icon="{DynamicResource AppLogo}"
             KeyboardNavigation.TabNavigation="None"
             ShowMaximize="False"
             ShowMinimize="False" />

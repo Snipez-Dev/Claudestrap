@@ -9,11 +9,11 @@
 		<UseWPF>true</UseWPF>
 		<UseWindowsForms>True</UseWindowsForms>
 		<ApplicationIcon>Claudestrap.ico</ApplicationIcon>
-		<Version>1.3.0</Version>
-		<InformationalVersion Condition="'$(ClaudestrapUpdateChannel)' != 'upstream'">1.3.0-local</InformationalVersion>
-		<InformationalVersion Condition="'$(ClaudestrapUpdateChannel)' == 'upstream'">1.3.0</InformationalVersion>
+		<Version>1.3.1</Version>
+		<InformationalVersion Condition="'$(ClaudestrapUpdateChannel)' != 'upstream'">1.3.1-local</InformationalVersion>
+		<InformationalVersion Condition="'$(ClaudestrapUpdateChannel)' == 'upstream'">1.3.1</InformationalVersion>
 		<ClaudestrapUpdateChannel Condition="'$(ClaudestrapUpdateChannel)' == ''">local</ClaudestrapUpdateChannel>
-		<FileVersion>1.3.0</FileVersion>
+		<FileVersion>1.3.1</FileVersion>
 		<ApplicationManifest>app.manifest</ApplicationManifest>
 		<AllowUnsafeBlocks>true</AllowUnsafeBlocks>
 		<RootNamespace>Claudestrap</RootNamespace>
@@ -67,10 +67,12 @@
 		<EmbeddedResource Include="Resources\UpdateDownload.ps1" />
 		<None Remove="Resources\mappings.json" />
 		<None Remove="Claudestrap.png" />
+		<None Remove="ClaudestrapLight.png" />
 	</ItemGroup>
 
 	<ItemGroup>
 		<Resource Include="Claudestrap.ico" />
+		<Resource Include="ClaudestrapLight.png" />
 		<Resource Include="Resources\Checkmark.ico" />
 		<Resource Include="Resources\CrossMark.ico" />
 		<Resource Include="Resources\Fonts\NotoSansThai-VariableFont_wdth,wght.ttf" />
@@ -108,7 +110,6 @@
 		<EmbeddedResource Include="Resources\Icon2019.ico" />
 		<EmbeddedResource Include="Resources\Icon2022.ico" />
 		<EmbeddedResource Include="Resources\IconClaudestrap.ico" />
-		<EmbeddedResource Include="Resources\IconHellstrapClassic2.ico" />
 		<EmbeddedResource Include="Resources\IconEarly2015.ico" />
 		<EmbeddedResource Include="Resources\IconLate2015.ico" />
 		<EmbeddedResource Include="Resources\Mods\Cursor\From2006\ArrowCursor.png" />

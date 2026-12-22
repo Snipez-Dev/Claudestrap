@@ -40,7 +40,7 @@
             CanMaximize="False"
             KeyboardNavigation.TabNavigation="None"
             ShowMaximize="False"
-            ShowMinimize="False" Foreground="White" />
+            ShowMinimize="False" />
 
         <Grid Grid.Row="1" Margin="16">
             <Grid.ColumnDefinitions>

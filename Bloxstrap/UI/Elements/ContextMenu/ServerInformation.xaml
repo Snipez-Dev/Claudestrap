@@ -49,7 +49,7 @@
             ShowMaximize="False" 
             CanMaximize="False" 
             KeyboardNavigation.TabNavigation="None" 
-            Icon="pack://application:,,,/Claudestrap.ico" />
+            Icon="{DynamicResource AppLogo}" />
 
         <!-- Content Grid -->
         <Grid Grid.Row="1" Margin="16,8,16,16">

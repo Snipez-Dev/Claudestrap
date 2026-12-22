@@ -39,7 +39,7 @@
             Title="Available Channels"
             Grid.Row="0"
             Padding="8,6"
-            Icon="pack://application:,,,/Claudestrap.ico"
+            Icon="{DynamicResource AppLogo}"
             CanMaximize="True"
             ShowMaximize="True"
             ShowMinimize="True" />

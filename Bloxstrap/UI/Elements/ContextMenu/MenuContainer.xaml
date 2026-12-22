@@ -37,7 +37,7 @@
 
                         <Image
                             Grid.Column="0"
-                            Source="pack://application:,,,/Claudestrap.ico"
+                            Source="{DynamicResource AppLogo}"
                             RenderOptions.BitmapScalingMode="HighQuality"/>
 
                         <TextBlock

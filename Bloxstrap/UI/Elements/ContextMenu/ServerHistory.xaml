@@ -45,7 +45,7 @@
                      ShowMinimize="False"
                      ShowMaximize="False"
                      CanMaximize="False"
-                     Icon="pack://application:,,,/Claudestrap.ico"
+                     Icon="{DynamicResource AppLogo}"
                      Background="{DynamicResource WindowTitleBarBackgroundBrush}" />
 
         <TextBlock Grid.Row="1"

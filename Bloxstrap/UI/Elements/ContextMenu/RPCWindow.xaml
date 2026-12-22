@@ -38,7 +38,7 @@
                      Title="Discord RPC Customizer"
                      ShowMinimize="True"
                      ShowMaximize="True"
-                     Icon="pack://application:,,,/Claudestrap.ico"/>
+                     Icon="{DynamicResource AppLogo}"/>
 
         <!-- Main content -->
         <ScrollViewer Grid.Row="1" Margin="12" VerticalScrollBarVisibility="Auto">

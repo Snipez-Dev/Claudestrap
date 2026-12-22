@@ -40,7 +40,7 @@
     <base:WpfUiWindow.Resources>
         <BooleanToVisibilityConverter x:Key="BoolToVisibilityConverter"/>
         <BitmapImage x:Key="AppIconImage" po:Freeze="True"
-                     UriSource="pack://application:,,,/Claudestrap.ico" />
+                     UriSource="pack://application:,,,/Claudestrap.png" />
         <media:CubicEase x:Key="SmoothEaseOut" po:Freeze="True" EasingMode="EaseOut" />
         <media:QuinticEase x:Key="UltraSmoothEaseOut" po:Freeze="True" EasingMode="EaseOut" />
         <LinearGradientBrush x:Key="LightningBrush" po:Freeze="True"
@@ -54,7 +54,6 @@
         </LinearGradientBrush>
 
         <!-- ============ Background base + glow (shared with the launcher/bootstrapper) ============ -->
-        <SolidColorBrush x:Key="WeaoBackgroundBase" po:Freeze="True" Color="#0F1015" />
         <RadialGradientBrush x:Key="WeaoDotPattern" po:Freeze="True"
                               Center="0.82,0.05" GradientOrigin="0.82,0.05"
                               RadiusX="0.85" RadiusY="1.05">
@@ -163,7 +162,7 @@
 
             <!-- Flat WEAO base — replaces the animated rotating gradient which was the
                  single biggest per-frame cost of the settings window. -->
-            <Border x:Name="GradientLayer" Background="{StaticResource WeaoBackgroundBase}" />
+            <Border x:Name="GradientLayer" Background="{DynamicResource WeaoBackgroundBase}" />
 
             <!-- Dot pattern layer, identical to the launcher / bootstrapper. -->
             <Border Background="{StaticResource WeaoDotPattern}"
@@ -307,7 +306,7 @@
                      MinimizeToTray="False"
                      UseSnapLayout="True"
                      Title="{x:Static resources:Strings.Menu_Title}"
-                     Icon="pack://application:,,,/Claudestrap.ico" />
+                     Icon="{DynamicResource AppLogo}" />
 
         <Grid x:Name="RootGrid"
               MouseMove="RootGrid_MouseMove"

@@ -41,7 +41,7 @@
              Grid.Row="0"
              Padding="8"
              ForceShutdown="False"
-             Icon="pack://application:,,,/Claudestrap.ico"
+             Icon="{DynamicResource AppLogo}"
              MinimizeToTray="False"
              UseSnapLayout="True" />
 

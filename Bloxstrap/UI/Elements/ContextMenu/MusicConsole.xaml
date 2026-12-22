@@ -43,7 +43,7 @@
                      Title="Music Player"
                      ShowMinimize="True"
                      ShowMaximize="True"
-                     Icon="pack://application:,,,/Claudestrap.ico"
+                     Icon="{DynamicResource AppLogo}"
                      Background="{DynamicResource WindowTitleBarBackgroundBrush}" />
 
         <TabControl Grid.Row="1"

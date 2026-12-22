@@ -1,3 +1,11 @@
+1.3.1
+
+[/] The logo inside the app no longer has a background.
+[/] The taskbar and shortcuts show the current logo after an update.
+[/] The settings window is readable in the light theme.
+[/] Window titles are readable in the light theme.
+[-] Unused icons from other launchers.
+
 1.3.0
 
 [+] New logo, also as an animated version.

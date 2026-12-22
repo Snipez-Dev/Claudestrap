@@ -18,6 +18,8 @@
                 <ResourceDictionary Source="UI/Style/Default.xaml" />
             </ResourceDictionary.MergedDictionaries>
 
+            <BitmapImage x:Key="AppLogo" UriSource="pack://application:,,,/Claudestrap.png" />
+            <SolidColorBrush x:Key="WeaoBackgroundBase" Color="#0F1015" />
             <FontFamily x:Key="Rubik">pack://application:,,,/Resources/Fonts/#Rubik Light</FontFamily>
             <SolidColorBrush x:Key="AccentColorSecondaryBrush" Color="{StaticResource SystemAccentColorSecondary}" />
             <SolidColorBrush x:Key="AccentColorTertiaryBrush" Color="{StaticResource SystemAccentColorTertiary}" />

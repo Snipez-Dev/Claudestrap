@@ -1,9 +1,33 @@
+using System.Windows.Media;
+using System.Windows.Media.Imaging;
 using System.Drawing;
 
 namespace Claudestrap.Extensions
 {
     static class BootstrapperIconEx
     {
+        public static BitmapImage LoadLogo(bool light) =>
+            new(new Uri($"pack://application:,,,/{(light ? "ClaudestrapLight" : "Claudestrap")}.png"));
+
+        public static ImageSource GetLogo(this BootstrapperIcon icon, bool light) =>
+            icon == BootstrapperIcon.IconClaudestrap
+                ? LoadLogo(light)
+                : icon.GetIcon().GetImageSource();
+
+        public static Bitmap GetLogoBitmap(this BootstrapperIcon icon, bool light, int size = 128)
+        {
+            if (icon != BootstrapperIcon.IconClaudestrap)
+                return icon.GetIcon().GetSized(size, size).ToBitmap();
+
+            using var stream = System.Windows.Application.GetResourceStream(LoadLogo(light).UriSource).Stream;
+            using var img = Image.FromStream(stream);
+            var bmp = new Bitmap(size, size);
+            using var g = Graphics.FromImage(bmp);
+            g.InterpolationMode = System.Drawing.Drawing2D.InterpolationMode.HighQualityBicubic;
+            g.DrawImage(img, 0, 0, size, size);
+            return bmp;
+        }
+
         public static IReadOnlyCollection<BootstrapperIcon> Selections => new BootstrapperIcon[]
         {
             BootstrapperIcon.IconClaudestrap,

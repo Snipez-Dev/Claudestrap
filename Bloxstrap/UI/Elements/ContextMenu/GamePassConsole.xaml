@@ -46,7 +46,7 @@
                      ShowMaximize="False"
                      CanMaximize="False"
                      KeyboardNavigation.TabNavigation="None"
-                     Icon="pack://application:,,,/Claudestrap.ico" />
+                     Icon="{DynamicResource AppLogo}" />
 
         <!-- Description -->
         <TextBlock Grid.Row="1"

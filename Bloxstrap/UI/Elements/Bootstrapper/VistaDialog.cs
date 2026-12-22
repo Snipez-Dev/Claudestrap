@@ -76,7 +76,7 @@ namespace Claudestrap.UI.Elements.Bootstrapper
             _dialogPage = new TaskDialogPage
             {
                 Icon = new TaskDialogIcon(
-                    App.Settings.Prop.BootstrapperIcon.GetIcon()),
+                    App.Settings.Prop.BootstrapperIcon.GetLogoBitmap(true, SystemInformation.IconSize.Width)),
                 Caption = App.Settings.Prop.BootstrapperTitle,
                 RightToLeftLayout = Locale.RightToLeft,
 

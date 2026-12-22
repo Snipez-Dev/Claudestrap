@@ -458,7 +458,10 @@ namespace Claudestrap
 
                 WindowsRegistry.RegisterApis();
                 if (LaunchSettings.UpdateReadyFlag.Active)
+                {
                     await UpdateHandoff.ConfirmAndWaitAsync(LaunchSettings.UpdateReadyFlag.Data ?? "", LaunchSettings.UpdateParentFlag.Data ?? "");
+                    Shortcut.RefreshIcons();
+                }
                 await LaunchHandler.ProcessLaunchArgs();
             }
         }
