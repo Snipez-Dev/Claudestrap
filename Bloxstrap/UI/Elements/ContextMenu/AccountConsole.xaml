@@ -166,7 +166,7 @@
                     <StackPanel HorizontalAlignment="Left" VerticalAlignment="Center"
                                 Orientation="Horizontal" Margin="14,0,0,0">
                         <Image Width="16" Height="16"
-                               Source="pack://application:,,,/Claudestrap.png"
+                               Source="{DynamicResource AppLogo}"
                                RenderOptions.BitmapScalingMode="HighQuality"
                                Stretch="Uniform" />
                         <TextBlock Margin="8,0,0,0"

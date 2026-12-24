@@ -36,16 +36,16 @@ check off in the settings.
 
 ## What it does
 
-- **Accounts:** save several Roblox accounts and pick one in the launch menu. You sign in on the real Roblox page.
+- **Accounts:** save several Roblox accounts and pick one in the launch menu. You sign in on the real Roblox page. Accounts that are logged out, warned or banned are marked in the list.
 - **Several clients:** run more than one Roblox client at the same time.
 - **Mods:** custom cursors, death sound, font, skybox, emoji and your own files in the mods folder.
 - **Overlays:** crosshair, clock, monitor refresh counter and screen brightness on top of the game.
 - **Discord status:** show the game you are playing, with an optional join button.
 - **Server browser and history:** find a server by player count or ping, or go back to an earlier one.
 - **Your own programs:** start them together with Roblox and close them with it.
-- **Themes:** change the look of the app and of the launch window.
+- **Themes:** dark, light and colored themes, adjustable corner roundness, and your own launch window.
 - **Studio:** installs and starts Roblox Studio too, separate from the player.
-- **Executor Sync:** keeps Roblox on the version your executor supports. Off by default, you can switch it in the launch menu. Claudestrap contains no executor.
+- **Executor Sync:** keeps Roblox on the version your executor supports. Off by default. You can switch it in the launch menu, where you also see which executors support the newest Roblox version. Claudestrap contains no executor.
 
 ## FastFlags
 

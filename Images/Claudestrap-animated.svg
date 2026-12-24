@@ -1,20 +1,23 @@
 <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1024 1024" role="img" aria-label="Claudestrap">
   <style>
-    .r { fill:none; stroke:#D97757; stroke-width:76; stroke-linecap:round; stroke-dasharray:1 2; stroke-dashoffset:.107; animation:ray 2.4s ease-in-out infinite }
-    .p { transform-origin:604px 512px; animation:play 2.4s ease-in-out infinite }
-    @keyframes ray { 0%,4% { stroke-dashoffset:.107 } 16% { stroke-dashoffset:.78 } 30% { stroke-dashoffset:0 } 38%,100% { stroke-dashoffset:.107 } }
-    @keyframes play { 0%,44% { transform:none } 53% { transform:translateX(-16px) scale(.9) } 64% { transform:translateX(26px) scale(1.1) } 76%,100% { transform:none } }
+    .r { animation:ray 2.4s infinite }
+    .p { transform-origin:520px 512px; animation:play 2.4s infinite }
+    @keyframes ray { 0% { transform:none; animation-timing-function:ease-in-out } 9% { transform:scale(.3); animation-timing-function:ease-out } 21% { transform:scale(1.13); animation-timing-function:ease-in-out } 29%,100% { transform:none } }
+    @keyframes play { 0%,42% { transform:none; animation-timing-function:ease-in-out } 50% { transform:translateX(-14px) scale(.9); animation-timing-function:ease-out } 60% { transform:translateX(22px) scale(1.12); animation-timing-function:ease-in-out } 71%,100% { transform:none } }
     @media (prefers-reduced-motion:reduce) { .r,.p { animation:none } }
   </style>
   <rect width="1024" height="1024" rx="230" fill="#2B211D"/>
-  <path class="r" style="animation-delay:0.56s" pathLength="1" d="M674.2 673.5L798.3 832.4"/>
-  <path class="r" style="animation-delay:0.49s" pathLength="1" d="M569.4 715.9L585.1 864.9"/>
-  <path class="r" style="animation-delay:0.42s" pathLength="1" d="M458.1 696.3L369.8 877.4"/>
-  <path class="r" style="animation-delay:0.35s" pathLength="1" d="M374.2 620.6L247.1 700.0"/>
-  <path class="r" style="animation-delay:0.28s" pathLength="1" d="M343.0 512.0L141.4 512.0"/>
-  <path class="r" style="animation-delay:0.21s" pathLength="1" d="M374.2 403.4L247.1 324.0"/>
-  <path class="r" style="animation-delay:0.14s" pathLength="1" d="M458.1 327.7L369.8 146.6"/>
-  <path class="r" style="animation-delay:0.07s" pathLength="1" d="M569.4 308.1L585.1 159.1"/>
-  <path class="r" style="animation-delay:0.00s" pathLength="1" d="M674.2 350.5L798.3 191.6"/>
-  <path class="p" d="M506 390.5L506 633.5L725.5 512Z" fill="#FFF9F3" stroke="#FFF9F3" stroke-width="46" stroke-linejoin="round"/>
+  <path class="r" style="transform-origin:739px 512px;animation-delay:0.21s" d="M747.0 530.6Q839.5 538.0 926.0 548.6L932.0 532.5L928.0 488.7Q839.5 489.4 747.0 493.4Z" fill="#D97757" stroke="#D97757" stroke-width="16" stroke-linejoin="round"/>
+  <path class="r" style="transform-origin:711px 622px;animation-delay:0.28s" d="M708.5 642.2Q770.7 679.5 829.1 711.3L841.9 700.7L857.2 664.9Q792.8 639.6 726.6 609.7Z" fill="#D97757" stroke="#D97757" stroke-width="16" stroke-linejoin="round"/>
+  <path class="r" style="transform-origin:632px 705px;animation-delay:0.35s" d="M620.8 721.1Q666.2 808.9 705.9 893.2L723.2 889.5L759.4 862.1Q708.3 782.6 652.3 701.4Z" fill="#D97757" stroke="#D97757" stroke-width="16" stroke-linejoin="round"/>
+  <path class="r" style="transform-origin:512px 739px;animation-delay:0.42s" d="M493.4 747.0Q490.4 825.5 490.5 898.0L506.4 904.0L546.6 900.0Q537.0 825.5 530.6 747.0Z" fill="#D97757" stroke="#D97757" stroke-width="16" stroke-linejoin="round"/>
+  <path class="r" style="transform-origin:395px 707px;animation-delay:0.49s" d="M375.0 703.9Q318.5 782.5 262.4 854.4L273.6 868.1L314.4 887.9Q361.0 808.0 406.9 723.0Z" fill="#D97757" stroke="#D97757" stroke-width="16" stroke-linejoin="round"/>
+  <path class="r" style="transform-origin:313px 622px;animation-delay:0.56s" d="M297.4 609.7Q231.1 643.6 171.4 677.3L173.6 693.7L195.9 725.6Q253.2 683.5 315.5 642.2Z" fill="#D97757" stroke="#D97757" stroke-width="16" stroke-linejoin="round"/>
+  <path class="r" style="transform-origin:285px 512px;animation-delay:0.63s" d="M277.0 493.4Q179.5 485.4 88.0 474.4L82.0 491.1L86.0 536.3Q179.5 535.0 277.0 530.6Z" fill="#D97757" stroke="#D97757" stroke-width="16" stroke-linejoin="round"/>
+  <path class="r" style="transform-origin:315px 398px;animation-delay:0.70s" d="M317.8 378.4Q252.1 337.1 190.2 301.4L177.1 312.2L160.4 349.0Q228.8 377.4 299.2 410.6Z" fill="#D97757" stroke="#D97757" stroke-width="16" stroke-linejoin="round"/>
+  <path class="r" style="transform-origin:395px 317px;animation-delay:0.77s" d="M406.9 301.0Q363.0 212.5 324.8 127.5L307.5 130.9L270.8 157.6Q320.5 238.0 375.0 320.1Z" fill="#D97757" stroke="#D97757" stroke-width="16" stroke-linejoin="round"/>
+  <path class="r" style="transform-origin:512px 285px;animation-delay:0.00s" d="M530.6 277.0Q533.5 200.5 533.5 130.0L517.6 124.0L477.4 128.0Q486.9 200.5 493.4 277.0Z" fill="#D97757" stroke="#D97757" stroke-width="16" stroke-linejoin="round"/>
+  <path class="r" style="transform-origin:626px 315px;animation-delay:0.07s" d="M645.6 317.8Q700.7 238.2 755.5 165.3L744.1 151.8L703.0 132.7Q657.8 213.4 613.4 299.2Z" fill="#D97757" stroke="#D97757" stroke-width="16" stroke-linejoin="round"/>
+  <path class="r" style="transform-origin:711px 402px;animation-delay:0.14s" d="M726.6 414.3Q792.9 380.4 852.6 346.7L850.4 330.3L828.1 298.4Q770.8 340.5 708.5 381.8Z" fill="#D97757" stroke="#D97757" stroke-width="16" stroke-linejoin="round"/>
+  <path class="p" d="M465.2 417.0L465.2 607.0L629.7 512.0Z" fill="#FFF9F3" stroke="#FFF9F3" stroke-width="40" stroke-linejoin="round"/>
 </svg>

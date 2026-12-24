@@ -1,5 +1,11 @@
 [+] = Added   [/] = Changed or fixed   [-] = Removed
 
+1.4.1
+
+[+] New logo: orange rays around a play sign. It is used in the app, on the desktop, in the start menu and in the taskbar.
+[/] The icon has fewer and thicker rays in small sizes, so it stays readable in the taskbar.
+[/] The logo in the accounts window is complete in the light theme.
+
 1.4.0
 
 [+] New orange look instead of purple, in the dark and the light theme. The launch menu, loading window, accounts and settings all follow the theme.
