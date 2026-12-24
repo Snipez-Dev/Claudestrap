@@ -1,5 +1,5 @@
 <p align="center">
-  <img src="Images/Claudestrap-animated.svg" alt="Claudestrap" width="120">
+  <img src="Images/logo-animated.svg" alt="Claudestrap" width="120">
 </p>
 
 <h1 align="center">Claudestrap</h1>
