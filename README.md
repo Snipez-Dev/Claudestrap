@@ -5,7 +5,7 @@
 <h1 align="center">Claudestrap</h1>
 
 <p align="center">
-  A Roblox launcher for Windows with account switching, mods and its own settings.
+  A Roblox launcher for Windows with account switching, mods and its own settings. A Mac version is in development.
 </p>
 
 <p align="center">
@@ -29,8 +29,7 @@ It is a fan project and is not affiliated with Roblox or Anthropic.
 
 ## Install
 
-You need Windows 10 or 11 (64-bit). .NET is included. A version for the Mac is in development, there is
-no download for it yet.
+You need Windows 10 or 11 (64-bit). .NET is included. For the Mac, see [below](#mac).
 
 1. Download `Claudestrap.exe` from the [latest release](https://github.com/Snipez-Dev/Claudestrap/releases/latest).
 2. Run it and follow the setup.
@@ -55,6 +54,29 @@ check off in the settings. A new release can take about five minutes to show up 
 - **Studio:** installs and starts Roblox Studio too, separate from the player.
 - **Executor Sync:** keeps Roblox on the version your executor supports. Off by default. You can switch it in the launch menu, where you also see which executors support the newest Roblox version. Claudestrap contains no executor.
 
+## Mac
+
+The Mac app is a separate program with the same look. It is still in development: there is no download
+yet, and signing in and launching with an account have not been fully tested. You can
+[build it yourself](#build). It needs a Mac with Apple silicon and macOS 14 or newer.
+
+| | Windows | Mac |
+| --- | :---: | :---: |
+| Install, update and start Roblox and Studio | yes | yes |
+| Save and switch accounts | yes | yes |
+| Mods, cursors, sounds, fonts and emoji | yes | yes |
+| FastFlags and Roblox's own settings | yes | yes |
+| Server browser and history | yes | yes |
+| Discord status | yes | yes |
+| Your own programs | yes | yes |
+| Executor Sync | yes | yes, with the executors for the Mac |
+| Several clients at the same time | yes | no |
+| Overlays | yes | no |
+| Skybox and custom launch windows | yes | no |
+| Updates itself | yes | not yet |
+
+It installs its own copy of Roblox and leaves the one in your Applications folder alone.
+
 ## FastFlags
 
 Since September 2025 Roblox only accepts FastFlags from
@@ -72,14 +94,14 @@ Claudestrap does not inject anything into Roblox and does not touch the anti-che
 yourself, such as mods or other tools, is your own risk.
 
 **Where are my logins stored?**
-Only on your PC, encrypted with Windows DPAPI for your Windows user. They are sent to Roblox when
-you start an account, and to nobody else.
+Only on your computer. Windows encrypts them with DPAPI for your user, the Mac app with a key in your
+keychain. They are sent to Roblox when you start an account, and to nobody else.
 
 **Roblox does not start or looks broken.**
 Press **Diagnose** in the launch menu. That starts Roblox without mods and FastFlags. If it helps, one of your mods or flags is the cause. You can also turn on **Force Roblox reinstallation**
 in the settings. If nothing helps,
 [open an issue](https://github.com/Snipez-Dev/Claudestrap/issues) and attach the newest file from
-`%LOCALAPPDATA%\Claudestrap\Logs`.
+`%LOCALAPPDATA%\Claudestrap\Logs`. On the Mac, use **Export** on the Help page.
 
 ## Build
 
