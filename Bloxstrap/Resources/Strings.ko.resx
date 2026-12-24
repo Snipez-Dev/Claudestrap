@@ -389,12 +389,6 @@
   <data name="Enums.Theme.Light" xml:space="preserve">
     <value>밝은 테마</value>
   </data>
-  <data name="Enums.Theme.Red" xml:space="preserve">
-    <value>밝은 테마</value>
-  </data>
-  <data name="Enums.Theme.Blue" xml:space="preserve">
-    <value>밝은 테마</value>
-  </data>
   <data name="InstallChecker.Updated" xml:space="preserve">
     <value>Claudestrap이 v{0} (으)로 업그레이드되었습니다.</value>
   </data>

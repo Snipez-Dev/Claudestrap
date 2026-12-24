@@ -34,21 +34,6 @@
             </ui:CardAction>
 
             <ui:CardAction
-            Command="models:GlobalViewModel.OpenWebpageCommand"
-            CommandParameter="https://Claudestrapp.netlify.app/documentation/documentation#nvidia_fflags"
-            Margin="0,8,0,0"
-            Icon="Book24">
-                <StackPanel>
-                    <TextBlock FontSize="14" Text="NVIDIA Setup" />
-                    <TextBlock
-                    Margin="0,2,0,0"
-                    Padding="0,0,16,0"
-                    FontSize="12"
-                    Text="Learn how to setup the NVIDIA FastFlags Editor." />
-                </StackPanel>
-            </ui:CardAction>
-
-            <ui:CardAction
             Click="OpenFastFlagSettings_Click"
             Margin="0,8,0,0"
             Icon="Edit24">
@@ -63,7 +48,7 @@
             </ui:CardAction>
 
             <controls:OptionControl
-                    Header="Apply Changes" Foreground="{StaticResource TextFillColorTertiaryBrush}"
+                    Header="Apply Changes" Foreground="{DynamicResource TextFillColorTertiaryBrush}"
                     Description="Apply only the modified NVIDIA FastFlags to the driver.">
                 <ui:Button
                         Content="Apply"
@@ -82,7 +67,7 @@
             <ui:CardExpander.Header>
                 <StackPanel>
                     <TextBlock FontSize="14" Text="Game Details" />
-                    <TextBlock FontSize="12" Foreground="{StaticResource TextFillColorTertiaryBrush}"
+                    <TextBlock FontSize="12" Foreground="{DynamicResource TextFillColorTertiaryBrush}"
                                Text="Image quality, frame pacing, and performance-related options." />
                 </StackPanel>
             </ui:CardExpander.Header>
@@ -103,7 +88,7 @@
                         <TextBlock
                             Margin="0,4,0,0"
                             FontSize="12"
-                            Foreground="Gray"
+                            Foreground="{DynamicResource TextFillColorTertiaryBrush}"
                             Text="{Binding TextureLodBiasLabel}" />
                     </StackPanel>
                 </controls:OptionControl>
@@ -159,7 +144,7 @@
             <ui:CardExpander.Header>
                 <StackPanel>
                     <TextBlock FontSize="14" Text="Low Latency Modes" />
-                    <TextBlock FontSize="12" Foreground="{StaticResource TextFillColorTertiaryBrush}"
+                    <TextBlock FontSize="12" Foreground="{DynamicResource TextFillColorTertiaryBrush}"
                                Text="Controls how many frames are queued to reduce input latency." />
                 </StackPanel>
             </ui:CardExpander.Header>
@@ -191,7 +176,7 @@
             <ui:CardExpander.Header>
                 <StackPanel>
                     <TextBlock FontSize="14" Text="Hardware and Driver Overrides" />
-                    <TextBlock FontSize="12" Foreground="{StaticResource TextFillColorTertiaryBrush}"
+                    <TextBlock FontSize="12" Foreground="{DynamicResource TextFillColorTertiaryBrush}"
                                Text="Overrides that affect GPU behavior and driver features." />
                 </StackPanel>
             </ui:CardExpander.Header>

@@ -19,8 +19,6 @@ namespace Claudestrap.UI.ViewModels.Settings
 
         public ICommand SaveAndLaunchSettingsCommand => new RelayCommand(SaveAndLaunchSettings);
 
-        public event PropertyChangedEventHandler? PropertyChanged;
-
         public ICommand CloseWindowCommand => new RelayCommand(CloseWindow);
 
         public EventHandler? RequestSaveNoticeEvent;
@@ -102,17 +100,5 @@ namespace Claudestrap.UI.ViewModels.Settings
             LaunchHandler.LaunchRoblox(LaunchMode.Player);
         }
 
-        protected bool SetProperty<T>(ref T field, T newValue, [CallerMemberName] string? propertyName = null)
-        {
-            if (EqualityComparer<T>.Default.Equals(field, newValue))
-            {
-                return false;
-            }
-
-            field = newValue;
-            PropertyChanged?.Invoke(this, new PropertyChangedEventArgs(propertyName ?? throw new ArgumentNullException(nameof(propertyName))));
-
-            return true;
-        }
     }
 }

@@ -14,8 +14,7 @@ namespace Claudestrap.UI.ViewModels.Dialogs
     {
         private static readonly string[] ChannelsJsonUrls =
         {
-            "https://raw.githubusercontent.com/SCR00M/gsagsssssssagdsgadgsgds/refs/heads/main/Channels.json",
-            "https://raw.githubusercontent.com/KloBraticc/Claudestrap-Roblox-Channels/main/Channels.json"
+            "https://raw.githubusercontent.com/KloBraticc/Voidstrap-Roblox-Channels/main/Channels.json"
         };
 
         private readonly Dictionary<string, ClientVersion> _channelInfoCache = new();

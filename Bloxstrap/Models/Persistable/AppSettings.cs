@@ -17,17 +17,15 @@ namespace Claudestrap.Models.Persistable
         public string BootstrapperTitle { get; set; } = App.ProjectName;
         public string BootstrapperIconCustomLocation { get; set; } = "";
         public Theme Theme2 { get; set; } = Theme.Dark;
+        public int CornerRadius { get; set; } = 5;
         public string? SelectedCustomTheme { get; set; } = null;
         public bool CheckForUpdates { get; set; } = true;
         public string PackageUpdateSource { get; set; } = "";
         public string PackageUpdateChannel { get; set; } = "local";
         public string SelectedCpuPriority { get; set; } = "Automatic";
-        public int TotalLogicalCores { get; set; } = Environment.ProcessorCount;
-        public int TotalPhysicalCores { get; set; } = Environment.ProcessorCount;
         public bool IsChannelEnabled { get; set; } = false;
         public bool UpdateRoblox { get; set; } = true;
 
-        public int CleanRobloxNumber = 0;
         public bool DisableCrash { get; set; } = false;
         public GraphicsProfile? SelectedGraphicsProfile { get; set; }
         public Dictionary<string, string?> FpsBoostOriginalValues { get; set; } = new();
@@ -38,15 +36,10 @@ namespace Claudestrap.Models.Persistable
         public string UseCustomIcon { get; set; } = "";
         public string CustomGameName { get; set; } = "";
         public string PriorityLimit { get; set; } = "Normal";
-        public string SelectedStatus { get; set; } = "Gray";
         public string ArrowCursorSelectedPath { get; set; } = "";
         public string ArrowFarCursorSelectedPath { get; set; } = "";
         public string IBeamCursorSelectedPath { get; set; } = "";
 
-        public bool DisableSplashScreen { get; set; } = true;
-        public bool EnableAnalytics { get; set; } = true;
-        public bool ShouldExportConfig { get; set; } = true;
-        public bool ShouldExportLogs { get; set; } = true;
         public bool UseFastFlagManager { get; set; } = true;
         public bool WPFSoftwareRender { get; set; } = false;
         public bool ConfirmLaunches { get; set; } = true;
@@ -54,7 +47,6 @@ namespace Claudestrap.Models.Persistable
         public bool TopMost { get; set; } = false;
 
         public bool SmooothBARRyesirikikthxlucipook { get; set; } = false; // wanna keep this on false so people may not be annoyed by it being on
-        public bool HasLaunchedGame { get; set; } = false;
         public bool NotificationWindowShow { get; set; } = true;
         public bool BackgroundWindow { get; set; } = true;
         public bool UsePlaceId { get; set; } = false;
@@ -64,22 +56,17 @@ namespace Claudestrap.Models.Persistable
         public bool Fleasion { get; set; } = false;
         public string PlaceId { get; set; } = "";
         public bool OptimizeRoblox { get; set; } = false;
-        public bool BackgroundUpdatesEnabled { get; set; } = true;
         public bool VoidNotify { get; set; } = true;
         public bool ServerPingCounter { get; set; } = false;
         public bool ShowServerDetailsUI { get; set; } = false;
-        public bool EnableCustomStatusDisplay { get; set; } = true;
         public bool RenameClientToEuroTrucks2 { get; set; } = false;
         public bool SnowWOWSOCOOLWpfSnowbtw { get; set; } = false;
 
         public bool MotionBlurOverlay { get; set; } = false;
 
-        public string ClientPath { get; set; } = Path.Combine(Paths.Base, "Roblox", "Player");
-
         public string Locale { get; set; } = "nil";
         public string BufferSizeKbte { get; set; } = "1024";
         public string SkyboxName { get; set; } = "Default";
-        public string FontName { get; set; } = "Default";
         public string LastServerSave { get; set; } = "112757576021097";
         public bool SkyBoxDataSending { get; set; } = false;
 
@@ -119,7 +106,7 @@ namespace Claudestrap.Models.Persistable
 
         // RPC — erweiterte Einstellungen
         /// <summary>Discord Application ID. Leer = Claudestrap-Standard.</summary>
-        public string DiscordRpcAppId { get; set; } = "1005469189907173486";
+        public string DiscordRpcAppId { get; set; } = Integrations.DiscordRichPresence.DefaultAppId;
         /// <summary>Zeigt den Spielzeit-Timer in der RPC an.</summary>
         public bool RpcShowTimestamp { get; set; } = true;
         /// <summary>Eigener Text unter dem großen Bild.</summary>
@@ -140,7 +127,6 @@ namespace Claudestrap.Models.Persistable
         public double Brightness { get; set; } = 50;
 
         // Mod Settings
-        public string CustomFontLocation { get; set; } = string.Empty;
         public CursorType CursorType { get; set; } = CursorType.Default;
 
         // Custom Integrations
@@ -153,13 +139,6 @@ namespace Claudestrap.Models.Persistable
         public string Channel { get; set; } = RobloxInterfaces.Deployment.DefaultChannel;
         public string ChannelHash { get; set; } = "";
 
-        // SwiftTunnel Integration Settings
-        public bool SwiftTunnelEnabled { get; set; } = false;
-        public bool SwiftTunnelAutoConnect { get; set; } = false;
-        public bool SwiftTunnelSplitTunnel { get; set; } = false;
-        public bool SwiftTunnelRememberLogin { get; set; } = false;
-        public string SwiftTunnelRegion { get; set; } = "";
-
         // Executor Version Sync (WEAO API + RDD)
         // When enabled, the bootstrapper pins the installed Roblox version to
         // whatever version the selected executor currently supports (as reported
@@ -170,12 +149,7 @@ namespace Claudestrap.Models.Persistable
 
         public string LaunchGameID { get; set; } = "";
         public bool IsGameEnabled { get; set; } = false;
-        public bool MatchUniverseId { get; set; } = true;
-        public long? TargetUniverseId { get; set; }
         public bool IsBetterServersEnabled { get; set; } = false;
-        public bool GRADmentFR { get; set; } = false;
-        public bool VoidRPC { get; set; } = true;
-
 
         public ResolutionSetting? InGameResolution { get; set; }
 

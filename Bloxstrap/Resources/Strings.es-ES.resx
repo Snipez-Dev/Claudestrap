@@ -389,12 +389,6 @@ Si no es así, informe de esta excepción a través de un [Problema en GitHub]({
   <data name="Enums.Theme.Light" xml:space="preserve">
     <value>Claro</value>
   </data>
-  <data name="Enums.Theme.Red" xml:space="preserve">
-    <value>Claro</value>
-  </data>
-  <data name="Enums.Theme.Blue" xml:space="preserve">
-    <value>Claro</value>
-  </data>
   <data name="InstallChecker.Updated" xml:space="preserve">
     <value>Claudestrap ha actualizado a la versión {0}</value>
   </data>

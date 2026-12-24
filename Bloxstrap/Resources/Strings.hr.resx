@@ -389,12 +389,6 @@ Ako nije, molimo prijavite ovu iznimku preko [GitHub issue]({1}) zajedno sa kopi
   <data name="Enums.Theme.Light" xml:space="preserve">
     <value>Svjetlo</value>
   </data>
-  <data name="Enums.Theme.Red" xml:space="preserve">
-    <value>Svjetlo</value>
-  </data>
-  <data name="Enums.Theme.Blue" xml:space="preserve">
-    <value>Svjetlo</value>
-  </data>
   <data name="InstallChecker.Updated" xml:space="preserve">
     <value>Claudestrap je nadograđen na v{0}</value>
   </data>

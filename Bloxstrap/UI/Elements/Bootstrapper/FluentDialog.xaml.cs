@@ -102,10 +102,9 @@ namespace Claudestrap.UI.Elements.Bootstrapper
             if (lastBackground != null)
                 CustomBackgroundPath = lastBackground;
             SetBackgroundImage();
-            BackgroundEvents.BackgroundChanged += (path) =>
-            {
-                Dispatcher.Invoke(() => ChangeBackground(path));
-            };
+            void OnBackgroundChanged(string path) => Dispatcher.Invoke(() => ChangeBackground(path));
+            BackgroundEvents.BackgroundChanged += OnBackgroundChanged;
+            Closed += (_, _) => BackgroundEvents.BackgroundChanged -= OnBackgroundChanged;
         }
 
         private void SetBackgroundImage()

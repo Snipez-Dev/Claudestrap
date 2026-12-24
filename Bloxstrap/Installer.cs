@@ -6,27 +6,17 @@ namespace Claudestrap
 {
     internal class Installer
     {
-        /// <summary>
-        /// Should this version automatically open the release notes page?
-        /// Recommended for major updates only.
-        /// </summary>
-        private const bool OpenReleaseNotes = false;
-
         private static string DesktopShortcut => Path.Combine(Paths.Desktop, $"{App.ProjectName}.lnk");
 
         private static string StartMenuShortcut => Path.Combine(Paths.WindowsStartMenu, $"{App.ProjectName}.lnk");
 
         public string InstallLocation = Path.Combine(Paths.LocalAppData, App.ProjectName);
 
-        public bool ExistingDataPresent => File.Exists(Path.Combine(InstallLocation, "Settings.json"));
+        public bool ExistingDataPresent => File.Exists(Path.Combine(InstallLocation, "AppSettings.json"));
 
         public bool CreateDesktopShortcuts = true;
 
         public bool CreateStartMenuShortcuts = true;
-
-        public bool EnableAnalytics = true;
-
-        public bool ClaudestrapRPCReal = true;
 
         public bool IsImplicitInstall = false;
 
@@ -100,7 +90,6 @@ namespace Claudestrap
             App.State.Load(false);
             App.FastFlags.Load(false);
 
-            App.Settings.Prop.EnableAnalytics = EnableAnalytics;
             if (App.IsStudioVisible)
                 WindowsRegistry.RegisterStudio();
 
@@ -280,7 +269,7 @@ namespace Claudestrap
                 WindowsRegistry.RegisterStudioFileClass(studioPath, "-ide \"%1\"");
             }
 
-            Registry.CurrentUser.DeleteSubKey(App.ApisKey);
+            Registry.CurrentUser.DeleteSubKey(App.ApisKey, false);
 
             var cleanupSequence = new List<Action>
             {
@@ -318,11 +307,21 @@ namespace Claudestrap
                     () => Directory.Delete(Paths.Mods, true),
                     () => Directory.Delete(Paths.Logs, true),
 
-                    () => File.Delete(App.Settings.FileLocation)
+                    () => Directory.Delete(Paths.SavedBackups, true),
+                    () =>
+                    {
+                        foreach (var file in new[] { App.Settings.FileLocation, App.Accounts.FileLocation, App.State.FileLocation, App.RobloxState.FileLocation, App.DownloadStats.FileLocation })
+                        {
+                            File.Delete(file);
+                            File.Delete(file + ".bak");
+                        }
+                    },
+                    () => File.Delete(Path.Combine(Paths.Base, "ServerHistory.json")),
+                    () => Directory.Delete(Path.Combine(Paths.Base, "ProfileBackupsAcc"), true)
                 });
             }
 
-            bool deleteFolder = Directory.GetFiles(Paths.Base).Length <= 3;
+            bool deleteFolder = !keepData && Directory.GetFiles(Paths.Base).Length <= 3;
 
             if (deleteFolder)
                 cleanupSequence.Add(() => Directory.Delete(Paths.Base, true));
@@ -503,25 +502,6 @@ namespace Claudestrap
                 App.Settings.Save();
                 App.FastFlags.Save();
                 App.State.Save();
-            }
-
-            if (currentVer is null)
-                return;
-
-            if (isAutoUpgrade)
-            {
-#pragma warning disable CS0162 // Unreachable code detected
-                if (OpenReleaseNotes)
-                    Utilities.ShellExecute($"https://github.com/{App.ProjectRepository}/wiki/Release-notes-for-Claudestrap-v{currentVer}");
-#pragma warning restore CS0162 // Unreachable code detected
-            }
-            else
-            {
-                Frontend.ShowMessageBox(
-                    string.Format(Strings.InstallChecker_Updated, currentVer),
-                    MessageBoxImage.Information,
-                    MessageBoxButton.OK
-                );
             }
         }
     }

@@ -389,12 +389,6 @@ Jeśli nie, zgłoś ten błąd przez [GitHub]({1}) wraz z utworzoną kopią plik
   <data name="Enums.Theme.Light" xml:space="preserve">
     <value>Jasny</value>
   </data>
-  <data name="Enums.Theme.Red" xml:space="preserve">
-    <value>Jasny</value>
-  </data>
-  <data name="Enums.Theme.Blue" xml:space="preserve">
-    <value>Jasny</value>
-  </data>
   <data name="InstallChecker.Updated" xml:space="preserve">
     <value>Claudestrap został zaktualizowany do wersji v{0}</value>
   </data>

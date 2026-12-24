@@ -96,6 +96,8 @@ namespace Claudestrap.Utility
                 CloseRunningPlayer();
             }
 
+            ForgetPreviousSession();
+
             try
             {
                 var psi = new ProcessStartInfo
@@ -115,6 +117,14 @@ namespace Claudestrap.Utility
             App.Logger.WriteLine(LOG_IDENT, $"Launched Roblox for {account.Username}");
             return new LaunchResult(true, null);
         }
+
+        /// <summary>
+        /// Roblox sends the session saved in RobloxCookies.dat along when it redeems the
+        /// auth ticket. If that account is banned or logged out, the redeem fails with a
+        /// login error even though the ticket belongs to a working account.
+        /// </summary>
+        public static void ForgetPreviousSession()
+            => RobloxSession.Forget(App.RobloxCookiesFilePath, msg => App.Logger.WriteLine("AccountLauncher::ForgetPreviousSession", msg));
 
         /// <summary>
         /// Closes every live Roblox client. Needed before any account switch that isn't

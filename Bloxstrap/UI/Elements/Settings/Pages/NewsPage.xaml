@@ -13,7 +13,6 @@
     Scrollable="True">
 
     <ui:UiPage.Resources>
-        <conv:NullToVisibilityConverter x:Key="NullToVisibilityConverter" />
         <BooleanToVisibilityConverter x:Key="BoolToVis" />
         <conv:InvertBooleanToVisibilityConverter x:Key="InvertBoolToVis" />
     </ui:UiPage.Resources>
@@ -82,79 +81,29 @@
                                     Padding="6,1"
                                     VerticalAlignment="Center"
                                     CornerRadius="4"
-                                    Background="{DynamicResource AccentFillColorPrimaryBrush}"
+                                    Background="{DynamicResource AccentFillColorDefaultBrush}"
                                     Visibility="{Binding IsNew, Converter={StaticResource BoolToVis}}">
                                     <TextBlock
-                                        Text="{Binding AgeLabel}"
+                                        Text="NEW"
                                         FontSize="10"
                                         FontWeight="Bold"
                                         VerticalAlignment="Center"
-                                        Foreground="White" />
+                                        Foreground="{DynamicResource TextOnAccentFillColorPrimaryBrush}" />
                                 </Border>
                             </StackPanel>
 
-                            <!-- Image -->
-                            <Image
-                                Source="{Binding Image}"
-                                Height="200"
-                                Margin="0,0,0,10"
-                                Stretch="UniformToFill"
-                                SnapsToDevicePixels="True"
-                                Visibility="{Binding Image, Converter={StaticResource NullToVisibilityConverter}}">
-                                <Image.Style>
-                                    <Style TargetType="Image">
-                                        <Setter Property="Opacity" Value="0" />
-                                        <Style.Triggers>
-                                            <EventTrigger RoutedEvent="Image.Loaded">
-                                                <BeginStoryboard>
-                                                    <Storyboard>
-                                                        <DoubleAnimation
-                                                            Storyboard.TargetProperty="Opacity"
-                                                            From="0"
-                                                            To="1"
-                                                            Duration="0:0:0.3"
-                                                            FillBehavior="HoldEnd" />
-                                                    </Storyboard>
-                                                </BeginStoryboard>
-                                            </EventTrigger>
-                                        </Style.Triggers>
-                                    </Style>
-                                </Image.Style>
-                            </Image>
-
                             <!-- Content -->
                             <TextBlock
-                                Text="{Binding DisplayContent}"
+                                Text="{Binding Content}"
                                 Margin="0,0,0,10"
                                 FontSize="13"
                                 TextWrapping="Wrap"
                                 Foreground="{DynamicResource TextFillColorSecondaryBrush}" />
 
-                            <!-- Tags -->
-                            <ItemsControl ItemsSource="{Binding Tags}" Margin="0,4,0,0">
-                                <ItemsControl.ItemsPanel>
-                                    <ItemsPanelTemplate>
-                                        <WrapPanel />
-                                    </ItemsPanelTemplate>
-                                </ItemsControl.ItemsPanel>
-                                <ItemsControl.ItemTemplate>
-                                    <DataTemplate>
-                                        <Button
-                                            Content="{Binding}"
-                                            Margin="0,4,6,0"
-                                            Padding="8,3"
-                                            FontSize="12"
-                                            Cursor="Hand"
-                                            Foreground="{DynamicResource AccentFillColorPrimaryBrush}"
-                                            Background="{DynamicResource CardBackgroundFillColorDefaultBrush}"
-                                            BorderBrush="{DynamicResource AccentFillColorPrimaryBrush}"
-                                            BorderThickness="1"
-                                            Command="{Binding DataContext.OpenUrlCommand,
-                                                RelativeSource={RelativeSource AncestorType={x:Type ui:UiPage}}}"
-                                            CommandParameter="{Binding}" />
-                                    </DataTemplate>
-                                </ItemsControl.ItemTemplate>
-                            </ItemsControl>
+                            <ui:Hyperlink
+                                Padding="0"
+                                Content="Open on GitHub"
+                                NavigateUri="{Binding Url}" />
 
                         </StackPanel>
                     </ui:Card>

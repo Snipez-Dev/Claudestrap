@@ -21,8 +21,8 @@
     WindowStyle="None"
     WindowStartupLocation="CenterScreen"
     Closing="UiWindow_Closing"
-    TextOptions.TextFormattingMode="Display"
-    TextOptions.TextRenderingMode="ClearType"
+    TextOptions.TextFormattingMode="Ideal"
+    TextOptions.TextRenderingMode="Grayscale"
     FontFamily="Poppins, Inter, Segoe UI"
     mc:Ignorable="d"
     d:DataContext="{d:DesignInstance vms:ClassicFluentDialogViewModel, IsDesignTimeCreatable=True}">
@@ -34,43 +34,12 @@
     </Window.TaskbarItemInfo>
 
     <Window.Resources>
-        <!-- ============ Palette (cool indigo-tinted dark, matches the Glass dialog) ============ -->
-        <SolidColorBrush x:Key="WindowBg"         po:Freeze="True" Color="#0B0C11" />
-        <SolidColorBrush x:Key="BackgroundBase"   po:Freeze="True" Color="#0F1015" />
-        <SolidColorBrush x:Key="TextPrimary"      po:Freeze="True" Color="#ECEBF5" />
-        <SolidColorBrush x:Key="TextSecondary"    po:Freeze="True" Color="#C2C2D6" />
-        <SolidColorBrush x:Key="TextDescription"  po:Freeze="True" Color="#6C6C82" />
-        <SolidColorBrush x:Key="IconColor"        po:Freeze="True" Color="#7C7D93" />
-        <SolidColorBrush x:Key="IconHover"        po:Freeze="True" Color="#C9C9DF" />
-        <SolidColorBrush x:Key="ButtonBase"       po:Freeze="True" Color="#4A3FC4" />
-        <SolidColorBrush x:Key="ButtonHover"      po:Freeze="True" Color="#5B4FE0" />
-        <SolidColorBrush x:Key="ButtonText"       po:Freeze="True" Color="#F2F1FB" />
-        <SolidColorBrush x:Key="ButtonDisabled"   po:Freeze="True" Color="#2A2B3A" />
-        <SolidColorBrush x:Key="BorderSubtle"     po:Freeze="True" Color="#1E6C63F0" />
-
-        <SolidColorBrush x:Key="ProgressTrack"    po:Freeze="True" Color="#1B1C29" />
-
-        <!-- ============ Background glow (same spotlight treatment as the Glass dialog) ============ -->
-        <RadialGradientBrush x:Key="BackgroundGlow" po:Freeze="True"
-                              Center="0.82,0.05" GradientOrigin="0.82,0.05"
-                              RadiusX="0.85" RadiusY="1.05">
-            <GradientStop Offset="0"    Color="#3D6C63F0" />
-            <GradientStop Offset="0.55" Color="#146C63F0" />
-            <GradientStop Offset="1"    Color="#006C63F0" />
-        </RadialGradientBrush>
 
         <!-- ============ Progress bar fill (indigo-tinted) ============ -->
-        <LinearGradientBrush x:Key="ProgressFill" po:Freeze="True" StartPoint="0,0.5" EndPoint="1,0.5">
-            <GradientStop Offset="0.00" Color="#6C5FE0" />
-            <GradientStop Offset="0.25" Color="#8B80FF" />
-            <GradientStop Offset="0.50" Color="#ADA4FF" />
-            <GradientStop Offset="0.75" Color="#8B80FF" />
-            <GradientStop Offset="1.00" Color="#6C5FE0" />
-        </LinearGradientBrush>
 
         <!-- ============ Titlebar icon button (Min/Close) ============ -->
         <Style x:Key="TitleIconStyle" TargetType="Button">
-            <Setter Property="Foreground" Value="{StaticResource IconColor}" />
+            <Setter Property="Foreground" Value="{DynamicResource IconColor}" />
             <Setter Property="Background" Value="Transparent" />
             <Setter Property="BorderThickness" Value="0" />
             <Setter Property="Width" Value="24" />
@@ -84,7 +53,7 @@
                         </Border>
                         <ControlTemplate.Triggers>
                             <Trigger Property="IsMouseOver" Value="True">
-                                <Setter Property="Foreground" Value="{StaticResource IconHover}" />
+                                <Setter Property="Foreground" Value="{DynamicResource IconHover}" />
                             </Trigger>
                         </ControlTemplate.Triggers>
                     </ControlTemplate>
@@ -94,8 +63,8 @@
 
         <!-- ============ Slim progress bar (rounded) ============ -->
         <Style x:Key="SlimProgressStyle" TargetType="{x:Type ui:ProgressBar}">
-            <Setter Property="Background" Value="{StaticResource ProgressTrack}" />
-            <Setter Property="Foreground" Value="{StaticResource ProgressFill}" />
+            <Setter Property="Background" Value="{DynamicResource ProgressTrack}" />
+            <Setter Property="Foreground" Value="{DynamicResource ProgressFill}" />
             <Setter Property="BorderThickness" Value="0" />
             <Setter Property="Height" Value="8" />
             <Setter Property="CornerRadius" Value="4" />
@@ -103,8 +72,8 @@
 
         <!-- ============ Cancel button ============ -->
         <Style x:Key="CancelButtonStyle" TargetType="Button">
-            <Setter Property="Foreground" Value="{StaticResource ButtonText}" />
-            <Setter Property="Background" Value="{StaticResource ButtonBase}" />
+            <Setter Property="Foreground" Value="{DynamicResource ButtonText}" />
+            <Setter Property="Background" Value="{DynamicResource ButtonBase}" />
             <Setter Property="BorderThickness" Value="0" />
             <Setter Property="Width" Value="120" />
             <Setter Property="Height" Value="32" />
@@ -112,15 +81,15 @@
             <Setter Property="Template">
                 <Setter.Value>
                     <ControlTemplate TargetType="Button">
-                        <Border Background="{TemplateBinding Background}" CornerRadius="6">
+                        <Border Background="{TemplateBinding Background}" CornerRadius="{DynamicResource ControlCornerRadius}">
                             <ContentPresenter HorizontalAlignment="Center" VerticalAlignment="Center" />
                         </Border>
                         <ControlTemplate.Triggers>
                             <Trigger Property="IsMouseOver" Value="True">
-                                <Setter Property="Background" Value="{StaticResource ButtonHover}" />
+                                <Setter Property="Background" Value="{DynamicResource ButtonHover}" />
                             </Trigger>
                             <Trigger Property="IsEnabled" Value="False">
-                                <Setter Property="Background" Value="{StaticResource ButtonDisabled}" />
+                                <Setter Property="Background" Value="{DynamicResource ButtonDisabled}" />
                             </Trigger>
                         </ControlTemplate.Triggers>
                     </ControlTemplate>
@@ -129,14 +98,14 @@
         </Style>
     </Window.Resources>
 
-    <Border Background="{StaticResource BackgroundBase}"
+    <Border Background="{DynamicResource BackgroundBase}"
             CornerRadius="12"
             SnapsToDevicePixels="True"
-            BorderBrush="{StaticResource BorderSubtle}"
+            BorderBrush="{DynamicResource BorderSubtle}"
             BorderThickness="1">
 
         <Grid MouseDown="Header_MouseDown" Background="Transparent">
-            <Border Background="{StaticResource BackgroundGlow}"
+            <Border Background="{DynamicResource BackgroundGlow}"
                     CornerRadius="12"
                     IsHitTestVisible="False" />
 
@@ -153,13 +122,13 @@
                                 Orientation="Horizontal" Margin="14,0,0,0">
                         <Image Width="16" Height="16"
                                Source="{Binding Icon, Mode=OneWay}"
-                               RenderOptions.BitmapScalingMode="LowQuality"
+                               RenderOptions.BitmapScalingMode="HighQuality"
                                Stretch="Uniform" />
                         <TextBlock Margin="8,0,0,0"
                                    VerticalAlignment="Center"
                                    FontSize="12"
                                    FontWeight="SemiBold"
-                                   Foreground="{StaticResource TextPrimary}"
+                                   Foreground="{DynamicResource TextPrimary}"
                                    Text="Claudestrap" />
                     </StackPanel>
 
@@ -183,7 +152,7 @@
                     <TextBlock HorizontalAlignment="Center"
                                FontSize="18"
                                FontWeight="SemiBold"
-                               Foreground="{StaticResource TextSecondary}"
+                               Foreground="{DynamicResource TextSecondary}"
                                Text="{Binding Message, Mode=OneWay}"
                                TextWrapping="Wrap"
                                TextAlignment="Center"

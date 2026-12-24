@@ -15,9 +15,11 @@ namespace Claudestrap.Integrations
 {
     public class DiscordRichPresence : IDisposable
     {
+        public const string DefaultAppId = "1005469189907173486";
+
         private readonly DiscordRpcClient _rpcClient = new(
             string.IsNullOrWhiteSpace(App.Settings.Prop.DiscordRpcAppId)
-                ? "1527407497311158522"
+                ? DefaultAppId
                 : App.Settings.Prop.DiscordRpcAppId);
         private readonly ActivityWatcher _activityWatcher;
         private readonly ConcurrentQueue<Message> _messageQueue = new();
@@ -397,7 +399,7 @@ namespace Claudestrap.Integrations
             if (!App.Settings.Prop.ShowAccountOnRichPresence)
             {
                 string text = string.IsNullOrWhiteSpace(customText) ? "Claudestrap" : customText;
-                return ("claudestrap", text);
+                return ("roblox", text);
             }
 
             try
@@ -411,7 +413,7 @@ namespace Claudestrap.Integrations
             catch
             {
                 string text = string.IsNullOrWhiteSpace(customText) ? "Claudestrap" : customText;
-                return ("claudestrap", text);
+                return ("roblox", text);
             }
         }
 

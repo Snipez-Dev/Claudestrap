@@ -30,104 +30,14 @@
     Loaded="MainWindow_Loaded"
     UseLayoutRounding="True"
     SnapsToDevicePixels="True"
-    TextOptions.TextFormattingMode="Display"
-    TextOptions.TextRenderingMode="ClearType"
+    TextOptions.TextFormattingMode="Ideal"
+    TextOptions.TextRenderingMode="Grayscale"
     TextOptions.TextHintingMode="Fixed"
-    RenderOptions.BitmapScalingMode="LowQuality"
-    RenderOptions.EdgeMode="Aliased"
+    RenderOptions.BitmapScalingMode="HighQuality"
     mc:Ignorable="d">
 
     <base:WpfUiWindow.Resources>
         <BooleanToVisibilityConverter x:Key="BoolToVisibilityConverter"/>
-        <BitmapImage x:Key="AppIconImage" po:Freeze="True"
-                     UriSource="pack://application:,,,/Claudestrap.png" />
-        <media:CubicEase x:Key="SmoothEaseOut" po:Freeze="True" EasingMode="EaseOut" />
-        <media:QuinticEase x:Key="UltraSmoothEaseOut" po:Freeze="True" EasingMode="EaseOut" />
-        <LinearGradientBrush x:Key="LightningBrush" po:Freeze="True"
-                     StartPoint="0,0"
-                     EndPoint="1,0">
-            <GradientStop Color="#00000000" Offset="0.0"/>
-            <GradientStop Color="#AAFFFFFF" Offset="0.45"/>
-            <GradientStop Color="#FFFFFFFF" Offset="0.5"/>
-            <GradientStop Color="#AAFFFFFF" Offset="0.55"/>
-            <GradientStop Color="#00000000" Offset="1.0"/>
-        </LinearGradientBrush>
-
-        <!-- ============ Background base + glow (shared with the launcher/bootstrapper) ============ -->
-        <RadialGradientBrush x:Key="WeaoDotPattern" po:Freeze="True"
-                              Center="0.82,0.05" GradientOrigin="0.82,0.05"
-                              RadiusX="0.85" RadiusY="1.05">
-            <GradientStop Offset="0"    Color="#3D6C63F0" />
-            <GradientStop Offset="0.55" Color="#146C63F0" />
-            <GradientStop Offset="1"    Color="#006C63F0" />
-        </RadialGradientBrush>
-
-        <Storyboard x:Key="LightningStoryboard"
-                    RepeatBehavior="Forever">
-            <DoubleAnimation
-    Storyboard.TargetName="LightningTranslate"
-    Storyboard.TargetProperty="X"
-    From="-900"
-    To="1800"
-    Duration="0:0:1.2"
-    EasingFunction="{StaticResource SmoothEaseOut}" />
-
-
-            <DoubleAnimation
-                Storyboard.TargetName="LightningLayer"
-                Storyboard.TargetProperty="Opacity"
-                From="0.3"
-                To="0.9"
-                Duration="0:0:0.06"
-                AutoReverse="True"
-                RepeatBehavior="Forever"/>
-        </Storyboard>
-        <Storyboard x:Key="IntroStoryboard">
-
-            <!-- Scale X -->
-            <DoubleAnimationUsingKeyFrames
-        Storyboard.TargetName="IntroScaleTransform"
-        Storyboard.TargetProperty="ScaleX">
-                <EasingDoubleKeyFrame Value="0.96" KeyTime="0:0:0" />
-                <EasingDoubleKeyFrame Value="1.015" KeyTime="0:0:0.55"
-                              EasingFunction="{StaticResource UltraSmoothEaseOut}" />
-                <EasingDoubleKeyFrame Value="1.0" KeyTime="0:0:0.9"
-                              EasingFunction="{StaticResource SmoothEaseOut}" />
-            </DoubleAnimationUsingKeyFrames>
-
-            <!-- Scale Y -->
-            <DoubleAnimationUsingKeyFrames
-        Storyboard.TargetName="IntroScaleTransform"
-        Storyboard.TargetProperty="ScaleY">
-                <EasingDoubleKeyFrame Value="0.96" KeyTime="0:0:0" />
-                <EasingDoubleKeyFrame Value="1.015" KeyTime="0:0:0.55"
-                              EasingFunction="{StaticResource UltraSmoothEaseOut}" />
-                <EasingDoubleKeyFrame Value="1.0" KeyTime="0:0:0.9"
-                              EasingFunction="{StaticResource SmoothEaseOut}" />
-            </DoubleAnimationUsingKeyFrames>
-
-            <!-- Overlay fade -->
-            <DoubleAnimation
-        Storyboard.TargetName="IntroOverlay"
-        Storyboard.TargetProperty="Opacity"
-        From="1.0"
-        To="0.0"
-        BeginTime="0:0:0.6"
-        Duration="0:0:0.8"
-        EasingFunction="{StaticResource SmoothEaseOut}"
-        FillBehavior="Stop" />
-
-            <!-- Lightning fade -->
-            <DoubleAnimation
-        Storyboard.TargetName="LightningLayer"
-        Storyboard.TargetProperty="Opacity"
-        To="0"
-        BeginTime="0:0:0.6"
-        Duration="0:0:0.8"
-        EasingFunction="{StaticResource SmoothEaseOut}"
-        FillBehavior="Stop" />
-
-        </Storyboard>
     </base:WpfUiWindow.Resources>
 
     <Grid>
@@ -142,6 +52,8 @@
       Panel.ZIndex="-10"
       ClipToBounds="True">
 
+            <Border Background="{DynamicResource WindowBg}" />
+
             <MediaElement x:Name="BackgroundMedia"
                   Stretch="UniformToFill"
                   Opacity="1"
@@ -150,34 +62,26 @@
                   UnloadedBehavior="Stop"
                   Visibility="Collapsed" />
 
-            <!-- Optional custom bg image is kept for existing "BackgroundManager" wiring
-                 but starts hidden so the WEAO dark palette renders by default. -->
             <Image x:Name="BackgroundImage"
                    Stretch="UniformToFill"
                    Opacity="1"
-                   RenderOptions.BitmapScalingMode="LowQuality"
+                   RenderOptions.BitmapScalingMode="HighQuality"
                    CacheMode="BitmapCache"
                    IsHitTestVisible="False"
                    Visibility="Collapsed"/>
 
-            <!-- Flat WEAO base — replaces the animated rotating gradient which was the
-                 single biggest per-frame cost of the settings window. -->
-            <Border x:Name="GradientLayer" Background="{DynamicResource WeaoBackgroundBase}" />
-
-            <!-- Dot pattern layer, identical to the launcher / bootstrapper. -->
-            <Border Background="{StaticResource WeaoDotPattern}"
-                    IsHitTestVisible="False" />
-
-            <!-- Kept so BackgroundGradientRotate / BackgroundGradientTranslate references in
-                 the code-behind still compile; they now animate an off-screen transform. -->
-            <Border x:Name="_LegacyGradientAnchor" Visibility="Collapsed">
-                <Border.RenderTransform>
-                    <TransformGroup>
-                        <RotateTransform x:Name="BackgroundGradientRotate" CenterX="0.5" CenterY="0.5" />
-                        <TranslateTransform x:Name="BackgroundGradientTranslate" />
-                    </TransformGroup>
-                </Border.RenderTransform>
+            <Border x:Name="GradientLayer">
+                <Border.Background>
+                    <LinearGradientBrush StartPoint="1,1" EndPoint="0,0">
+                        <GradientStop Offset="0.00" Color="{DynamicResource WindowBackgroundColorPrimary}" />
+                        <GradientStop Offset="0.70" Color="{DynamicResource WindowBackgroundColorSecondary}" />
+                        <GradientStop Offset="1.00" Color="{DynamicResource WindowBackgroundColorThird}" />
+                    </LinearGradientBrush>
+                </Border.Background>
             </Border>
+
+            <Border Background="{DynamicResource BackgroundGlow}" IsHitTestVisible="False" />
+
         </Grid>
 
         <Canvas x:Name="SnowCanvas"
@@ -185,64 +89,6 @@
                 IsHitTestVisible="False"
                 Panel.ZIndex="0" />
 
-
-        <Grid x:Name="IntroOverlay"
-      Grid.RowSpan="3"
-      Panel.ZIndex="999"
-      Background="#CC0A0A0A"
-      Opacity="0"
-      Visibility="Collapsed"
-      RenderTransformOrigin="0.5,0.5">
-
-            <Grid.RenderTransform>
-                <ScaleTransform x:Name="IntroScaleTransform"
-                                ScaleX="1"
-                                ScaleY="1" />
-            </Grid.RenderTransform>
-
-            <Grid x:Name="LightningLayer"
-                  IsHitTestVisible="False"
-                  Opacity="0.8">
-
-                <Rectangle Height="100"
-                           Margin="0,0,0,60"
-                           HorizontalAlignment="Stretch"
-                           VerticalAlignment="Center"
-                           Fill="{StaticResource LightningBrush}">
-                    <Rectangle.RenderTransform>
-                        <TranslateTransform x:Name="LightningTranslate"/>
-                    </Rectangle.RenderTransform>
-                    <Rectangle.Effect>
-                        <BlurEffect Radius="12" KernelType="Box" RenderingBias="Performance"/>
-                    </Rectangle.Effect>
-                </Rectangle>
-
-            </Grid>
-
-            <StackPanel HorizontalAlignment="Center"
-                        VerticalAlignment="Center"
-                        Orientation="Vertical">
-                <Image Width="120"
-                       Height="120"
-                       Source="{StaticResource AppIconImage}"
-                       Stretch="Uniform"
-                       Margin="0,0,0,12" />
-
-                <TextBlock Text="Claudestrap"
-                           FontSize="28"
-                           FontWeight="SemiBold"
-                           HorizontalAlignment="Center"
-                           Foreground="White"
-                           Opacity="0.95" />
-
-                <TextBlock Text="by Snypez × nothing_5951"
-                           FontSize="14"
-                           HorizontalAlignment="Center"
-                           Foreground="White"
-                           Opacity="0.7"
-                           Margin="0,4,0,0" />
-            </StackPanel>
-        </Grid>
 
         <ui:Snackbar x:Name="AlreadyRunningSnackbar"
                      Title="{x:Static resources:Strings.Menu_AlreadyRunning_Title}"
@@ -309,8 +155,6 @@
                      Icon="{DynamicResource AppLogo}" />
 
         <Grid x:Name="RootGrid"
-              MouseMove="RootGrid_MouseMove"
-              MouseLeave="RootGrid_MouseLeave"
               Grid.Row="1"
               Margin="8,12,0,0">
             <Grid.RowDefinitions>
@@ -345,6 +189,7 @@
                     <ui:NavigationItem Content="Extensions" Icon="CubeAdd20" Tag="CubeLink20" PageType="{x:Type pages:ExtensionPage}" />
                     <ui:NavigationItem Content="{x:Static resources:Strings.Common_Shortcuts}" Icon="Apps32" Tag="Apps24" PageType="{x:Type pages:ShortcutsPage}" />
                     <ui:NavigationItem Content="Settings" Icon="Settings28" Tag="Settings20" PageType="{x:Type pages:ChannelPage}" />
+                    <ui:NavigationItem Content="{x:Static resources:Strings.Common_Help}" Icon="ChatHelp24" Tag="ChatHelp20" PageType="{x:Type pages:HelpPage}" />
                     <ui:NavigationItem Content="{x:Static resources:Strings.Menu_About_Title}" Icon="QuestionCircle32" Tag="QuestionCircle48" Command="{Binding OpenAboutCommand, Mode=OneTime}" />
                 </ui:NavigationFluent.Footer>
             </ui:NavigationFluent>
@@ -380,14 +225,9 @@
                 Icon="Search24" />
                     </StackPanel>
 
-                    <ui:InfoBar Margin="0,0,28,0"
-                    Grid.Column="2"
-                    HorizontalAlignment="Right"
-                    Padding="3"
-                    IsClosable="True"
-                    IsOpen="True"
-                    Severity="Informational"
-                    Message="{Binding AppVersion}"/>
+                    <Border Grid.Column="2" Margin="0,0,28,0" Padding="10,5" CornerRadius="{DynamicResource ControlCornerRadius}" VerticalAlignment="Center" Background="{DynamicResource VersionBg}">
+                        <TextBlock FontSize="12" Foreground="{DynamicResource VersionText}" Text="{Binding AppVersion, StringFormat=v{0}}" />
+                    </Border>
 
                 </Grid>
                 <Frame x:Name="RootFrame" Grid.Row="1"/>
@@ -485,20 +325,18 @@
                 </StatusBarItem>
 
                 <StatusBarItem Grid.Column="3" Padding="0,0,9,0">
-                    <ui:Button Width="56.587"
+                    <ui:Button MinWidth="57"
                                Appearance="Primary"
                                Background="{DynamicResource SystemAccentBrush}"
-                               Click="Button_Click_1"
                                Command="{Binding SaveSettingsCommand, Mode=OneWay}"
                                Content="{x:Static resources:Strings.Menu_Save}" />
                 </StatusBarItem>
 
                 <StatusBarItem Grid.Column="4" Padding="0,0,8,0">
-                    <ui:Button Width="56.587"
+                    <ui:Button MinWidth="57"
                                HorizontalAlignment="Center"
                                Appearance="Secondary"
                                Command="{Binding CloseWindowCommand, Mode=OneTime}"
-                               Click="Button_Click_2"
                                Content="{x:Static resources:Strings.Common_Close}" />
                 </StatusBarItem>
             </StatusBar>

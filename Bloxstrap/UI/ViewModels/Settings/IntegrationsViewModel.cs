@@ -234,14 +234,20 @@ namespace Claudestrap.UI.ViewModels.Settings
 
         private void SaveSetting(string key, bool value)
         {
-            if (_jsonData == null)
-                _jsonData = new JsonObject();
+            try
+            {
+                string current = File.Exists(_appStoragePath) ? File.ReadAllText(_appStoragePath) : "{}";
+                string updated = RobloxLocalStorage.Set(current, key, value.ToString().ToLower())
+                    ?? throw new InvalidDataException("appStorage.json is not readable");
 
-            _jsonData[key] = value.ToString().ToLower();
-
-            Directory.CreateDirectory(Path.GetDirectoryName(_appStoragePath)!);
-            File.WriteAllText(_appStoragePath,
-                _jsonData.ToJsonString(new JsonSerializerOptions { WriteIndented = true }));
+                Directory.CreateDirectory(Path.GetDirectoryName(_appStoragePath)!);
+                File.WriteAllText(_appStoragePath, updated);
+            }
+            catch (Exception ex)
+            {
+                App.Logger.WriteException("IntegrationsViewModel::SaveSetting", ex);
+                Frontend.ShowMessageBox($"Could not save the Roblox setting: {ex.Message}", MessageBoxImage.Warning);
+            }
         }
 
         private void OpenHistoryWindow()
@@ -477,8 +483,5 @@ namespace Claudestrap.UI.ViewModels.Settings
         public CustomIntegration? SelectedCustomIntegration { get; set; }
         public int SelectedCustomIntegrationIndex { get; set; }
         public bool IsCustomIntegrationSelected => SelectedCustomIntegration is not null;
-        public event PropertyChangedEventHandler PropertyChanged;
-        private void OnPropertyChanged(string name)
-            => PropertyChanged?.Invoke(this, new PropertyChangedEventArgs(name));
     }
 }

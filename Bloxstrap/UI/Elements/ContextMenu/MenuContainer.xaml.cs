@@ -1,5 +1,4 @@
 using RobloxLightingOverlay;
-using RobloxLightingOverlay.Effects;
 using System.Diagnostics;
 using System.Runtime.InteropServices;
 using System.Windows;
@@ -46,8 +45,6 @@ namespace Claudestrap.UI.Elements.ContextMenu
         private MusicPlayer? _musicplayerWindow;
 
         private GamePassConsole? _GamepassWindow;
-
-        private BetterBloxDataCenterConsole? _betterbloxWindow;
 
         private OutputConsole? _OutputConsole;
         private DispatcherTimer memoryTimer;
@@ -267,7 +264,7 @@ namespace Claudestrap.UI.Elements.ContextMenu
                 var serverResponse = JsonSerializer.Deserialize<ServerResponse>(json,
                     new JsonSerializerOptions { PropertyNameCaseInsensitive = true });
 
-                var lowest = serverResponse?.Data?.OrderBy(s => s.Ping).FirstOrDefault();
+                var lowest = ServerPicker.Closest(serverResponse?.Data, _activityWatcher?.Data.JobId);
 
                 if (lowest != null)
                 {
@@ -374,7 +371,7 @@ namespace Claudestrap.UI.Elements.ContextMenu
                 var serverResponse = JsonSerializer.Deserialize<ServerResponse>(json,
                     new JsonSerializerOptions { PropertyNameCaseInsensitive = true });
 
-                var lowest = serverResponse?.Data?.OrderBy(s => s.Ping).FirstOrDefault();
+                var lowest = ServerPicker.Closest(serverResponse?.Data, _activityWatcher?.Data.JobId);
 
                 if (lowest != null)
                 {
@@ -739,23 +736,6 @@ namespace Claudestrap.UI.Elements.ContextMenu
                 _GamepassWindow.ShowDialog();
             else
                 _GamepassWindow.Activate();
-        }
-
-        private void BetterBloxDataCentersMenuItem_Click(object sender, RoutedEventArgs e)
-        {
-            if (_activityWatcher is null)
-                throw new ArgumentNullException(nameof(_activityWatcher));
-
-            if (_betterbloxWindow is null)
-            {
-                _betterbloxWindow = new BetterBloxDataCenterConsole();
-                _betterbloxWindow.Closed += (_, _) => _betterbloxWindow = null;
-            }
-
-            if (!_betterbloxWindow.IsVisible)
-                _betterbloxWindow.ShowDialog();
-            else
-                _betterbloxWindow.Activate();
         }
 
         private void MusicPlayerMenuItem_Click(object sender, RoutedEventArgs e)

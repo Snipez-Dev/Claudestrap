@@ -31,13 +31,5 @@ namespace Claudestrap.UI.Elements.Installer.Pages
             Process.Start(new ProcessStartInfo(e.Uri.AbsoluteUri) { UseShellExecute = true });
             e.Handled = true;
         }
-        private void DonateButton_Click(object sender, System.Windows.RoutedEventArgs e)
-        {
-            Process.Start(new ProcessStartInfo("https://Claudestrapp.netlify.app/donate/donate") { UseShellExecute = true });
-        }
-        private void ContributorsButton_Click(object sender, System.Windows.RoutedEventArgs e)
-        {
-            Process.Start(new ProcessStartInfo("https://Claudestrapp.netlify.app/contributors/contributors") { UseShellExecute = true });
-        }
     }
 }

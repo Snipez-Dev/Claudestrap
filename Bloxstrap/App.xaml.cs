@@ -86,10 +86,6 @@ namespace Claudestrap
 
         public static readonly FastFlagManager FastFlags = new();
 
-        public static readonly GBSEditor GlobalSettings = new();
-
-
-
         private static HttpClient? _httpClient;
         public static HttpClient HttpClient => _httpClient ??= new HttpClient(
             new HttpClientLoggingHandler(
@@ -197,8 +193,6 @@ namespace Claudestrap
 
             _showingExceptionDialog = true;
 
-            SendLog();
-
             if (Bootstrapper?.Dialog != null)
             {
                 if (Bootstrapper.Dialog.TaskbarProgressValue == 0)
@@ -235,16 +229,6 @@ namespace Claudestrap
 
             return null;
         }
-        public static void SendStat(string key, string value)
-        {
-
-        }
-
-        public static void SendLog()
-        {
-
-        }
-
         public static void AssertWindowsOSVersion()
         {
             const string LOG_IDENT = "App::AssertWindowsOSVersion";
@@ -282,13 +266,7 @@ namespace Claudestrap
             }
             else
             {
-                Logger.WriteLine(LOG_IDENT, $"Compiled {BuildMetadata.Timestamp.ToFriendlyString()} from {BuildMetadata.Machine}");
-
-#if QA_BUILD
-                userAgent += " (QA)";
-#else
-                userAgent += $" (Build {Convert.ToBase64String(Encoding.UTF8.GetBytes(BuildMetadata.Machine))})";
-#endif
+                Logger.WriteLine(LOG_IDENT, $"Compiled {BuildMetadata.Timestamp.ToFriendlyString()}, own build");
             }
 
             Logger.WriteLine(LOG_IDENT, $"Loaded from {Paths.Process}");
@@ -470,13 +448,8 @@ namespace Claudestrap
         {
             if (LaunchSettings.MultiInstanceHolderFlag.Active || LaunchSettings.WatcherFlag.Active) return;
             try
-            {                var rpcVm = new RPCCustomizerViewModel();
-                if (rpcVm.AutoStartRpc && !string.IsNullOrWhiteSpace(rpcVm.ApplicationId))
-                {
-                    rpcVm.GetType()
-                         .GetMethod("SafeStartRpc", System.Reflection.BindingFlags.NonPublic | System.Reflection.BindingFlags.Instance)?
-                         .Invoke(rpcVm, null);
-                }
+            {
+                var rpcVm = new RPCCustomizerViewModel();
                 Current.Resources["RPCCustomizerVM"] = rpcVm;
 
             }
@@ -486,13 +459,7 @@ namespace Claudestrap
         {
             try
             {
-                if (Current.MainWindow?.DataContext is RPCCustomizerViewModel rpcVm)
-                {
-                    rpcVm?.GetType()
-                          .GetMethod("SafeStopRpc", System.Reflection.BindingFlags.NonPublic | System.Reflection.BindingFlags.Instance)?
-                          .Invoke(rpcVm, null);
-                }
-
+                (Current.Resources["RPCCustomizerVM"] as RPCCustomizerViewModel)?.Shutdown();
                 DiscordClient?.Dispose();
                 DiscordClient = null;
                 MusicPlayerViewModel.DisposeShared();

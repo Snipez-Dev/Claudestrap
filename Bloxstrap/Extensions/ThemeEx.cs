@@ -8,6 +8,9 @@ namespace Claudestrap.Extensions
     {
         public static Theme GetFinal(this Theme dialogTheme)
         {
+            if (dialogTheme == Theme.Claudestrap)
+                return Theme.Dark;
+
             if (dialogTheme != Theme.Default)
                 return dialogTheme;
 
@@ -24,7 +27,6 @@ namespace Claudestrap.Extensions
             Theme.Default,
             Theme.Dark,
             Theme.Light,
-            Theme.Claudestrap,
             Theme.UltraGray,
             Theme.Blue,
             Theme.Cyan,

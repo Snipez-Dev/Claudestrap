@@ -21,8 +21,8 @@
     WindowStyle="None"
     WindowStartupLocation="CenterScreen"
     Closing="UiWindow_Closing"
-    TextOptions.TextFormattingMode="Display"
-    TextOptions.TextRenderingMode="ClearType"
+    TextOptions.TextFormattingMode="Ideal"
+    TextOptions.TextRenderingMode="Grayscale"
     FontFamily="Poppins, Inter, Segoe UI"
     mc:Ignorable="d"
     d:DataContext="{d:DesignInstance vms:FluentDialogViewModel, IsDesignTimeCreatable=True}">
@@ -34,52 +34,12 @@
     </Window.TaskbarItemInfo>
 
     <Window.Resources>
-        <!-- ============ Palette (cool indigo-tinted dark, matches the launch menu) ============ -->
-        <SolidColorBrush x:Key="WindowBg"         po:Freeze="True" Color="#0B0C11" />
-        <SolidColorBrush x:Key="BackgroundBase"   po:Freeze="True" Color="#0F1015" />
-        <SolidColorBrush x:Key="SecondaryBg"      po:Freeze="True" Color="#171821" />
-        <SolidColorBrush x:Key="GridColor"        po:Freeze="True" Color="#1E202B" />
-        <SolidColorBrush x:Key="TextPrimary"      po:Freeze="True" Color="#ECEBF5" />
-        <SolidColorBrush x:Key="TextSecondary"    po:Freeze="True" Color="#C2C2D6" />
-        <SolidColorBrush x:Key="TextDescription"  po:Freeze="True" Color="#6C6C82" />
-        <SolidColorBrush x:Key="IconColor"        po:Freeze="True" Color="#7C7D93" />
-        <SolidColorBrush x:Key="IconHover"        po:Freeze="True" Color="#C9C9DF" />
-        <SolidColorBrush x:Key="LineColor"        po:Freeze="True" Color="#262837" />
-        <SolidColorBrush x:Key="OrText"           po:Freeze="True" Color="#54556B" />
-        <SolidColorBrush x:Key="ButtonBase"       po:Freeze="True" Color="#4A3FC4" />
-        <SolidColorBrush x:Key="ButtonText"       po:Freeze="True" Color="#F2F1FB" />
-        <SolidColorBrush x:Key="BorderSubtle"     po:Freeze="True" Color="#1E6C63F0" />
-
-        <SolidColorBrush x:Key="VersionBg"        po:Freeze="True" Color="#2C2D49" />
-        <SolidColorBrush x:Key="VersionText"      po:Freeze="True" Color="#DBDBF2" />
-        <SolidColorBrush x:Key="CommitBg"         po:Freeze="True" Color="#181927" />
-        <SolidColorBrush x:Key="CommitText"       po:Freeze="True" Color="#6E6F87" />
-
-        <SolidColorBrush x:Key="ProgressTrack"    po:Freeze="True" Color="#1B1C29" />
-
-        <!-- ============ Background glow (was a tiled dot pattern) : a soft violet
-             spotlight fading in from the top-right, on the same Border/CornerRadius
-             the dots used to occupy so it stays flush with the shell's rounded edge ============ -->
-        <RadialGradientBrush x:Key="BackgroundGlow" po:Freeze="True"
-                              Center="0.82,0.05" GradientOrigin="0.82,0.05"
-                              RadiusX="0.85" RadiusY="1.05">
-            <GradientStop Offset="0"    Color="#3D6C63F0" />
-            <GradientStop Offset="0.55" Color="#146C63F0" />
-            <GradientStop Offset="1"    Color="#006C63F0" />
-        </RadialGradientBrush>
 
         <!-- ============ Progress bar fill (indigo-tinted, was plain silver) ============ -->
-        <LinearGradientBrush x:Key="ProgressFill" po:Freeze="True" StartPoint="0,0.5" EndPoint="1,0.5">
-            <GradientStop Offset="0.00" Color="#6C5FE0" />
-            <GradientStop Offset="0.25" Color="#8B80FF" />
-            <GradientStop Offset="0.50" Color="#ADA4FF" />
-            <GradientStop Offset="0.75" Color="#8B80FF" />
-            <GradientStop Offset="1.00" Color="#6C5FE0" />
-        </LinearGradientBrush>
 
         <!-- ============ Titlebar icon button (Settings/Min/Close) ============ -->
         <Style x:Key="TitleIconStyle" TargetType="Button">
-            <Setter Property="Foreground" Value="{StaticResource IconColor}" />
+            <Setter Property="Foreground" Value="{DynamicResource IconColor}" />
             <Setter Property="Background" Value="Transparent" />
             <Setter Property="BorderThickness" Value="0" />
             <Setter Property="Width" Value="24" />
@@ -93,7 +53,7 @@
                         </Border>
                         <ControlTemplate.Triggers>
                             <Trigger Property="IsMouseOver" Value="True">
-                                <Setter Property="Foreground" Value="{StaticResource IconHover}" />
+                                <Setter Property="Foreground" Value="{DynamicResource IconHover}" />
                             </Trigger>
                         </ControlTemplate.Triggers>
                     </ControlTemplate>
@@ -101,10 +61,10 @@
             </Setter>
         </Style>
 
-        <!-- ============ Slim progress bar (rounded, silver) ============ -->
+        <!-- ============ Slim progress bar (rounded) ============ -->
         <Style x:Key="SlimProgressStyle" TargetType="{x:Type ui:ProgressBar}">
-            <Setter Property="Background" Value="{StaticResource ProgressTrack}" />
-            <Setter Property="Foreground" Value="{StaticResource ProgressFill}" />
+            <Setter Property="Background" Value="{DynamicResource ProgressTrack}" />
+            <Setter Property="Foreground" Value="{DynamicResource ProgressFill}" />
             <Setter Property="BorderThickness" Value="0" />
             <Setter Property="Height" Value="8" />
             <Setter Property="CornerRadius" Value="4" />
@@ -112,32 +72,32 @@
 
         <!-- ============ Badges ============ -->
         <Style x:Key="VersionBadgeStyle" TargetType="Border">
-            <Setter Property="Background" Value="{StaticResource VersionBg}" />
+            <Setter Property="Background" Value="{DynamicResource VersionBg}" />
             <Setter Property="Width" Value="52" />
-            <Setter Property="Height" Value="22" />
-            <Setter Property="CornerRadius" Value="11" />
+            <Setter Property="Height" Value="24" />
+            <Setter Property="CornerRadius" Value="{DynamicResource ControlCornerRadius}" />
         </Style>
         <Style x:Key="CommitBadgeStyle" TargetType="Border">
-            <Setter Property="Background" Value="{StaticResource CommitBg}" />
+            <Setter Property="Background" Value="{DynamicResource CommitBg}" />
             <Setter Property="MinWidth" Value="100" />
             <Setter Property="MaxWidth" Value="190" />
             <Setter Property="Padding" Value="10,0" />
-            <Setter Property="Height" Value="22" />
-            <Setter Property="CornerRadius" Value="11" />
+            <Setter Property="Height" Value="24" />
+            <Setter Property="CornerRadius" Value="{DynamicResource ControlCornerRadius}" />
         </Style>
     </Window.Resources>
 
-    <Border Background="{StaticResource BackgroundBase}"
+    <Border Background="{DynamicResource BackgroundBase}"
             CornerRadius="12"
             SnapsToDevicePixels="True"
-            BorderBrush="{StaticResource BorderSubtle}"
+            BorderBrush="{DynamicResource BorderSubtle}"
             BorderThickness="1">
 
         <Grid MouseDown="Header_MouseDown" Background="Transparent">
             <!-- Kept for BackgroundManager compatibility with the existing code-behind. -->
             <Image x:Name="BackgroundImage" Visibility="Collapsed" />
 
-            <Border Background="{StaticResource BackgroundGlow}"
+            <Border Background="{DynamicResource BackgroundGlow}"
                     CornerRadius="12"
                     IsHitTestVisible="False" />
 
@@ -154,13 +114,13 @@
                                 Orientation="Horizontal" Margin="14,0,0,0">
                         <Image Width="16" Height="16"
                                Source="{Binding Icon, Mode=OneWay}"
-                               RenderOptions.BitmapScalingMode="LowQuality"
+                               RenderOptions.BitmapScalingMode="HighQuality"
                                Stretch="Uniform" />
                         <TextBlock Margin="8,0,0,0"
                                    VerticalAlignment="Center"
                                    FontSize="12"
                                    FontWeight="SemiBold"
-                                   Foreground="{StaticResource TextPrimary}"
+                                   Foreground="{DynamicResource TextPrimary}"
                                    Text="Claudestrap" />
                     </StackPanel>
 
@@ -188,7 +148,7 @@
                     <TextBlock HorizontalAlignment="Center"
                                FontSize="18"
                                FontWeight="SemiBold"
-                               Foreground="{StaticResource TextSecondary}"
+                               Foreground="{DynamicResource TextSecondary}"
                                Text="{Binding Message, Mode=OneWay}"
                                TextWrapping="Wrap"
                                TextAlignment="Center"
@@ -199,7 +159,7 @@
                                FontSize="12"
                                FontWeight="Regular"
                                LineHeight="18"
-                               Foreground="{StaticResource TextDescription}"
+                               Foreground="{DynamicResource TextDescription}"
                                Text="{Binding SourceLabel, Mode=OneWay}"
                                TextAlignment="Center" />
 
@@ -219,13 +179,13 @@
                     <Border Style="{StaticResource VersionBadgeStyle}">
                         <TextBlock HorizontalAlignment="Center" VerticalAlignment="Center"
                                    FontSize="12" FontWeight="SemiBold"
-                                   Foreground="{StaticResource VersionText}"
+                                   Foreground="{DynamicResource VersionText}"
                                    Text="{Binding AppVersionPill, Mode=OneTime}" />
                     </Border>
                     <Border Style="{StaticResource CommitBadgeStyle}" Margin="8,0,0,0">
                         <TextBlock HorizontalAlignment="Center" VerticalAlignment="Center"
-                                   FontSize="11" FontWeight="Regular"
-                                   Foreground="{StaticResource CommitText}"
+                                   FontSize="12" FontWeight="Regular"
+                                   Foreground="{DynamicResource CommitText}"
                                    TextTrimming="CharacterEllipsis"
                                    Text="{Binding RobloxVersionPill, Mode=OneWay}" />
                     </Border>

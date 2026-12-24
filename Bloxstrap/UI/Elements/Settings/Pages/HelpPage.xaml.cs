@@ -35,9 +35,5 @@ namespace Claudestrap.UI.Elements.Settings.Pages
             }
         }
 
-        private void Expander_Scroll(object sender, System.Windows.Controls.Primitives.ScrollEventArgs e)
-        {
-
-        }
     }
 }

@@ -393,12 +393,6 @@
   <data name="Enums.Theme.Light" xml:space="preserve">
     <value>浅色</value>
   </data>
-  <data name="Enums.Theme.Red" xml:space="preserve">
-    <value>浅色</value>
-  </data>
-  <data name="Enums.Theme.Blue" xml:space="preserve">
-    <value>浅色</value>
-  </data>
   <data name="InstallChecker.Updated" xml:space="preserve">
     <value>Claudestrap 现已更新至 v{0}</value>
   </data>

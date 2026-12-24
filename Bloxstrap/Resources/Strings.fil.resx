@@ -395,12 +395,6 @@ Kung hindi, paki ulat itong pagbubukod, gamit ang [GitHub issue]({1}) kasama ang
   <data name="Enums.Theme.Light" xml:space="preserve">
     <value>Light</value>
   </data>
-  <data name="Enums.Theme.Red" xml:space="preserve">
-    <value>Light</value>
-  </data>
-  <data name="Enums.Theme.Blue" xml:space="preserve">
-    <value>Light</value>
-  </data>
   <data name="InstallChecker.Updated" xml:space="preserve">
     <value>Na-upgrade na ang Claudestrap sa v{0}</value>
   </data>

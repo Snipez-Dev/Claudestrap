@@ -20,7 +20,7 @@
         <TextBlock
             Margin="0,0,0,8"
             FontSize="14"
-            Foreground="{StaticResource TextFillColorSecondaryBrush}"
+            Foreground="{DynamicResource TextFillColorSecondaryBrush}"
             Text="{x:Static resources:Strings.Menu_Behaviour_Description}" />
     
     <TabControl Margin="0,0,14,14">

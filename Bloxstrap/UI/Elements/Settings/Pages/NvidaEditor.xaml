@@ -60,11 +60,10 @@
         <Border
             Grid.Row="1"
             CornerRadius="8"
-            Background="{DynamicResource ControlFillColorPrimaryBrush}"
+            Background="{DynamicResource ControlFillColorDefaultBrush}"
             BorderBrush="{DynamicResource ControlElevationBorderBrush}"
             BorderThickness="1"
-            ClipToBounds="True"
-            Effect="{DynamicResource ControlElevationShadow}">
+            ClipToBounds="True">
 
             <DataGrid
                 x:Name="DataGridRef"
@@ -106,7 +105,7 @@
                         <Style.Triggers>
                             <Trigger Property="IsSelected" Value="True">
                                 <Setter Property="Foreground" Value="{DynamicResource TextOnAccentFillColorPrimaryBrush}" />
-                                <Setter Property="Background" Value="{DynamicResource SystemAccentColorSecondaryBrush}" />
+                                <Setter Property="Background" Value="{DynamicResource SelectedBg}" />
                             </Trigger>
                         </Style.Triggers>
                     </Style>

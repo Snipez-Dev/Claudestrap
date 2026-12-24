@@ -64,7 +64,7 @@ namespace Claudestrap.UI.Elements.Overlay
             };
 
             Http.DefaultRequestHeaders.UserAgent.ParseAdd(
-                "Claudestrap/1.0 (+https://github.com/Claudestrap)"
+                "Claudestrap/1.0 (+https://github.com/Snipez-Dev/Claudestrap)"
             );
             Http.DefaultRequestHeaders.Accept.ParseAdd("application/json");
         }

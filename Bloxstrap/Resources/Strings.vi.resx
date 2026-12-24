@@ -389,12 +389,6 @@ Nếu chưa, xin hay báo cáo lỗi này qua [GitHub issue]({1}) với bản co
   <data name="Enums.Theme.Light" xml:space="preserve">
     <value>Sáng</value>
   </data>
-  <data name="Enums.Theme.Red" xml:space="preserve">
-    <value>Sáng</value>
-  </data>
-  <data name="Enums.Theme.Blue" xml:space="preserve">
-    <value>Sáng</value>
-  </data>
   <data name="InstallChecker.Updated" xml:space="preserve">
     <value>Claudestrap đã được cập nhật lên phiên bản v{0}</value>
   </data>

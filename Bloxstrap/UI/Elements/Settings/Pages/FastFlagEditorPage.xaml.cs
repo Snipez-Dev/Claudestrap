@@ -36,12 +36,10 @@ namespace Claudestrap.UI.Elements.Settings.Pages
         private static readonly HashSet<string> _knownFlagNames = new();
         private readonly List<string> _flagSourceUrls = new()
         {
-    "https://raw.githubusercontent.com/DynamicFastFlag/DynamicFastFlag/refs/heads/main/FvaribleV2.json",
     "https://raw.githubusercontent.com/MaximumADHD/Roblox-FFlag-Tracker/refs/heads/main/PCClientBootstrapper.json",
     "https://raw.githubusercontent.com/MaximumADHD/Roblox-FFlag-Tracker/refs/heads/main/PCStudioApp.json",
-    "https://raw.githubusercontent.com/MaximumADHD/Roblox-FFlag-Tracker/refs/heads/main/PCDesktopClient",
+    "https://raw.githubusercontent.com/MaximumADHD/Roblox-FFlag-Tracker/refs/heads/main/PCDesktopClient.json",
     "https://raw.githubusercontent.com/MaximumADHD/Roblox-Client-Tracker/refs/heads/roblox/FVariables.txt",
-    "https://raw.githubusercontent.com/SCR00M/froststap-shi/refs/heads/main/FVariablesV2.json", // just credits to everyone idk why I was so harsh im sorry
     "https://clientsettings.roblox.com/v2/settings/application/PCDesktopClient"
         };
 
@@ -487,12 +485,6 @@ namespace Claudestrap.UI.Elements.Settings.Pages
         }
 
 
-        private void BackButton_Click(object sender, RoutedEventArgs e)
-        {
-            if (Window.GetWindow(this) is INavigationWindow window)
-                window.Navigate(typeof(FastFlagsPage));
-        }
-
         private void AddButton_Click(object sender, RoutedEventArgs e) => ShowAddDialog();
 
         private void FlagProfiles_Click(object sender, RoutedEventArgs e) => ShowProfilesDialog();
@@ -724,15 +716,6 @@ namespace Claudestrap.UI.Elements.Settings.Pages
             }
         }
 
-        private void SuggestionTextBlock_MouseLeftButtonUp(object sender, MouseButtonEventArgs e)
-        {
-            var suggestion = SuggestionKeywordRun.Text;
-            if (!string.IsNullOrEmpty(suggestion))
-            {
-                SearchTextBox.Text = suggestion;
-                SearchTextBox.CaretIndex = suggestion.Length;
-            }
-        }
         private void AnimateSuggestionVisibility(double targetOpacity)
         {
             const int animationDurationMs = 250;

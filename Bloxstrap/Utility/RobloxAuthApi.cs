@@ -65,6 +65,48 @@ namespace Claudestrap.Utility
             }
         }
 
+        public static async Task<AccountStatus> FetchStatusAsync(string? cookie, string userId)
+        {
+            try
+            {
+                HttpStatusCode code;
+                string body;
+                var status = new AccountStatus(AccountState.LoggedOut);
+                if (!string.IsNullOrEmpty(cookie))
+                {
+                    (code, body) = await GetAsync(cookie, "https://users.roblox.com/v1/users/authenticated").ConfigureAwait(false);
+                    status = AccountStatus.FromSession(code, body);
+                }
+
+                if (status.State == AccountState.LoggedOut && long.TryParse(userId, out long id))
+                {
+                    (_, body) = await GetAsync(null, $"https://users.roblox.com/v1/users/{id}").ConfigureAwait(false);
+                    return AccountStatus.IsBannedProfile(body) ? new AccountStatus(AccountState.Banned) : status;
+                }
+                if (status.State is not (AccountState.Active or AccountState.Banned))
+                    return status;
+
+                (code, body) = await GetAsync(cookie, "https://usermoderation.roblox.com/v1/not-approved").ConfigureAwait(false);
+                return (code == HttpStatusCode.OK ? AccountStatus.FromModeration(body) : null) ?? status;
+            }
+            catch (Exception ex)
+            {
+                App.Logger.WriteLine("RobloxAuthApi::FetchStatusAsync", $"Status check failed: {ex.Message}");
+                return new AccountStatus(AccountState.Unknown);
+            }
+        }
+
+        private static async Task<(HttpStatusCode, string)> GetAsync(string? cookie, string url)
+        {
+            using var req = new HttpRequestMessage(HttpMethod.Get, url);
+            if (cookie is not null)
+                req.Headers.Add("Cookie", $".ROBLOSECURITY={cookie}");
+            req.Headers.Add("Accept", "application/json");
+            req.Headers.Add("User-Agent", UA);
+            using var res = await Client.SendAsync(req).ConfigureAwait(false);
+            return (res.StatusCode, await res.Content.ReadAsStringAsync().ConfigureAwait(false));
+        }
+
         private static async Task<string?> CsrfFromEndpointAsync(string cookie, string endpoint)
         {
             try

@@ -28,7 +28,7 @@
         <TextBlock
             Margin="0,0,0,8"
             FontSize="14"
-            Foreground="{StaticResource TextFillColorSecondaryBrush}"
+            Foreground="{DynamicResource TextFillColorSecondaryBrush}"
             Text="{x:Static resources:Strings.Menu_Channel_Description}" />
 
         <!--  Claudestrap Settings Section  -->
@@ -80,12 +80,6 @@
             Description="Displays Claudestrap notifications, joined servers, and more."
             Header="App Notifications">
                     <ui:ToggleSwitch IsChecked="{Binding VoidNotify, Mode=TwoWay}" />
-                </controls:OptionControl>
-
-                <controls:OptionControl
-            Description="Displays Claudestraps discord RPC."
-            Header="Claudestrap RPC">
-                    <ui:ToggleSwitch IsChecked="{Binding VoidRPC, Mode=TwoWay}" />
                 </controls:OptionControl>
 
             </StackPanel>
@@ -351,11 +345,6 @@
             <Button Content="Reset Settings"
             Margin="0,8,8,0"
             Click="Button_Click" />
-
-            <ui:Button Content="Donate"
-               Icon="Heart24"
-               Margin="0,8,8,0"
-               Click="DonateButton_Click" />
         </StackPanel>
     </StackPanel>
 </ui:UiPage>

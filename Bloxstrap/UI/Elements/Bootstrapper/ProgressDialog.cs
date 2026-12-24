@@ -68,7 +68,7 @@ namespace Claudestrap.UI.Elements.Bootstrapper
             if (LicenseManager.UsageMode == LicenseUsageMode.Designtime)
                 return;
 
-            if (App.Settings.Prop.Theme2.GetFinal() == Theme.Dark)
+            if (App.Settings.Prop.Theme2.GetFinal() != Theme.Light)
             {
                 labelMessage.ForeColor = SystemColors.Window;
                 buttonCancel.ForeColor = Color.FromArgb(196, 197, 196);
@@ -81,7 +81,7 @@ namespace Claudestrap.UI.Elements.Bootstrapper
             buttonCancel.Text = Strings.Common_Cancel;
 
             IconBox.BackgroundImage =
-                App.Settings.Prop.BootstrapperIcon.GetLogoBitmap(App.Settings.Prop.Theme2.GetFinal() != Theme.Dark);
+                App.Settings.Prop.BootstrapperIcon.GetLogoBitmap(App.Settings.Prop.Theme2.GetFinal() == Theme.Light);
 
             SetupDialog();
 
@@ -91,7 +91,7 @@ namespace Claudestrap.UI.Elements.Bootstrapper
 
         private void ButtonCancel_MouseEnter(object sender, System.EventArgs e)
         {
-            if (App.Settings.Prop.Theme2.GetFinal() == Theme.Dark)
+            if (App.Settings.Prop.Theme2.GetFinal() != Theme.Light)
                 buttonCancel.Image = Properties.Resources.DarkCancelButtonHover;
             else
                 buttonCancel.Image = Properties.Resources.CancelButtonHover;
@@ -99,7 +99,7 @@ namespace Claudestrap.UI.Elements.Bootstrapper
 
         private void ButtonCancel_MouseLeave(object sender, System.EventArgs e)
         {
-            if (App.Settings.Prop.Theme2.GetFinal() == Theme.Dark)
+            if (App.Settings.Prop.Theme2.GetFinal() != Theme.Light)
                 buttonCancel.Image = Properties.Resources.DarkCancelButton;
             else
                 buttonCancel.Image = Properties.Resources.CancelButton;

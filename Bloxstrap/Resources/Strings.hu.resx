@@ -389,12 +389,6 @@ Ha nem, kérjük, hogy jelentse ezt egy [GitHub problémaként]({1}) a Claudestr
   <data name="Enums.Theme.Light" xml:space="preserve">
     <value>Világos</value>
   </data>
-  <data name="Enums.Theme.Red" xml:space="preserve">
-    <value>Világos</value>
-  </data>
-  <data name="Enums.Theme.Blue" xml:space="preserve">
-    <value>Világos</value>
-  </data>
   <data name="InstallChecker.Updated" xml:space="preserve">
     <value>A Claudestrap frissítve lett v{0}-ra/re</value>
   </data>

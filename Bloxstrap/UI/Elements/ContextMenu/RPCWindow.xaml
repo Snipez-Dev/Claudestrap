@@ -51,7 +51,7 @@
                     <StackPanel Margin="10">
                         <TextBlock Text="Application ID" FontWeight="SemiBold"/>
                         <TextBlock Text="Deine Discord-App-ID (discord.com/developers). Leer = Claudestrap-Standard."
-                                   FontSize="11" Foreground="Gray" Margin="0,2,0,4" TextWrapping="Wrap"/>
+                                   FontSize="11" Foreground="{DynamicResource TextFillColorTertiaryBrush}" Margin="0,2,0,4" TextWrapping="Wrap"/>
                         <ui:TextBox Text="{Binding ApplicationId, UpdateSourceTrigger=PropertyChanged}"
                                     PlaceholderText="1527407497311158522"/>
 
@@ -71,7 +71,7 @@
                     <StackPanel Margin="10">
                         <TextBlock Text="Claudestrap Game-RPC Einstellungen" FontWeight="SemiBold"/>
                         <TextBlock Text="Diese Einstellungen gelten für die automatische Spiel-RPC, nicht für die manuelle RPC oben."
-                                   FontSize="11" Foreground="Gray" Margin="0,2,0,8" TextWrapping="Wrap"/>
+                                   FontSize="11" Foreground="{DynamicResource TextFillColorTertiaryBrush}" Margin="0,2,0,8" TextWrapping="Wrap"/>
 
                         <CheckBox Content="Spielzeit anzeigen (Timestamp)" IsChecked="{Binding RpcShowTimestamp}" Margin="0,4,0,0"/>
                         <CheckBox Content="&quot;Game Page&quot;-Button anzeigen" IsChecked="{Binding RpcShowGamePageButton}" Margin="0,6,0,0"/>

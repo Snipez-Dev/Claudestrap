@@ -54,6 +54,14 @@ namespace Claudestrap.UI.Elements.Dialogs
             WindowDrag.Begin(this);
         }
 
+        private async void ExecutorBox_DropDownOpened(object sender, EventArgs e)
+        {
+            await ((LaunchMenuViewModel)DataContext).LoadExecutorsAsync();
+            await Dispatcher.InvokeAsync(() =>
+                (ExecutorBox.ItemContainerGenerator.ContainerFromItem(ExecutorBox.SelectedItem) as FrameworkElement)?.BringIntoView(),
+                System.Windows.Threading.DispatcherPriority.Background);
+        }
+
         private void Minimize_Click(object sender, RoutedEventArgs e)
         {
             WindowState = System.Windows.WindowState.Minimized;

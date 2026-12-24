@@ -45,8 +45,7 @@
                      ShowMinimize="False"
                      ShowMaximize="False"
                      CanMaximize="False"
-                     Icon="{DynamicResource AppLogo}"
-                     Background="{DynamicResource WindowTitleBarBackgroundBrush}" />
+                     Icon="{DynamicResource AppLogo}" />
 
         <TextBlock Grid.Row="1"
                    Margin="20,8,20,4"
@@ -59,7 +58,7 @@
                    Margin="20,8"
                    Text="{Binding Error}"
                    TextWrapping="Wrap"
-                   Foreground="{DynamicResource ErrorTextBrush}">
+                   Foreground="{DynamicResource SystemFillColorCriticalBrush}">
             <TextBlock.Style>
                 <Style TargetType="TextBlock">
                     <Setter Property="Visibility" Value="Collapsed"/>
@@ -77,7 +76,7 @@
                          HorizontalAlignment="Center"
                          VerticalAlignment="Top"
                          IsIndeterminate="True"
-                         Foreground="{DynamicResource ProgressRingForegroundBrush}">
+                         Foreground="{DynamicResource ProgressFill}">
             <ui:ProgressRing.Style>
                 <Style TargetType="ui:ProgressRing">
                     <Setter Property="Visibility" Value="Collapsed"/>
@@ -93,7 +92,7 @@
         <ListView Grid.Row="2"
                   Margin="12"
                   ItemsSource="{Binding GameHistory}"
-                  Background="{DynamicResource ListViewBackgroundBrush}"
+                  Background="{DynamicResource CardBackgroundFillColorSecondaryBrush}"
                   BorderThickness="0"
                   ScrollViewer.VerticalScrollBarVisibility="Auto">
             <ListView.Style>
@@ -123,7 +122,7 @@
                                 </Border>
                                 <ControlTemplate.Triggers>
                                     <Trigger Property="IsMouseOver" Value="True">
-                                        <Setter Property="Background" Value="{DynamicResource ListViewItemHoverBrush}"/>
+                                        <Setter Property="Background" Value="{DynamicResource HighlightBg}"/>
                                     </Trigger>
                                 </ControlTemplate.Triggers>
                             </ControlTemplate>
@@ -136,8 +135,8 @@
                     <ui:Card Margin="4"
                              Padding="10"
                              BorderThickness="1"
-                             BorderBrush="{DynamicResource CardBorderBrush}"
-                             Background="{DynamicResource CardBackgroundBrush}">
+                             BorderBrush="{DynamicResource CardStrokeColorDefaultBrush}"
+                             Background="{DynamicResource CardBackgroundFillColorDefaultBrush}">
                         <Grid>
                             <Grid.ColumnDefinitions>
                                 <ColumnDefinition Width="140"/>
@@ -194,8 +193,7 @@
                                                Content="Copy Deeplink"
                                                Command="{Binding DataContext.CopyDeeplinkCommand, RelativeSource={RelativeSource AncestorType=Window}}"
                                                CommandParameter="{Binding}"
-                                               Appearance="Secondary"
-                                               Foreground="White" />
+                                               Appearance="Secondary" />
                                 </StackPanel>
                             </StackPanel>
                         </Grid>

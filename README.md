@@ -45,7 +45,7 @@ check off in the settings.
 - **Your own programs:** start them together with Roblox and close them with it.
 - **Themes:** change the look of the app and of the launch window.
 - **Studio:** installs and starts Roblox Studio too, separate from the player.
-- **Executor Sync:** keeps Roblox on the version your executor supports. Off by default. Claudestrap contains no executor.
+- **Executor Sync:** keeps Roblox on the version your executor supports. Off by default, you can switch it in the launch menu. Claudestrap contains no executor.
 
 ## FastFlags
 

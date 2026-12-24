@@ -169,8 +169,6 @@ namespace Claudestrap.UI.ViewModels.Settings
 
         public ICommand OpenCompatSettingsCommand => new RelayCommand(OpenCompatSettings);
 
-        public ModPresetTask OldDeathSoundTask { get; } = new("OldDeathSound", @"content\sounds\oof.ogg", "Sounds.OldDeath.ogg");
-
         public ModPresetTask OldAvatarBackgroundTask { get; } = new("OldAvatarBackground", @"ExtraContent\places\Mobile.rbxl", "OldAvatarBackground.rbxl");
 
         public ModPresetTask OldCharacterSoundsTask { get; } = new("OldCharacterSounds", new()
@@ -263,12 +261,6 @@ namespace Claudestrap.UI.ViewModels.Settings
                     OnPropertyChanged(nameof(BrightnessDisplay));
                 }
             }
-        }
-
-        public bool ServerDetailsDisplay
-        {
-            get => App.Settings.Prop.ShowServerDetailsUI;
-            set => App.Settings.Prop.ShowServerDetailsUI = value;
         }
 
         public bool MotionBlurOverlayEnabled

@@ -92,15 +92,9 @@
                 Icon="BookExclamationMark24"
                 NavigateUri="https://github.com/Snipez-Dev/Claudestrap/issues" />
             <ui:Anchor
-                Margin="0,0,8,0"
-                Content="Website"
+                Content="GitHub"
                 Icon="Globe20"
-                NavigateUri="https://Claudestrapp.netlify.app" />
-            <ui:Anchor
-                Click="Anchor_Click"
-                Content="{x:Static resources:Strings.Menu_About_DiscordServer}"
-                Icon="Chat48"
-                NavigateUri="https://discord.gg/X3CRTP66VG" />
+                NavigateUri="https://github.com/Snipez-Dev/Claudestrap" />
         </WrapPanel>
 
         <TextBlock

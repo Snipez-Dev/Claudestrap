@@ -119,7 +119,7 @@
             Grid.Row="2"
             Padding="12"
             BorderThickness="0,1,0,0"
-            BorderBrush="#333">
+            BorderBrush="{DynamicResource LineColor}">
             <StackPanel Orientation="Horizontal" HorizontalAlignment="Right">
                 <Button
                     Width="100"

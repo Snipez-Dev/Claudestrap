@@ -28,7 +28,7 @@
     FontSize="14"
     Margin="0,0,0,8"
     TextWrapping="Wrap"
-    Foreground="{StaticResource TextFillColorSecondaryBrush}"
+    Foreground="{DynamicResource TextFillColorSecondaryBrush}"
     Text="Continue where you left off" />
 
             <ui:Button Grid.Column="1"
@@ -96,7 +96,7 @@
                                             Width="48" Height="48"
                                             CornerRadius="6"
                                             ClipToBounds="True"
-                                            Background="#1AFFFFFF">
+                                            Background="{DynamicResource HighlightBg}">
                                         <Grid>
                                             <ui:SymbolIcon Symbol="Games28"
                                                            FontSize="22"

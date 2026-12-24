@@ -350,8 +350,6 @@ namespace Claudestrap
                 dialog.Bootstrapper = App.Bootstrapper;
             }
 
-            Mutex? mutex = null;
-
             if (App.Settings.Prop.ExclusiveFullscreen && !App.Settings.Prop.ClientStabilityMode)
             {
                 _ = Task.Run(RobloxFullscreen.WaitAndTriggerFullscreen); // redid https://github.com/Claudestrap/Claudestrap/pull/362/changes/f0177af4ec39475a5b5c8ea5adc365dcdba0b0d9#diff-ed77fad50af3a8225af6d4c3e81af6095905805d31369da2b5d54f0c2382180e
@@ -371,25 +369,9 @@ namespace Claudestrap
                             App.FinalizeExceptionHandling(t.Exception);
                     }
 
-                    if (mutex != null)
-                    {
-                        string processName = App.RobloxPlayerAppName.Split('.')[0];
-                        App.Logger.WriteLine(LOG_IDENT, $"Resolved Roblox name {processName}.exe, running in background.");
-
-                        while (Process.GetProcessesByName(processName).Any())
-                            Thread.Sleep(5000);
-
-                        App.Logger.WriteLine(LOG_IDENT, "Every Roblox instance is closed, terminating the process");
-                    }
                 }
                 finally
                 {
-                    if (mutex != null)
-                    {
-                        try { mutex.ReleaseMutex(); } catch { }
-                        mutex.Dispose();
-                    }
-
                     App.Terminate();
                 }
             });

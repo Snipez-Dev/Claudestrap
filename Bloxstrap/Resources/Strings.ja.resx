@@ -389,12 +389,6 @@
   <data name="Enums.Theme.Light" xml:space="preserve">
     <value>ライト</value>
   </data>
-  <data name="Enums.Theme.Red" xml:space="preserve">
-    <value>ライト</value>
-  </data>
-  <data name="Enums.Theme.Blue" xml:space="preserve">
-    <value>ライト</value>
-  </data>
   <data name="InstallChecker.Updated" xml:space="preserve">
     <value>ClaudestrapはVer. {0}に更新されました。</value>
   </data>

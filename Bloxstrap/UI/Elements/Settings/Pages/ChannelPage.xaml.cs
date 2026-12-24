@@ -229,22 +229,5 @@ namespace Claudestrap.UI.Elements.Settings.Pages
             dialog.ShowDialog();
         }
 
-        private void DonateButton_Click(object sender, RoutedEventArgs e)
-        {
-            string url = "https://Claudestrapp.netlify.app/donate/donate";
-            try
-            {
-                ProcessStartInfo psi = new ProcessStartInfo
-                {
-                    FileName = url,
-                    UseShellExecute = true
-                };
-                Process.Start(psi);
-            }
-            catch (Exception ex)
-            {
-                Frontend.ShowMessageBox($"Wasnt able to open: {ex.Message}");
-            }
-        }
     }
 }

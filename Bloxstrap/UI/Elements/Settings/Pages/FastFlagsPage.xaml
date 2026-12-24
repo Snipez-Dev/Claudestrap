@@ -133,12 +133,11 @@
 Grid.Row="4"
 Height="300"
 CornerRadius="8"
-Background="{DynamicResource ControlFillColorPrimaryBrush}"
+Background="{DynamicResource ControlFillColorDefaultBrush}"
 BorderBrush="{DynamicResource ControlElevationBorderBrush}"
 BorderThickness="1"
 SnapsToDevicePixels="True"
-ClipToBounds="True"
-Effect="{DynamicResource ControlElevationShadow}">
+ClipToBounds="True">
 
                 <DataGrid
     x:Name="DataGrid"
@@ -212,7 +211,7 @@ Effect="{DynamicResource ControlElevationShadow}">
                                     <Setter Property="Foreground"
                             Value="{DynamicResource TextOnAccentFillColorPrimaryBrush}" />
                                     <Setter Property="Background"
-                            Value="{DynamicResource SystemAccentColorSecondaryBrush}" />
+                            Value="{DynamicResource SelectedBg}" />
                                 </Trigger>
                             </Style.Triggers>
                         </Style>
@@ -380,7 +379,7 @@ Margin="8,0,8,0" />
                         <TextBlock
                             Margin="0,2,0,0"
                             FontSize="12"
-                            Foreground="{StaticResource TextFillColorTertiaryBrush}"
+                            Foreground="{DynamicResource TextFillColorTertiaryBrush}"
                             Text="Configure basic graphic and rendering settings" />
                     </StackPanel>
                 </Grid>
@@ -512,7 +511,7 @@ Margin="8,0,8,0" />
                         <TextBlock
                             Margin="0,2,0,0"
                             FontSize="12"
-                            Foreground="{StaticResource TextFillColorTertiaryBrush}"
+                            Foreground="{DynamicResource TextFillColorTertiaryBrush}"
                             Text="Advanced flags to squeeze out more FPS and reduce load times" />
                     </StackPanel>
                 </Grid>
@@ -657,7 +656,7 @@ Margin="8,0,8,0" />
                                 <TextBlock
                                     Margin="0,4,0,0"
                                     FontSize="12"
-                                    Foreground="Gray"
+                                    Foreground="{DynamicResource TextFillColorTertiaryBrush}"
                                     Text="{Binding MemoryCacheBudgetLabel}" />
                             </StackPanel>
                         </controls:OptionControl>

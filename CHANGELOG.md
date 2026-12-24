@@ -1,3 +1,43 @@
+1.4.0
+
+[+] New orange look instead of purple, in the dark and the light theme. The launch menu, loading window, accounts and settings all follow the theme.
+[+] Executor Sync can be switched right in the launch menu, next to your account. The list shows which executors support the newest Roblox version.
+[+] The account list marks accounts that are logged out, warned or banned, with the end date of the ban if Roblox provides it.
+[+] The selected account shows a warning sign if it can't be used.
+[+] The roundness of buttons, fields and labels can be set under Appearance, with a live preview.
+[+] News shows the release notes of Claudestrap.
+[+] Help page in the settings, with an export of diagnostic information.
+[/] Texts are larger in the launch menu and look smoother in all windows.
+[/] The launch menu has squarer buttons and a centered launch button.
+[/] The logo in the launch menu is complete in the light theme.
+[/] Switching accounts no longer ends in a login error when the previous account was banned or logged out. The Clean button is not needed for that anymore.
+[/] Starting an account that is banned or logged out tells you the reason.
+[/] Themes apply right away without a restart and color the whole settings window.
+[/] Switching between two dark themes works.
+[/] The red and blue themes have the right name in every language.
+[/] Custom launch windows no longer turn light when you use a colored theme.
+[/] A timeout while downloading Roblox is retried instead of leaving a broken installation.
+[/] The download progress moves evenly, also on the first installation.
+[/] Cancelling an update no longer deletes the Roblox version you already have.
+[/] The Executor Sync status and changes to your own programs show up right away in the settings.
+[/] The channel list, the FastFlag search and the Fleasion download work again.
+[/] The custom resolution for a game is applied when you join it.
+[/] Join Closest skips full servers and the server you are already on.
+[/] The join notification shows the players of your server, not of all servers.
+[/] Changing Roblox options like network streaming or the system tray no longer damages Roblox's own files.
+[/] The settings open on a page instead of an empty window on the first start.
+[/] Buttons and texts in the settings and the FastFlag editor are no longer cut off or overlapping.
+[/] The preview button for the loading window is visible in small windows.
+[/] The installer recognizes data from an earlier installation.
+[/] Uninstalling with your data also removes saved accounts, and no longer stops halfway.
+[/] The Discord status in games shows an image again.
+[/] Mobile setup opens Chrome Remote Desktop instead of running a downloaded script.
+[/] Claudestrap no longer contains or sends the name of the PC it was built on.
+[-] Pages that could not be opened anymore: AI chat, VPN, plugins and donations.
+[-] Gradient movement, because it had no visible effect.
+[-] Discord status of the settings window and links to a Discord server of another project.
+[-] Links to a website that no longer exists.
+
 1.3.1
 
 [/] The logo inside the app no longer has a background.

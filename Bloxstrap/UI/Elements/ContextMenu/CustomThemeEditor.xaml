@@ -48,8 +48,8 @@
             Grid.Row="1"
             FontFamily="Consolas"
             FontSize="14"
-            Background="#1E1E1E"
-            Foreground="#D4D4D4"
+            Background="{DynamicResource NewTextEditorBackground}"
+            Foreground="{DynamicResource NewTextEditorForeground}"
             ShowLineNumbers="True"
             HorizontalScrollBarVisibility="Auto"
             VerticalScrollBarVisibility="Auto"/>
@@ -89,8 +89,8 @@
         <TextBox
             x:Name="LogConsole"
             Grid.Row="3"
-            Background="#252526"
-            Foreground="#FFFFFF"
+            Background="{DynamicResource SecondaryBg}"
+            Foreground="{DynamicResource TextPrimary}"
             FontFamily="Consolas"
             FontSize="12"
             IsReadOnly="True"

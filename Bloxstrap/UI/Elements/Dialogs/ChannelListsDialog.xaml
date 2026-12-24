@@ -81,7 +81,7 @@
                 AlternatingRowBackground="#08000000"
                 BorderThickness="0"
                 Background="Transparent"
-                HorizontalGridLinesBrush="#19000000"
+                HorizontalGridLinesBrush="{DynamicResource LineColor}"
                 VerticalGridLinesBrush="Transparent"
                 PreviewKeyDown="ChannelDataGrid_PreviewKeyDown">
 
@@ -122,11 +122,11 @@
                         </Setter>
                         <Style.Triggers>
                             <Trigger Property="IsMouseOver" Value="True">
-                                <Setter Property="Background" Value="#15007ACC" />
+                                <Setter Property="Background" Value="{DynamicResource HighlightBg}" />
                             </Trigger>
                             <Trigger Property="IsSelected" Value="True">
-                                <Setter Property="Background" Value="#45007ACC" />
-                                <Setter Property="Foreground" Value="#FFFFFF" />
+                                <Setter Property="Background" Value="{DynamicResource SelectedBg}" />
+                                <Setter Property="Foreground" Value="{DynamicResource TextPrimary}" />
                             </Trigger>
                         </Style.Triggers>
                     </Style>

@@ -40,13 +40,10 @@ namespace Claudestrap.UI.Elements.Dialogs
         {
             var sources = new[]
             {
-                new DataSourceInfo { Name = "DynamicFastFlag", Url = "https://raw.githubusercontent.com/DynamicFastFlag/DynamicFastFlag/refs/heads/main/FvaribleV2.json", Status = "Pending" },
                 new DataSourceInfo { Name = "PCClientBootstrapper", Url = "https://raw.githubusercontent.com/MaximumADHD/Roblox-FFlag-Tracker/refs/heads/main/PCClientBootstrapper.json", Status = "Pending" },
                 new DataSourceInfo { Name = "PCStudioApp", Url = "https://raw.githubusercontent.com/MaximumADHD/Roblox-FFlag-Tracker/refs/heads/main/PCStudioApp.json", Status = "Pending" },
-                new DataSourceInfo { Name = "PCDesktopClient", Url = "https://raw.githubusercontent.com/MaximumADHD/Roblox-FFlag-Tracker/refs/heads/main/PCDesktopClient", Status = "Pending" },
+                new DataSourceInfo { Name = "PCDesktopClient", Url = "https://raw.githubusercontent.com/MaximumADHD/Roblox-FFlag-Tracker/refs/heads/main/PCDesktopClient.json", Status = "Pending" },
                 new DataSourceInfo { Name = "FVariables.txt", Url = "https://raw.githubusercontent.com/MaximumADHD/Roblox-Client-Tracker/refs/heads/roblox/FVariables.txt", Status = "Pending" },
-                new DataSourceInfo { Name = "Froststap PCDesktopClient", Url = "https://raw.githubusercontent.com/SCR00M/froststap-shi/refs/heads/main/PCDesktopClient.json", Status = "Pending" },
-                new DataSourceInfo { Name = "Froststap FVariables", Url = "https://raw.githubusercontent.com/SCR00M/froststap-shi/refs/heads/main/FVariablesV2.json", Status = "Pending" },
                 new DataSourceInfo { Name = "Roblox ClientSettings", Url = "https://clientsettings.roblox.com/v2/settings/application/PCDesktopClient", Status = "Pending" }
             };
 
@@ -584,17 +581,6 @@ namespace Claudestrap.UI.Elements.Dialogs
             ValidationInputTextBox.SelectAll();
         }
 
-        private void SampleFormatButton_Click(object sender, RoutedEventArgs e)
-        {
-            string sampleJson = @"{
-  ""FFlagDebugDisplayFPS"": ""True"",
-  ""DFIntTaskSchedulerTargetFps"": ""120"",
-  ""FFlagDisablePostFx"": ""False"",
-  ""DFIntRenderClampRoughnessMax"": ""-640000000""
-}";
-    
-            ValidationInputTextBox.Text = sampleJson;
-        }
     }
 
     // Data models

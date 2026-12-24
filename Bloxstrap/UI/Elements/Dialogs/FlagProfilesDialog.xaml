@@ -63,7 +63,7 @@
                     <TextBlock
                         Grid.Row="0"
                         Grid.RowSpan="2"
-                        Foreground="DarkGray"
+                        Foreground="{DynamicResource TextFillColorTertiaryBrush}"
                         IsHitTestVisible="False">
                         <TextBlock.Style>
                             <Style TargetType="{x:Type TextBlock}">
@@ -89,7 +89,7 @@
                     <TextBlock
                         Grid.Row="0"
                         Margin="18,14,0,0"
-                        Foreground="DarkGray"
+                        Foreground="{DynamicResource TextFillColorTertiaryBrush}"
                         IsHitTestVisible="False">
                         <TextBlock.Style>
                             <Style TargetType="{x:Type TextBlock}">

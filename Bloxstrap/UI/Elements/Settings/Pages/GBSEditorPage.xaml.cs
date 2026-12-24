@@ -21,7 +21,5 @@ namespace Claudestrap.UI.Elements.Settings.Pages
             DataContext = _viewModel;
         }
 
-        private void ValidateUInt32(object sender, TextCompositionEventArgs e) => e.Handled = !UInt32.TryParse(e.Text, out uint _);
-        private void ValidateFloat(object sender, TextCompositionEventArgs e) => e.Handled = !float.TryParse(e.Text, out float _);
     }
 }

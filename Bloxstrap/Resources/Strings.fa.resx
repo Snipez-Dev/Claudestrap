@@ -389,12 +389,6 @@
   <data name="Enums.Theme.Light" xml:space="preserve">
     <value>روشن</value>
   </data>
-  <data name="Enums.Theme.Red" xml:space="preserve">
-    <value>روشن</value>
-  </data>
-  <data name="Enums.Theme.Blue" xml:space="preserve">
-    <value>روشن</value>
-  </data>
   <data name="InstallChecker.Updated" xml:space="preserve">
     <value>بلاکسترپ به ورژن {0} بروزرسانی شد</value>
   </data>

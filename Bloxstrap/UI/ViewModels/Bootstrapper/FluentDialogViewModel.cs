@@ -48,7 +48,7 @@ namespace Claudestrap.UI.ViewModels.Bootstrapper
 
         public FluentDialogViewModel(IBootstrapperDialog dialog, bool aero) : base(dialog)
         {
-            Icon = App.Settings.Prop.BootstrapperIcon.GetLogo(false);
+            Icon = App.Settings.Prop.BootstrapperIcon.GetLogo(App.Settings.Prop.Theme2.GetFinal() == Enums.Theme.Light);
             const int alpha = 128;
 
             if (aero)

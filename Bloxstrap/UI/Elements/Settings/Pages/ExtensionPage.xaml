@@ -35,7 +35,7 @@
                         <controls:OptionControl Grid.Column="1" HorizontalAlignment="Stretch"
                                                 Header="Fleasion"
                                                 Description="Allows you to replace Roblox game assets in real time. It lets you swap textures, audio, meshes, animations, and more. It can also dump Roblox games."
-                                                HelpLink="https://Claudestrapp.netlify.app/documentation/documentation#fleasion">
+                                                HelpLink="https://github.com/qrhrqiohj/Fleasion">
                             <StackPanel>
                                 <ui:ToggleSwitch IsChecked="{Binding fleasionenabler, Mode=TwoWay}" />
                                 <ui:Button Content="Open" Margin="0,8,0,0"
@@ -57,8 +57,7 @@
 
                         <controls:OptionControl Grid.Column="1" HorizontalAlignment="Stretch"
                                                 Header="AniWorld"
-                                                Description="Allows you to watch Anime while using Claudestrap/Roblox."
-                                                HelpLink="https://Claudestrapp.netlify.app/documentation/documentation#AniWorld">
+                                                Description="Allows you to watch Anime while using Claudestrap/Roblox.">
                             <StackPanel>
                                 <ui:ToggleSwitch IsChecked="{Binding AniWorldenabler, Mode=TwoWay}" />
                                 <ui:Button Content="Open" Margin="0,8,0,0"
@@ -73,7 +72,7 @@
 
         <Grid x:Name="ProgressOverlay" Visibility="Hidden">
             <Border HorizontalAlignment="Center" VerticalAlignment="Center"
-        Background="{DynamicResource CardBackgroundBrush}"
+        Background="{DynamicResource CardBackgroundFillColorDefaultBrush}"
         Padding="20" CornerRadius="12">
                 <StackPanel HorizontalAlignment="Center" VerticalAlignment="Center">
                     <TextBlock x:Name="ProgressTitle" FontSize="16" FontWeight="Bold"

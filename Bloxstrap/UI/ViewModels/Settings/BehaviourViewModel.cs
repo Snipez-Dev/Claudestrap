@@ -103,8 +103,6 @@ namespace Claudestrap.UI.ViewModels.Settings
 
                 _selectedCpuPriority = App.Settings.Prop.SelectedCpuPriority;
                 OnPropertyChanged(nameof(SelectedCpuPriority));
-                App.Settings.Prop.TotalLogicalCores = logicalCount;
-                App.Settings.Prop.TotalPhysicalCores = physicalCount;
             }
             catch
             {
@@ -275,18 +273,6 @@ namespace Claudestrap.UI.ViewModels.Settings
             };
 
             ClaudestrapRobloxSettingsManager.Save(settings);
-        }
-
-        public bool RenameClientToEurotrucks2
-        {
-            get => App.Settings.Prop.RenameClientToEuroTrucks2;
-            set => App.Settings.Prop.RenameClientToEuroTrucks2 = value;
-        }
-
-        public CleanerOptions SelectedCleanUpMode
-        {
-            get => App.Settings.Prop.CleanerOptions;
-            set => App.Settings.Prop.CleanerOptions = value;
         }
 
         public IEnumerable<CleanerOptions> CleanerOptions => CleanerOptionsEx.Selections;

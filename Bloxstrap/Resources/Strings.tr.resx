@@ -389,12 +389,6 @@ Değilse, lütfen bu sorunu oluşturulan kayıt dosyasının bir kopyasıyla bir
   <data name="Enums.Theme.Light" xml:space="preserve">
     <value>Aydınlık</value>
   </data>
-  <data name="Enums.Theme.Red" xml:space="preserve">
-    <value>Aydınlık</value>
-  </data>
-  <data name="Enums.Theme.Blue" xml:space="preserve">
-    <value>Aydınlık</value>
-  </data>
   <data name="InstallChecker.Updated" xml:space="preserve">
     <value>Claudestrap v{0} sürümüne güncellendi</value>
   </data>

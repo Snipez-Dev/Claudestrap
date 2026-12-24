@@ -390,12 +390,6 @@ Pokud ne, prosím nahlaste tuto výjimku prostřednictvím [GitHub issue]({1}) s
   <data name="Enums.Theme.Light" xml:space="preserve">
     <value>Světlý</value>
   </data>
-  <data name="Enums.Theme.Red" xml:space="preserve">
-    <value>Světlý</value>
-  </data>
-  <data name="Enums.Theme.Blue" xml:space="preserve">
-    <value>Světlý</value>
-  </data>
   <data name="InstallChecker.Updated" xml:space="preserve">
     <value>Claudestrap byl aktualizován na v{0}</value>
   </data>

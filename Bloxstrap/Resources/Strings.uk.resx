@@ -389,12 +389,6 @@
   <data name="Enums.Theme.Light" xml:space="preserve">
     <value>Світла</value>
   </data>
-  <data name="Enums.Theme.Red" xml:space="preserve">
-    <value>Світла</value>
-  </data>
-  <data name="Enums.Theme.Blue" xml:space="preserve">
-    <value>Світла</value>
-  </data>
   <data name="InstallChecker.Updated" xml:space="preserve">
     <value>Claudestrap було оновлено до версії {0}</value>
   </data>

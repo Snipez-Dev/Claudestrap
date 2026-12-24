@@ -14,22 +14,17 @@
                 <ui:ThemesDictionary Theme="Dark" />
                 <ui:ControlsDictionary />
                 <ResourceDictionary Source="UI/Style/Dark.xaml" />
-                <!--  NOTE: WpfUiWindow::ApplyTheme relies on this order.  -->
                 <ResourceDictionary Source="UI/Style/Default.xaml" />
             </ResourceDictionary.MergedDictionaries>
 
             <BitmapImage x:Key="AppLogo" UriSource="pack://application:,,,/Claudestrap.png" />
-            <SolidColorBrush x:Key="WeaoBackgroundBase" Color="#0F1015" />
             <FontFamily x:Key="Rubik">pack://application:,,,/Resources/Fonts/#Rubik Light</FontFamily>
-            <SolidColorBrush x:Key="AccentColorSecondaryBrush" Color="{StaticResource SystemAccentColorSecondary}" />
-            <SolidColorBrush x:Key="AccentColorTertiaryBrush" Color="{StaticResource SystemAccentColorTertiary}" />
 
             <Style TargetType="Hyperlink">
                 <Setter Property="TextDecorations" Value="None" />
-                <Setter Property="Foreground" Value="{StaticResource AccentColorSecondaryBrush}" />
+                <Setter Property="Foreground" Value="{DynamicResource LinkBrush}" />
                 <Style.Triggers>
                     <Trigger Property="IsMouseOver" Value="True">
-                        <Setter Property="Foreground" Value="{StaticResource AccentColorTertiaryBrush}" />
                         <Setter Property="TextDecorations" Value="Underline" />
                     </Trigger>
                 </Style.Triggers>

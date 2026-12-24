@@ -102,31 +102,6 @@ namespace Claudestrap
             }
         }
 
-        private static string? SafeGetFileHash(string path)
-        {
-            try
-            {
-                return AtomicJsonFile.Hash(path);
-            }
-            catch
-            {
-                return null;
-            }
-        }
-
-        public bool HasFileOnDiskChanged()
-        {
-            try
-            {
-                string? currentHash = SafeGetFileHash(FileLocation);
-                return LastFileHash != currentHash;
-            }
-            catch
-            {
-                return true;
-            }
-        }
-
         public void SaveBackup(string name)
         {
             const string LOGGER_STRING = "SaveBackup::Backups";

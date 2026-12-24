@@ -354,38 +354,6 @@ namespace Claudestrap.UI.Elements.Overlay
             MainBorder.BeginAnimation(OpacityProperty, fade);
         }
 
-        private void ResizeTopLeft_DragDelta(object sender, DragDeltaEventArgs e)
-        {
-            double newWidth = Width - e.HorizontalChange;
-            double newHeight = Height - e.VerticalChange;
-            if (newWidth >= MinWidth) { Width = newWidth; Left += e.HorizontalChange; }
-            if (newHeight >= MinHeight) { Height = newHeight; Top += e.VerticalChange; }
-        }
-
-        private void ResizeTopRight_DragDelta(object sender, DragDeltaEventArgs e)
-        {
-            double newWidth = Width + e.HorizontalChange;
-            double newHeight = Height - e.VerticalChange;
-            if (newWidth >= MinWidth) Width = newWidth;
-            if (newHeight >= MinHeight) { Height = newHeight; Top += e.VerticalChange; }
-        }
-
-        private void ResizeBottomLeft_DragDelta(object sender, DragDeltaEventArgs e)
-        {
-            double newWidth = Width - e.HorizontalChange;
-            double newHeight = Height + e.VerticalChange;
-            if (newWidth >= MinWidth) { Width = newWidth; Left += e.HorizontalChange; }
-            if (newHeight >= MinHeight) Height = newHeight;
-        }
-
-        private void ResizeBottomRight_DragDelta(object sender, DragDeltaEventArgs e)
-        {
-            double newWidth = Width + e.HorizontalChange;
-            double newHeight = Height + e.VerticalChange;
-            if (newWidth >= MinWidth) Width = newWidth;
-            if (newHeight >= MinHeight) Height = Height;
-        }
-
         protected override void OnKeyDown(System.Windows.Input.KeyEventArgs e)
         {
             if (e.Key == Key.Escape && _isFullscreen)

@@ -64,8 +64,7 @@ namespace Claudestrap.UI.Elements.Dialogs
 
                     button.MouseEnter += (s, e) =>
                     {
-                        button.Background = new System.Windows.Media.SolidColorBrush(
-                            System.Windows.Media.Color.FromArgb(50, 100, 149, 237));
+                        button.SetResourceReference(BackgroundProperty, "HighlightBg");
                     };
 
                     button.MouseLeave += (s, e) =>

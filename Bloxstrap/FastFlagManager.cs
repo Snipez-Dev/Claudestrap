@@ -488,14 +488,6 @@ namespace Claudestrap
             { LightingMode.Unified, "Unified" },
         };
 
-        public static IReadOnlyDictionary<ProfileMode, string> ProfileModes => new Dictionary<ProfileMode, string>
-        {
-            { ProfileMode.Default, "None" },
-            { ProfileMode.Claudestrap, "Claudestraps Official" },
-            { ProfileMode.Stoof, "Stoofs" },
-
-        };
-
         public static IReadOnlyDictionary<MSAAMode, string?> MSAAModes => new Dictionary<MSAAMode, string?>
         {
             { MSAAMode.Default, null },
@@ -503,53 +495,6 @@ namespace Claudestrap
             { MSAAMode.x2, "2" },
             { MSAAMode.x4, "4" },
             { MSAAMode.x8, "8" }
-        };
-
-        public static IReadOnlyDictionary<TextureSkipping, string?> TextureSkippingSkips => new Dictionary<TextureSkipping, string?>
-        {
-            { TextureSkipping.Noskip, null },
-            { TextureSkipping.Skip1x, "1" },
-            { TextureSkipping.Skip2x, "2" },
-            { TextureSkipping.Skip3x, "3" },
-            { TextureSkipping.Skip4x, "4" },
-            { TextureSkipping.Skip5x, "5" },
-            { TextureSkipping.Skip6x, "6" },
-            { TextureSkipping.Skip7x, "7" },
-            { TextureSkipping.Skip8x, "8" }
-        };
-        public static IReadOnlyDictionary<DistanceRendering, string?> DistanceRenderings => new Dictionary<DistanceRendering, string?>
-        {
-            { DistanceRendering.Default, null },
-            { DistanceRendering.Chunks1x, "1" },
-            { DistanceRendering.Chunks2x, "2" },
-            { DistanceRendering.Chunks3x, "3" },
-            { DistanceRendering.Chunks4x, "4" },
-            { DistanceRendering.Chunks5x, "5" },
-            { DistanceRendering.Chunks6x, "6" },
-            { DistanceRendering.Chunks7x, "7" },
-            { DistanceRendering.Chunks8x, "8" },
-            { DistanceRendering.Chunks9x, "9" },
-            { DistanceRendering.Chunks10x, "10" },
-            { DistanceRendering.Chunks11x, "11" },
-            { DistanceRendering.Chunks12x, "12" },
-            { DistanceRendering.Chunks13x, "13" },
-            { DistanceRendering.Chunks14x, "14" },
-            { DistanceRendering.Chunks15x, "15" },
-            { DistanceRendering.Chunks16x, "16" }
-        };
-
-        public static IReadOnlyDictionary<DynamicResolution, string?> DynamicResolutions => new Dictionary<DynamicResolution, string?>
-        {
-            { DynamicResolution.Default, null },
-            { DynamicResolution.Resolution1, "30" },
-            { DynamicResolution.Resolution2, "77" },
-            { DynamicResolution.Resolution3, "230" },
-            { DynamicResolution.Resolution4, "410" },
-            { DynamicResolution.Resolution5, "922" },
-            { DynamicResolution.Resolution6, "2074" },
-            { DynamicResolution.Resolution7, "3686" },
-            { DynamicResolution.Resolution8, "8294" },
-            { DynamicResolution.Resolution9, "33178" },
         };
 
         public static IReadOnlyDictionary<TextureQuality, string?> TextureQualityLevels => new Dictionary<TextureQuality, string?>
@@ -561,127 +506,6 @@ namespace Claudestrap
             { TextureQuality.High, "3" },
         };
 
-        public static IReadOnlyDictionary<InGameMenuVersion, Dictionary<string, string?>> IGMenuVersions => new Dictionary<InGameMenuVersion, Dictionary<string, string?>>
-        {
-           {
-               InGameMenuVersion.Default,
-                new Dictionary<string, string?>
-                {
-                    { "V2Rollout", null },
-                    { "EnableV4", null },
-                    { "EnableV4Chrome", null },
-                   { "ABTest", null },
-                    { "ReportButtonCutOff", null }
-                }
-            },
-
-            {
-                InGameMenuVersion.V2,
-                new Dictionary<string, string?>
-                {
-                    { "V2Rollout", "100" },
-                    { "EnableV4", "False" },
-                    { "EnableV4Chrome", "False" },
-                   { "ABTest", "False" },
-                    { "ReportButtonCutOff", null }
-                }
-            },
-
-            {
-                InGameMenuVersion.V4,
-                new Dictionary<string, string?>
-                {
-                    { "V2Rollout", "0" },
-                    { "EnableV4", "True" },
-                    { "EnableV4Chrome", "False" },
-                   { "ABTest", "False" },
-                    { "ReportButtonCutOff", null }
-                }
-            },
-
-            {
-                InGameMenuVersion.V4Chrome,
-                new Dictionary<string, string?>
-                {
-                    { "V2Rollout", "0" },
-                   { "EnableV4", "True" },
-                    { "EnableV4Chrome", "True" },
-                   { "ABTest", "False" },
-                    { "ReportButtonCutOff", null }
-                }
-            }
-        };
-        public static IReadOnlyDictionary<RomarkStart, string?> RomarkStartMappings => new Dictionary<RomarkStart, string?>
-        {
-            { RomarkStart.Disabled, null },
-            { RomarkStart.Bar1, "1" },
-            { RomarkStart.Bar2, "2" },
-            { RomarkStart.Bar3, "3" },
-            { RomarkStart.Bar4, "4" },
-            { RomarkStart.Bar5, "5" },
-            { RomarkStart.Bar6, "6" },
-            { RomarkStart.Bar7, "7" },
-            { RomarkStart.Bar8, "8" },
-            { RomarkStart.Bar9, "9" },
-            { RomarkStart.Bar10, "10" }
-        };
-
-        public static IReadOnlyDictionary<Presents, string?> PresentsStartMappings => new Dictionary<Presents, string?>
-        {
-            { Presents.Default, null },
-            { Presents.Stoofs, "1" }
-        };
-
-        public static IReadOnlyDictionary<QualityLevel, string?> QualityLevels => new Dictionary<QualityLevel, string?>
-        {
-            { QualityLevel.Disabled, null },
-            { QualityLevel.Level1, "1" },
-            { QualityLevel.Level2, "2" },
-            { QualityLevel.Level3, "3" },
-            { QualityLevel.Level4, "4" },
-            { QualityLevel.Level5, "5" },
-            { QualityLevel.Level6, "6" },
-            { QualityLevel.Level7, "7" },
-            { QualityLevel.Level8, "8" },
-            { QualityLevel.Level9, "9" },
-            { QualityLevel.Level10, "10" },
-            { QualityLevel.Level11, "11" },
-            { QualityLevel.Level12, "12" },
-            { QualityLevel.Level13, "13" },
-            { QualityLevel.Level14, "14" },
-            { QualityLevel.Level15, "15" },
-            { QualityLevel.Level16, "16" },
-            { QualityLevel.Level17, "17" },
-            { QualityLevel.Level18, "18" },
-            { QualityLevel.Level19, "19" },
-            { QualityLevel.Level20, "20" },
-            { QualityLevel.Level21, "21" }
-        };
-
-public static IReadOnlyDictionary<RefreshRate, string?> RefreshRates => new Dictionary<RefreshRate, string?>
-{
-    { RefreshRate.Default, null },
-    { RefreshRate.RefreshRate75, "75" },
-    { RefreshRate.RefreshRate85, "85" },
-    { RefreshRate.RefreshRate90, "90" },
-    { RefreshRate.RefreshRate100, "100" },
-    { RefreshRate.RefreshRate120, "120" },
-    { RefreshRate.RefreshRate144, "144" },
-    { RefreshRate.RefreshRate165, "165" },
-    { RefreshRate.RefreshRate180, "180" },
-    { RefreshRate.RefreshRate200, "200" },
-    { RefreshRate.RefreshRate240, "240" },
-    { RefreshRate.RefreshRate360, "360" },
-};
-
-
-        public static IReadOnlyDictionary<Shader, string?> Shaders => new Dictionary<Shader, string?>
-        {
-            { Shader.Disabled, null },
-            { Shader.x1, "-140000000" },
-            { Shader.x2, "-340000000" },
-            { Shader.x3, "-640000000" }
-        };
 
         public void SetValue(string key, object? value)
         {
@@ -797,11 +621,6 @@ public static IReadOnlyDictionary<RefreshRate, string?> RefreshRates => new Dict
         {
             base.Load(alertFailure);
             OriginalProp = Prop.ToDictionary(pair => pair.Key, pair => (object)(pair.Value?.ToString() ?? string.Empty));
-        }
-
-        private bool HasFastFlags()
-        {
-            return Prop.Keys.Any(key => key.StartsWith("FastFlag"));
         }
 
         public void DeleteBackup(string Backup)

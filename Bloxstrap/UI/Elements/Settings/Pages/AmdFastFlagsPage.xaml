@@ -24,7 +24,7 @@
 
         <TextBlock
             FontSize="12"
-            Foreground="{StaticResource TextFillColorTertiaryBrush}"
+            Foreground="{DynamicResource TextFillColorTertiaryBrush}"
             Margin="0,0,0,8"
             TextWrapping="Wrap"
             Text="{Binding AdapterName}" />
@@ -58,7 +58,7 @@
             <TextBlock
                 Margin="0,4,0,8"
                 FontSize="12"
-                Foreground="{StaticResource TextFillColorTertiaryBrush}"
+                Foreground="{DynamicResource TextFillColorTertiaryBrush}"
                 TextWrapping="Wrap"
                 Text="Note: Changes require administrator rights. Roblox must be restarted after applying." />
 
@@ -67,7 +67,7 @@
                 <ui:CardExpander.Header>
                     <StackPanel>
                         <TextBlock FontSize="14" Text="Anti-Aliasing" />
-                        <TextBlock FontSize="12" Foreground="{StaticResource TextFillColorTertiaryBrush}"
+                        <TextBlock FontSize="12" Foreground="{DynamicResource TextFillColorTertiaryBrush}"
                                    Text="Smooths jagged edges on 3D geometry." />
                     </StackPanel>
                 </ui:CardExpander.Header>
@@ -104,7 +104,7 @@
                 <ui:CardExpander.Header>
                     <StackPanel>
                         <TextBlock FontSize="14" Text="Texture Filtering" />
-                        <TextBlock FontSize="12" Foreground="{StaticResource TextFillColorTertiaryBrush}"
+                        <TextBlock FontSize="12" Foreground="{DynamicResource TextFillColorTertiaryBrush}"
                                    Text="Controls texture quality and anisotropic filtering." />
                     </StackPanel>
                 </ui:CardExpander.Header>
@@ -150,7 +150,7 @@
                 <ui:CardExpander.Header>
                     <StackPanel>
                         <TextBlock FontSize="14" Text="Performance &amp; Sync" />
-                        <TextBlock FontSize="12" Foreground="{StaticResource TextFillColorTertiaryBrush}"
+                        <TextBlock FontSize="12" Foreground="{DynamicResource TextFillColorTertiaryBrush}"
                                    Text="VSync, frame rate limiting, and tessellation." />
                     </StackPanel>
                 </ui:CardExpander.Header>
@@ -185,7 +185,7 @@
                             <TextBlock
                                 Margin="0,4,0,0"
                                 FontSize="12"
-                                Foreground="Gray"
+                                Foreground="{DynamicResource TextFillColorTertiaryBrush}"
                                 Text="{Binding FrtcLabel}" />
                         </StackPanel>
                     </controls:OptionControl>

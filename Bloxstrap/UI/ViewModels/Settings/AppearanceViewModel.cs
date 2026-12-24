@@ -22,9 +22,7 @@ namespace Claudestrap.UI.ViewModels.Settings
 {
     public class AppearanceViewModel : NotifyPropertyChangedViewModel
     {
-        private readonly Page _page;
-        public IEnumerable<Theme> BindableThemes =>
-            Themes.Concat(new[] { Theme.Custom }).Distinct();
+        public IEnumerable<Theme> BindableThemes => ThemeEx.Selections;
 
         public ICommand PreviewBootstrapperCommand => new RelayCommand(PreviewBootstrapper);
         public ICommand BrowseCustomIconLocationCommand => new RelayCommand(BrowseCustomIconLocation);
@@ -76,12 +74,6 @@ namespace Claudestrap.UI.ViewModels.Settings
         {
             get => App.Settings.Prop.SnowWOWSOCOOLWpfSnowbtw;
             set => App.Settings.Prop.SnowWOWSOCOOLWpfSnowbtw = value;
-        }
-
-        public bool GRADmentFR
-        {
-            get => App.Settings.Prop.GRADmentFR;
-            set => App.Settings.Prop.GRADmentFR = value;
         }
 
         public bool ClearFont
@@ -196,15 +188,27 @@ namespace Claudestrap.UI.ViewModels.Settings
 
         #region Properties
 
-        public IEnumerable<Theme> Themes { get; } = Enum.GetValues(typeof(Theme)).Cast<Theme>();
-
         public Theme Theme
         {
-            get => App.Settings.Prop.Theme2;
+            get => App.Settings.Prop.Theme2 == Theme.Claudestrap ? Theme.Dark : App.Settings.Prop.Theme2;
             set
             {
                 App.Settings.Prop.Theme2 = value;
-                ((MainWindow)Window.GetWindow(_page)!).ApplyTheme();
+                Application.Current.Windows.OfType<MainWindow>().FirstOrDefault()?.ApplyTheme();
+            }
+        }
+
+        public int CornerRadius
+        {
+            get => App.Settings.Prop.CornerRadius;
+            set
+            {
+                if (App.Settings.Prop.CornerRadius == value)
+                    return;
+
+                App.Settings.Prop.CornerRadius = value;
+                UI.Elements.Base.WpfUiWindow.ApplyCorners();
+                OnPropertyChanged();
             }
         }
 

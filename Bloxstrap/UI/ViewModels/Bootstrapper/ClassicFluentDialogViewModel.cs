@@ -10,7 +10,7 @@ namespace Claudestrap.UI.ViewModels.Bootstrapper
 
         public ClassicFluentDialogViewModel(IBootstrapperDialog dialog) : base(dialog)
         {
-            Icon = App.Settings.Prop.BootstrapperIcon.GetLogo(false);
+            Icon = App.Settings.Prop.BootstrapperIcon.GetLogo(App.Settings.Prop.Theme2.GetFinal() == Enums.Theme.Light);
         }
     }
 }

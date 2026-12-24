@@ -45,9 +45,5 @@ namespace Claudestrap.UI.Elements.About.Pages
             }
         }
 
-        private void Anchor_Click(object sender, System.Windows.RoutedEventArgs e)
-        {
-
-        }
     }
 }

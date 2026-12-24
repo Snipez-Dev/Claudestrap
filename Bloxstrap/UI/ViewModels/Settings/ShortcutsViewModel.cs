@@ -22,8 +22,6 @@ namespace Claudestrap.UI.ViewModels.Settings
             LoadPrivateServerCode();
         }
 
-        public bool IsStudioOptionVisible => App.IsStudioVisible;
-
         public ShortcutTask DesktopIconTask { get; } =
             new("Desktop", Paths.Desktop, $"{App.ProjectName}.lnk");
 

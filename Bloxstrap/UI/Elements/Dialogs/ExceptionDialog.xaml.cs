@@ -24,7 +24,7 @@ namespace Claudestrap.UI.Elements.Dialogs
                 LocateLogFileButton.Content = Strings.Dialog_Exception_CopyLogContents;
 
             string repoUrl = $"https://github.com/{App.ProjectRepository}";
-            string wikiUrl = $"https://Claudestrapp.netlify.app/documentation/documentation";
+            string wikiUrl = $"{repoUrl}#questions";
 
             string title = HttpUtility.UrlEncode($"[BUG] {exception.GetType()}: {exception.Message}");
             string log = HttpUtility.UrlEncode(
@@ -74,12 +74,6 @@ namespace Claudestrap.UI.Elements.Dialogs
 
         private string GetHelpMessage(string wikiUrl, string issueUrl) // when I read this 'gethelp' I just feel like I need help 💀
         {
-            if (!App.IsActionBuild &&
-                !App.BuildMetadata.Machine.Contains("pizzaboxer", StringComparison.Ordinal)) // ah yes we use pizzabox
-            {
-                return string.Format(Strings.Dialog_Exception_Info_2_Alt, wikiUrl);
-            }
-
             return string.Format(Strings.Dialog_Exception_Info_2, wikiUrl, issueUrl);
         }
 

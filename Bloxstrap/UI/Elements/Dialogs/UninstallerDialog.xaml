@@ -56,7 +56,7 @@
             <controls:MarkdownTextBlock
                 Margin="0,0,0,16"
                 FontSize="14"
-                Foreground="{StaticResource TextFillColorTertiaryBrush}"
+                Foreground="{DynamicResource TextFillColorTertiaryBrush}"
                 MarkdownText="{Binding Text, Mode=OneTime}"
                 TextWrapping="Wrap" />
             <CheckBox
@@ -65,7 +65,7 @@
             <TextBlock
                 FontSize="14"
                 Text="{x:Static resources:Strings.Uninstaller_KeepData_Description}"
-                Foreground="{StaticResource TextFillColorTertiaryBrush}"
+                Foreground="{DynamicResource TextFillColorTertiaryBrush}"
                 TextWrapping="Wrap">
                 <TextBlock.Style>
                     <Style TargetType="TextBlock">

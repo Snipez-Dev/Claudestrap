@@ -41,11 +41,10 @@
             <StackPanel>
                 <TextBlock FontSize="18" FontWeight="SemiBold" Text="How to set it up correctly" Margin="0,0,0,8"/>
                 <TextBlock FontSize="14" Foreground="{DynamicResource TextFillColorSecondaryBrush}" TextWrapping="Wrap">
-                    1. Make sure Chrome Remote Desktop Host is installed on your Windows PC.<LineBreak/>
-                    2. Ensure your PC is online and logged in with a Google account.<LineBreak/>
-                    3. Claudestrap will automatically download and run the installer if needed.<LineBreak/>
-                    4. Once installed, Chrome Remote Desktop will open automatically in your browser.<LineBreak/>
-                    5. Follow Chrome Remote Desktop's instructions to link your mobile or tablet device.
+                    1. Click Mobile Setup to open Chrome Remote Desktop in your browser.<LineBreak/>
+                    2. Sign in with your Google account and install the host that Google offers there.<LineBreak/>
+                    3. Choose a PIN for this PC.<LineBreak/>
+                    4. Open remotedesktop.google.com/access on your phone or tablet with the same account and pick this PC.
                 </TextBlock>
             </StackPanel>
         </ui:Card>
@@ -66,8 +65,7 @@
                 <TextBlock FontSize="14" Foreground="{DynamicResource TextFillColorSecondaryBrush}" TextWrapping="Wrap">
                     • Keep Claudestrap and Roblox running on your PC during setup.<LineBreak/>
                     • Ensure your mobile device is on the same network or ready to connect via your Google account.<LineBreak/>
-                    • Do not close the installer until the setup completes.<LineBreak/>
-                    • Once done, your mobile/tablet can access Claudestrap seamlessly.
+                    • The PC has to stay switched on while you play.
                 </TextBlock>
             </StackPanel>
         </ui:Card>

@@ -30,12 +30,6 @@
                 </controls:OptionControl>
 
                 <controls:OptionControl
-            Description="Adds a Gradient Movement with Cursor (Restart Required)"
-            Header="Gradient Movement">
-                    <ui:ToggleSwitch Background="{DynamicResource SystemAccentBrush}" IsChecked="{Binding GRADmentFR, Mode=TwoWay}" />
-                </controls:OptionControl>
-
-                <controls:OptionControl
             Description="Adds a Smooth ScrollBar Movement (Restart Required)"
             Header="Smooth ScrollBar">
                     <ui:ToggleSwitch Background="{DynamicResource SystemAccentBrush}" IsChecked="{Binding SmooothBARRyesirikikthxlucipook, Mode=TwoWay}" />
@@ -60,10 +54,6 @@
                             <TextBlock Text="{Binding GradientOpacity, StringFormat={}{0:F2}}" Margin="5,0,0,0"/>
                         </StackPanel>
 
-                        <StackPanel Orientation="Horizontal" VerticalAlignment="Center">
-                            <TextBlock Text="{Binding BlackOverlayOpacity, StringFormat={}{0:F2}}" Margin="5,0,0,0"/>
-                        </StackPanel>
-
                         <StackPanel Orientation="Horizontal" HorizontalAlignment="Left" Margin="0,0,0,5">
                             <ui:Button Content="Import" Command="{Binding ImportBackgroundCommand2}" Margin="0,0,5,0"/>
                             <ui:Button Content="Remove" Command="{Binding RemoveBackgroundCommand2}" Background="#ff3334"/>
@@ -85,7 +75,7 @@
                   Padding="10,5"
                   ItemsSource="{Binding BindableThemes}"
                   SelectedItem="{Binding Theme, Mode=TwoWay}"
-                  SelectionChanged="ThemeComboBox_SelectionChanged"
+                  AutomationProperties.AutomationId="ThemeBox"
                   Margin="0,0,0,10">
                     <ComboBox.ItemTemplate>
                         <DataTemplate>
@@ -99,6 +89,53 @@
                    Click="OpenCustomThemeEditor_Click"/>
             </StackPanel>
         </controls:OptionControl>
+
+        <ui:Card Margin="0,8,0,0" Padding="16">
+            <Grid>
+                <Grid.ColumnDefinitions>
+                    <ColumnDefinition Width="*" />
+                    <ColumnDefinition Width="Auto" />
+                </Grid.ColumnDefinitions>
+
+                <StackPanel Margin="0,0,16,0" VerticalAlignment="Center">
+                    <TextBlock FontSize="14" Text="Rounded corners" />
+                    <TextBlock Margin="0,2,0,12" FontSize="12" TextWrapping="Wrap"
+                               Foreground="{DynamicResource TextFillColorTertiaryBrush}"
+                               Text="How round buttons, fields and labels are. 0 is square." />
+                    <StackPanel Orientation="Horizontal">
+                        <Slider Width="180" Minimum="0" Maximum="12" TickFrequency="1" IsSnapToTickEnabled="True"
+                                AutomationProperties.AutomationId="CornerSlider"
+                                Value="{Binding CornerRadius, Mode=TwoWay}" />
+                        <TextBlock Margin="10,0,0,0" VerticalAlignment="Center" Text="{Binding CornerRadius}" />
+                    </StackPanel>
+                </StackPanel>
+
+                <Border Grid.Column="1" Padding="16,14" IsHitTestVisible="False"
+                        CornerRadius="{DynamicResource UiRadiusLarge}"
+                        Background="{DynamicResource BackgroundBase}"
+                        BorderBrush="{DynamicResource BorderSubtle}" BorderThickness="1">
+                    <StackPanel>
+                        <Border Padding="18,9" HorizontalAlignment="Center"
+                                CornerRadius="{DynamicResource UiRadiusLarge}"
+                                Background="{DynamicResource ButtonGradient}">
+                            <TextBlock FontWeight="Medium" Foreground="{DynamicResource ButtonText}" Text="Launch Roblox" />
+                        </Border>
+                        <StackPanel Margin="0,12,0,0" Orientation="Horizontal" HorizontalAlignment="Center">
+                            <Border Height="24" Padding="9,0" CornerRadius="{DynamicResource ControlCornerRadius}" Background="{DynamicResource VersionBg}">
+                                <TextBlock VerticalAlignment="Center" FontSize="12" Foreground="{DynamicResource VersionText}" Text="Sync: Volt" />
+                            </Border>
+                            <Border Height="24" Margin="6,0,0,0" Padding="9,0" CornerRadius="{DynamicResource ControlCornerRadius}"
+                                    Background="{DynamicResource SecondaryBg}" BorderBrush="{DynamicResource LineColor}" BorderThickness="1">
+                                <TextBlock VerticalAlignment="Center" FontSize="12" Foreground="{DynamicResource TextDescription}" Text="Studio" />
+                            </Border>
+                            <Border Margin="6,0,0,0" Padding="6,1" VerticalAlignment="Center" CornerRadius="{DynamicResource UiRadiusSmall}" Background="{DynamicResource DangerBase}">
+                                <TextBlock FontSize="11" Foreground="{DynamicResource DangerText}" Text="Banned" />
+                            </Border>
+                        </StackPanel>
+                    </StackPanel>
+                </Border>
+            </Grid>
+        </ui:Card>
 
         <controls:OptionControl
             Header="{x:Static resources:Strings.Menu_Appearance_Language_Title}"
@@ -115,7 +152,7 @@
                 <TextBlock Text="{x:Static resources:Strings.Menu_Appearance_Bootstrapper_Title}" FontSize="20" FontWeight="Medium" VerticalAlignment="Bottom" />
                 <TextBlock Text="{x:Static resources:Strings.Menu_Appearance_Bootstrapper_Description}" TextWrapping="Wrap" Foreground="{DynamicResource TextFillColorSecondaryBrush}" />
             </StackPanel>
-            <ui:Button Content="{x:Static resources:Strings.Menu_Appearance_Preview}" HorizontalAlignment="Stretch" Margin="569,16,0,0" Command="{Binding PreviewBootstrapperCommand}" Grid.ColumnSpan="2" VerticalAlignment="Top" />
+            <ui:Button Content="{x:Static resources:Strings.Menu_Appearance_Preview}" HorizontalAlignment="Right" Margin="0,16,0,0" Command="{Binding PreviewBootstrapperCommand}" Grid.ColumnSpan="2" VerticalAlignment="Top" />
         </Grid>
 
         <Expander Header="Custom Themes" IsExpanded="False" Margin="0,8,0,0">

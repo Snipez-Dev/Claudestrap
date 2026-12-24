@@ -51,12 +51,6 @@ namespace Claudestrap.UI.ViewModels.Settings
         }
 
         public event EventHandler? RequestPageReloadEvent;
-        public event EventHandler? OpenFlagEditorEvent;
-
-        private void OpenFastFlagEditor() => OpenFlagEditorEvent?.Invoke(this, EventArgs.Empty);
-
-        public ICommand OpenFastFlagEditorCommand => new RelayCommand(OpenFastFlagEditor);
-
         public const string Enabled = "True";
         public const string Disabled = "False";
 
@@ -132,26 +126,6 @@ namespace Claudestrap.UI.ViewModels.Settings
             }
         }
 
-		public bool GoogleToggle
-        {
-            get => string.Equals(App.FastFlags.GetPreset("VoiceChat.VoiceChat1"), "False", StringComparison.OrdinalIgnoreCase);
-            set
-            {
-                if (value)
-                {
-                    App.FastFlags.SetPreset("VoiceChat.VoiceChat1", "False");
-                    App.FastFlags.SetPreset("VoiceChat.VoiceChat2", "https://google.com");
-                    App.FastFlags.SetPreset("VoiceChat.VoiceChat3", "https://google.com");
-                }
-                else
-                {
-                    App.FastFlags.SetPreset("VoiceChat.VoiceChat1", "True");
-                    App.FastFlags.SetPreset("VoiceChat.VoiceChat2", null);
-                    App.FastFlags.SetPreset("VoiceChat.VoiceChat3", null);
-                }
-            }
-        }
-
         public bool LightCulling
         {
             // The presets are System.*, not Rendering.* -- pointed at the latter, this
@@ -162,18 +136,6 @@ namespace Claudestrap.UI.ViewModels.Settings
                 App.FastFlags.SetPreset("System.GpuCulling", value ? "True" : null);
                 App.FastFlags.SetPreset("System.CpuCulling", value ? "True" : null);
             }
-        }
-
-        public bool RainbowTheme
-        {
-            get => App.FastFlags.GetPreset("UI.RainbowText") == "True";
-            set => App.FastFlags.SetPreset("UI.RainbowText", value ? "True" : null);
-        }
-
-        public bool RobloxStudioCoreUI
-        {
-            get => App.FastFlags.GetPreset("UI.OLDUIRobloxStudio") == "True";
-            set => App.FastFlags.SetPreset("UI.OLDUIRobloxStudio", value ? "True" : null);
         }
 
         public bool LockDefault
@@ -257,39 +219,6 @@ namespace Claudestrap.UI.ViewModels.Settings
             }
         }
 
-        public bool MemoryProbing
-        {
-            get => App.FastFlags.GetPreset("Memory.Probe") == "True";
-            set
-            {
-                // Toggle the main memory probing flag
-                App.FastFlags.SetPreset("Memory.Probe", value ? "True" : null);
-
-                if (value)
-                {
-                    // When enabling memory probing, set all individual memory probe flags.
-                    App.FastFlags.SetPreset("Memory.probe2", "0");            // DFIntMemoryUtilityCurveBaseHundrethsPercent: 0
-                    App.FastFlags.SetPreset("Memory.probe3", "1");            // DFIntMemoryUtilityCurveFinalDeltaHundredths: 1
-                    App.FastFlags.SetPreset("Memory.probe4", "1");            // DFIntMemoryUtilityCurveInitialDeltaHundredths: 1
-                    App.FastFlags.SetPreset("Memory.probe5", "3");            // DFIntMemoryUtilityCurveNumSegments: 3
-                    App.FastFlags.SetPreset("Memory.probe6", "2000000000");   // DFIntMemoryUtilityCurvePenaltyBuffer: 2000000000
-                    App.FastFlags.SetPreset("Memory.probe7", "1");            // DFIntMemoryUtilityCurveSlopeMultiplierHundreths: 1
-                    App.FastFlags.SetPreset("Memory.probe8", "102400");       // DFIntMemoryUtilityCurveTotalMemoryReserve: 102400
-                }
-                else
-                {
-                    // When disabling memory probing, clear all individual probe flags.
-                    App.FastFlags.SetPreset("Memory.probe2", null);
-                    App.FastFlags.SetPreset("Memory.probe3", null);
-                    App.FastFlags.SetPreset("Memory.probe4", null);
-                    App.FastFlags.SetPreset("Memory.probe5", null);
-                    App.FastFlags.SetPreset("Memory.probe6", null);
-                    App.FastFlags.SetPreset("Memory.probe7", null);
-                    App.FastFlags.SetPreset("Memory.probe8", null);
-                }
-            }
-        }
-
 
         public bool MemoryCacheBudgetEnabled
         {
@@ -326,12 +255,6 @@ namespace Claudestrap.UI.ViewModels.Settings
 
         public string MemoryCacheBudgetLabel => $"{MemoryCacheBudgetGB} GB Cache-Ziel; kein Limit für den gesamten Prozess";
 
-        public bool MoreSensetivityNumbers
-        {
-            get => App.FastFlags.GetPreset("UI.SensetivityNumbers") == "False";
-            set => App.FastFlags.SetPreset("UI.SensetivityNumbers", value ? "False" : null);
-        }
-
         public bool NoGuiBlur
         {
             get => App.FastFlags.GetPreset("UI.NoGuiBlur") == "0";
@@ -342,12 +265,6 @@ namespace Claudestrap.UI.ViewModels.Settings
         {
             get => App.FastFlags.GetPreset("Layered.Clothing") == "-1";
             set => App.FastFlags.SetPreset("Layered.Clothing", value ? "-1" : null);
-        }
-
-        public bool UnlimitedCameraZoom
-        {
-            get => App.FastFlags.GetPreset("Rendering.Camerazoom") == "2147483647";
-            set => App.FastFlags.SetPreset("Rendering.Camerazoom", value ? "2147483647" : null);
         }
 
         public bool Preload
@@ -374,26 +291,6 @@ namespace Claudestrap.UI.ViewModels.Settings
             }
         }
 
-        public bool TextSizeChanger
-        {
-            get => App.FastFlags.GetPreset("UI.TextSize1") == "True";
-            set
-            {
-                App.FastFlags.SetPreset("UI.TextSize1", value ? "True" : null);
-                App.FastFlags.SetPreset("UI.TextSize2", value ? "True" : null);
-            }
-        }
-
-        public bool TextureRemover
-        {
-            get => App.FastFlags.GetPreset("Rendering.RemoveTexture1") == "True";
-            set
-            {
-                App.FastFlags.SetPreset("Rendering.RemoveTexture1", value ? "True" : null);
-                App.FastFlags.SetPreset("Rendering.RemoveTexture2", value ? "10000" : null);
-            }
-        }
-
         public bool Threading
         {
             get => App.FastFlags.GetPreset("Hyper.Threading1") == "True";
@@ -410,62 +307,6 @@ namespace Claudestrap.UI.ViewModels.Settings
             {
                 App.FastFlags.SetPreset("Network.DefaultBps", value ? "796850000" : null);
                 App.FastFlags.SetPreset("Network.MaxWorkCatchupMs", value ? "5" : null);
-            }
-        }
-
-        public bool DisableAds
-        {
-            get => App.FastFlags.GetPreset("UI.DisableAds1") == "False";
-            set
-            {
-                App.FastFlags.SetPreset("UI.DisableAds1", value ? "False" : null);
-                App.FastFlags.SetPreset("UI.DisableAds2", value ? "False" : null);
-                App.FastFlags.SetPreset("UI.DisableAds3", value ? "False" : null);
-                App.FastFlags.SetPreset("UI.DisableAds4", value ? "False" : null);
-                App.FastFlags.SetPreset("UI.DisableAds5", value ? "False" : null);
-                App.FastFlags.SetPreset("UI.DisableAds6", value ? "False" : null);
-            }
-        }
-
-        public bool RobloxCore
-        {
-            get => App.FastFlags.GetPreset("Network.RCore1") == "20000";
-            set
-            {
-                App.FastFlags.SetPreset("Network.RCore1", value ? "20000" : null);
-                App.FastFlags.SetPreset("Network.RCore2", value ? "2147483647" : null);
-                App.FastFlags.SetPreset("Network.RCore3", value ? "10" : null);
-                App.FastFlags.SetPreset("Network.RCore4", value ? "3000" : null);
-                App.FastFlags.SetPreset("Network.RCore5", value ? "25" : null);
-                App.FastFlags.SetPreset("Network.RCore6", value ? "5000" : null);
-            }
-        }
-
-        public bool NoPayloadLimit
-        {
-            get => App.FastFlags.GetPreset("Network.Payload1") == "2147483647";
-            set
-            {
-                App.FastFlags.SetPreset("Network.Payload1", value ? "2147483647" : null);
-                App.FastFlags.SetPreset("Network.Payload2", value ? "2147483647" : null);
-                App.FastFlags.SetPreset("Network.Payload3", value ? "2147483647" : null);
-                App.FastFlags.SetPreset("Network.Payload4", value ? "2147483647" : null);
-                App.FastFlags.SetPreset("Network.Payload5", value ? "2147483647" : null);
-                App.FastFlags.SetPreset("Network.Payload6", value ? "2147483647" : null);
-                App.FastFlags.SetPreset("Network.Payload7", value ? "2147483647" : null);
-                App.FastFlags.SetPreset("Network.Payload8", value ? "2147483647" : null);
-                App.FastFlags.SetPreset("Network.Payload9", value ? "2147483647" : null);
-                App.FastFlags.SetPreset("Network.Payload10", value ? "2147483647" : null);
-                App.FastFlags.SetPreset("Network.Payload11", value ? "2147483647" : null);
-            }
-        }
-
-        public bool ShadersEnabled
-        {
-            get => App.FastFlags.GetPreset("Rendering.Shaders2") == "21";
-            set
-            {
-                App.FastFlags.SetPreset("Rendering.Shaders2", value ? "21" : "0");
             }
         }
 
@@ -497,18 +338,6 @@ namespace Claudestrap.UI.ViewModels.Settings
         }
 
 
-        public bool ChatBubble
-        {
-            get => App.FastFlags.GetPreset("UI.Chatbubble") == "False";
-            set => App.FastFlags.SetPreset("UI.Chatbubble", value ? "False" : null);
-        }
-
-        public bool NoMoreMiddle
-        {
-            get => App.FastFlags.GetPreset("UI.RemoveMiddle") == "False";
-            set => App.FastFlags.SetPreset("UI.RemoveMiddle", value ? "False" : null);
-        }
-
         public bool DisplayFps
         {
             get => App.FastFlags.GetPreset("Rendering.DisplayFps") == "True";
@@ -527,73 +356,8 @@ namespace Claudestrap.UI.ViewModels.Settings
             set => App.Settings.Prop.UseFastFlagManager = value;
         }
 
-        public int FramerateLimit
-        {
-            get => int.TryParse(App.FastFlags.GetPreset("Rendering.Framerate"), out int result) ? result : 0;
-            set
-            {
-                App.FastFlags.SetPreset("Rendering.Framerate", value == 0 ? null : value);
-                if (value > 240)
-                {
-                    Frontend.ShowMessageBox(
-                        "Going above 240 FPS is not recommended, as this may cause latency issues.",
-                        MessageBoxImage.Warning,
-                        MessageBoxButton.OK
-                    );
-                    App.FastFlags.SetPreset("Rendering.LimitFramerate", "False");
-                }
-                else
-                {
-                    App.FastFlags.SetPreset("Rendering.LimitFramerate", null);
-                }
-            }
-        }
-
-        public int ShadersLimit
-        {
-            get => int.TryParse(App.FastFlags.GetPreset("Rendering.Shaders"), out int result) ? result : 0;
-            set
-            {
-                App.FastFlags.SetPreset("Rendering.Shaders", value == 0 ? null : value.ToString());
-
-                if (value < -64000000)
-                {
-                    Frontend.ShowMessageBox(
-                        "Going below -64000000 is not recommended for Performance.",
-                        MessageBoxImage.Warning,
-                        MessageBoxButton.OK
-                    );
-                }
-            }
-        }
 
 
-        public int VolChatLimit
-        {
-            get => int.TryParse(App.FastFlags.GetPreset("VoiceChat.VoiceChat4"), out int x) ? x : 1000;
-            set => App.FastFlags.SetPreset("VoiceChat.VoiceChat4", value > 0 ? value.ToString() : null);
-        }
-
-
-
-        public int HideGUI
-        {
-            get => int.TryParse(App.FastFlags.GetPreset("UI.Hide"), out int x) ? x : 0;
-            set => App.FastFlags.SetPreset("UI.Hide", value > 0 ? value.ToString() : null);
-        }
-
-        public int MtuSize
-        {
-            get => int.TryParse(App.FastFlags.GetPreset("Network.Mtusize"), out int x) ? x : 0;
-            set
-            {
-                int clamped = Math.Max(0, Math.Min(1500, value));
-                App.FastFlags.SetPreset(
-                    "Network.Mtusize",
-                    clamped >= 576 ? clamped.ToString() : null
-                );
-            }
-        }
 
         public bool BGRA
         {
@@ -605,21 +369,6 @@ namespace Claudestrap.UI.ViewModels.Settings
         {
             get => App.FastFlags.GetPreset("Rendering.NewFpsSystem") == "True";
             set => App.FastFlags.SetPreset("Rendering.NewFpsSystem", value ? "True" : null);
-        }
-
-        public bool DisableWebview2Telemetry
-        {
-            get => App.FastFlags?.GetPreset("Telemetry.Webview1") == "www.youtube-nocookie.com";
-            set
-            {
-                App.FastFlags.SetPreset("Telemetry.Webview1", value ? "www.youtube-nocookie.com" : null);
-                App.FastFlags.SetPreset("Telemetry.Webview2", value ? "False" : null);
-                App.FastFlags.SetPreset("Telemetry.Webview3", value ? "0" : null);
-                App.FastFlags.SetPreset("Telemetry.Webview4", value ? "0" : null);
-                App.FastFlags.SetPreset("Telemetry.Webview5", value ? "0" : null);
-                App.FastFlags.SetPreset("Telemetry.Webview6", value ? "False" : null);
-                App.FastFlags.SetPreset("Telemetry.Webview7", value ? "False" : null);
-            }
         }
 
 
@@ -693,36 +442,6 @@ namespace Claudestrap.UI.ViewModels.Settings
             }
         }
         
-        public bool EnableCustomDisconnectError
-        {
-            get => App.FastFlags.GetPreset("UI.CustomDisconnectError1") == "True";
-            set => App.FastFlags.SetPreset("UI.CustomDisconnectError1", value ? "True" : null);
-        }
-
-        public string? CustomDisconnectError
-        {
-            get => App.FastFlags.GetPreset("UI.CustomDisconnectError2");
-            set => App.FastFlags.SetPreset("UI.CustomDisconnectError2", value);
-        }
-
-        public string? FakeVerify
-        {
-            get => App.FastFlags.GetPreset("Fake.Verify");
-            set => App.FastFlags.SetPreset("Fake.Verify", value);
-        }
-
-        public string? NewCamera
-        {
-            get => App.FastFlags.GetPreset("Camera.Controls");
-            set => App.FastFlags.SetPreset("Camera.Controls", value);
-        }
-
-        public string? ChatUI
-        {
-            get => App.FastFlags.GetPreset("Camera.Chat");
-            set => App.FastFlags.SetPreset("Camera.Chat", value);
-        }
-
         public IReadOnlyDictionary<MSAAMode, string?> MSAALevels => FastFlagManager.MSAAModes;
 
         public MSAAMode SelectedMSAALevel
@@ -782,12 +501,6 @@ namespace Claudestrap.UI.ViewModels.Settings
             set => App.FastFlags.SetPreset("Rendering.DisableScaling", value ? "True" : null);
         }
 
-        public bool MoreLighting
-        {
-            get => App.FastFlags.GetPreset("Rendering.BrighterVisual") == "True";
-            set => App.FastFlags.SetPreset("Rendering.BrighterVisual", value ? "True" : null);
-        }
-
         private const int DefaultMinGrassDistance = 100;
         private const int DefaultMaxGrassDistance = 290;
 
@@ -833,86 +546,12 @@ namespace Claudestrap.UI.ViewModels.Settings
             set => App.FastFlags.SetPreset("Debug.FlagState", value);
         }
 
-        public IReadOnlyDictionary<InGameMenuVersion, Dictionary<string, string?>> IGMenuVersions => FastFlagManager.IGMenuVersions;
-
-        public InGameMenuVersion SelectedIGMenuVersion
-        {
-            get
-            {
-                foreach (var version in IGMenuVersions)
-                {
-                    bool flagsMatch = true;
-
-                    foreach (var flag in version.Value)
-                    {
-                        foreach (var presetFlag in FastFlagManager.PresetFlags.Where(x => x.Key.StartsWith($"UI.Menu.Style.{flag.Key}")))
-                        {
-                            if (App.FastFlags.GetValue(presetFlag.Value) != flag.Value)
-                                flagsMatch = false;
-                        }
-                    }
-
-                    if (flagsMatch)
-                        return version.Key;
-                }
-
-                return IGMenuVersions.First().Key;
-            }
-            set
-            {
-                foreach (var flag in IGMenuVersions[value])
-                    App.FastFlags.SetPreset($"UI.Menu.Style.{flag.Key}", flag.Value);
-            }
-        }
-
         public IReadOnlyDictionary<LightingMode, string> LightingModes => FastFlagManager.LightingModes;
 
         public LightingMode SelectedLightingMode
         {
             get => App.FastFlags.GetPresetEnum(LightingModes, "Rendering.Lighting", "True");
             set => App.FastFlags.SetPresetEnum("Rendering.Lighting", LightingModes[value], "True");
-        }
-
-        public bool FullscreenTitlebarDisabled
-        {
-            get => int.TryParse(App.FastFlags.GetPreset("UI.FullscreenTitlebarDelay"), out int x) && x > 5000;
-            set => App.FastFlags.SetPreset("UI.FullscreenTitlebarDelay", value ? "3600000" : null);
-        }
-
-        public IReadOnlyDictionary<TextureSkipping, string?> TextureSkippings => FastFlagManager.TextureSkippingSkips;
-
-        public TextureSkipping SelectedTextureSkipping
-        {
-            get => TextureSkippings.FirstOrDefault(x => x.Value == App.FastFlags.GetPreset("Rendering.TextureSkipping.Skips")).Key;
-            set
-            {
-                if (value == TextureSkipping.Noskip)
-                {
-                    App.FastFlags.SetPreset("Rendering.TextureSkipping", null);
-                }
-                else
-                {
-                    App.FastFlags.SetPreset("Rendering.TextureSkipping.Skips", TextureSkippings[value]);
-                }
-            }
-        }
-
-        public IReadOnlyDictionary<DistanceRendering, string?> DistanceRenderings => FastFlagManager.DistanceRenderings;
-
-        public DistanceRendering SelectedDistanceRendering
-        {
-            get => DistanceRenderings.FirstOrDefault(x => x.Value == App.FastFlags.GetPreset("Rendering.Distance.Chunks")).Key;
-            set
-            {
-                if (value == DistanceRendering.Chunks1x)
-                {
-                    App.FastFlags.SetPreset("Rendering.Distance.Chunks", null);
-                }
-                else
-                {
-                    App.FastFlags.SetPreset("Rendering.Distance.Chunks", DistanceRenderings[value]);
-                }
-            }
         }
 
         public IReadOnlyDictionary<int, string?> GrassMovementOptions => new Dictionary<int, string?>
@@ -947,69 +586,7 @@ namespace Claudestrap.UI.ViewModels.Settings
                     App.FastFlags.SetPreset("Grass.Movement", value.ToString());
                 }
 
-                PropertyChanged?.Invoke(this, new PropertyChangedEventArgs(nameof(SelectedGrassMovementFactor)));
-            }
-        }
-
-        public IReadOnlyDictionary<DynamicResolution, string?> DynamicResolutions => FastFlagManager.DynamicResolutions;
-
-        public DynamicResolution SelectedDynamicResolution
-        {
-            get => DynamicResolutions.FirstOrDefault(x => x.Value == App.FastFlags.GetPreset("Rendering.Dynamic.Resolution")).Key;
-            set
-            {
-                if (value == DynamicResolution.Resolution2)
-                {
-                    App.FastFlags.SetPreset("Rendering.Dynamic.Resolution", null);
-                }
-                else
-                {
-                    App.FastFlags.SetPreset("Rendering.Dynamic.Resolution", DynamicResolutions[value]);
-                }
-            }
-        }
-
-        public IReadOnlyDictionary<RomarkStart, string?> RomarkStartMappings => FastFlagManager.RomarkStartMappings;
-
-        public RomarkStart SelectedRomarkStart
-        {
-            get => FastFlagManager.RomarkStartMappings.FirstOrDefault(x => x.Value == App.FastFlags.GetPreset("Rendering.Start.Graphic")).Key;
-            set
-            {
-                if (value == RomarkStart.Disabled)
-                {
-                    App.FastFlags.SetPreset("Rendering.Start.Graphic", null);
-                }
-                else
-                {
-                    App.FastFlags.SetPreset("Rendering.Start.Graphic", FastFlagManager.RomarkStartMappings[value]);
-                }
-            }
-        }
-
-        public IReadOnlyDictionary<Presents, string?> PresentsLevels => FastFlagManager.PresentsStartMappings;
-
-        public Presents SelectedPresentsLevel
-        {
-            get => PresentsLevels.FirstOrDefault(x => x.Value == App.FastFlags.GetPreset("Rendering.MSAA")).Key;
-            set => App.FastFlags.SetPreset("Rendering.MSAA", PresentsLevels[value]);
-        }
-
-        public IReadOnlyDictionary<QualityLevel, string?> QualityLevels => FastFlagManager.QualityLevels;
-
-        public QualityLevel SelectedQualityLevel
-        {
-            get => FastFlagManager.QualityLevels.FirstOrDefault(x => x.Value == App.FastFlags.GetPreset("Rendering.FrmQuality")).Key;
-            set
-            {
-                if (value == QualityLevel.Disabled)
-                {
-                    App.FastFlags.SetPreset("Rendering.FrmQuality", null);
-                }
-                else
-                {
-                    App.FastFlags.SetPreset("Rendering.FrmQuality", FastFlagManager.QualityLevels[value]);
-                }
+                OnPropertyChanged(nameof(SelectedGrassMovementFactor));
             }
         }
 
@@ -1055,12 +632,6 @@ namespace Claudestrap.UI.ViewModels.Settings
             set => App.FastFlags.SetPreset("Rendering.AvoidSleep", value ? "True" : null);
         }
 
-        public bool AdsToggle
-        {
-            get => App.FastFlags.GetPreset("UI.Disable.Ads") == "True";
-            set => App.FastFlags.SetPreset("UI.Disable.Ads", value ? "True" : null);
-        }
-
         public bool DisablePlayerShadows
         {
             get => App.FastFlags.GetPreset("Rendering.ShadowIntensity") == "0";
@@ -1101,12 +672,6 @@ namespace Claudestrap.UI.ViewModels.Settings
             set => App.FastFlags.SetPreset("UI.RedFont", value ? "rbxasset://fonts/families/BuilderSans.json" : null);
         }
 
-        public bool DisableLayeredClothing
-        {
-            get => App.FastFlags.GetPreset("UI.DisableLayeredClothing") == "-1";
-            set => App.FastFlags.SetPreset("UI.DisableLayeredClothing", value ? "-1" : null);
-        }
-
         public bool DisableTerrainTextures
         {
             get => App.FastFlags.GetPreset("Rendering.TerrainTextureQuality") == "0";
@@ -1123,23 +688,6 @@ namespace Claudestrap.UI.ViewModels.Settings
             {
                 App.FastFlags.SetPreset("Rendering.Prerender", value ? "True" : null);
                 App.FastFlags.SetPreset("Rendering.PrerenderV2", value ? "True" : null);
-            }
-        }
-
-        public string ForceBuggyVulkan
-        {
-            get => App.FastFlags.GetPreset("Rendering.ForceVulkan") ?? "Automatic";
-            set => App.FastFlags.SetPreset("Rendering.ForceVulkan", value == "Automatic" ? null : value);
-        }
-
-        public bool PartyToggle
-        {
-            get => App.FastFlags.GetPreset("VoiceChat.VoiceChat4") == "False";
-            set
-            {
-                string presetValue = value ? "False" : "True";
-                App.FastFlags.SetPreset("VoiceChat.VoiceChat4", presetValue);
-                App.FastFlags.SetPreset("VoiceChat.VoiceChat5", presetValue);
             }
         }
 
@@ -1193,74 +741,6 @@ namespace Claudestrap.UI.ViewModels.Settings
             set => SetFlagFromBool("Menu.ChatTranslation", value);
         }
 
-        public bool FrameRateCap
-        {
-            get => GetFlagAsBool("Menu.Framerate");
-            set => SetFlagFromBool("Menu.Framerate", value);
-        }
-
-        public bool DisableVoiceChatTelemetry
-        {
-            get => App.FastFlags?.GetPreset("Telemetry.Voicechat1") == "False";
-            set
-            {
-                App.FastFlags.SetPreset("Telemetry.Voicechat1", value ? "False" : null);
-                App.FastFlags.SetPreset("Telemetry.Voicechat2", value ? "False" : null);
-                App.FastFlags.SetPreset("Telemetry.Voicechat3", value ? "False" : null);
-                App.FastFlags.SetPreset("Telemetry.Voicechat4", value ? "0" : null);
-                App.FastFlags.SetPreset("Telemetry.Voicechat5", value ? "False" : null);
-                App.FastFlags.SetPreset("Telemetry.Voicechat6", value ? "False" : null);
-                App.FastFlags.SetPreset("Telemetry.Voicechat7", value ? "False" : null);
-                App.FastFlags.SetPreset("Telemetry.Voicechat8", value ? "False" : null);
-                App.FastFlags.SetPreset("Telemetry.Voicechat9", value ? "False" : null);
-                App.FastFlags.SetPreset("Telemetry.Voicechat10", value ? "False" : null);
-                App.FastFlags.SetPreset("Telemetry.Voicechat11", value ? "False" : null);
-                App.FastFlags.SetPreset("Telemetry.Voicechat12", value ? "False" : null);
-                App.FastFlags.SetPreset("Telemetry.Voicechat13", value ? "False" : null);
-                App.FastFlags.SetPreset("Telemetry.Voicechat14", value ? "False" : null);
-                App.FastFlags.SetPreset("Telemetry.Voicechat15", value ? "False" : null);
-                App.FastFlags.SetPreset("Telemetry.Voicechat16", value ? "False" : null);
-                App.FastFlags.SetPreset("Telemetry.Voicechat17", value ? "False" : null);
-                App.FastFlags.SetPreset("Telemetry.Voicechat18", value ? "False" : null);
-                App.FastFlags.SetPreset("Telemetry.Voicechat19", value ? "0" : null);
-                App.FastFlags.SetPreset("Telemetry.Voicechat20", value ? "-1" : null);
-            }
-        }
-
-        public bool OldChromeUI
-        {
-            get => App.FastFlags?.GetPreset("UI.OldChromeUI1") == "False";
-            set
-            {
-                App.FastFlags.SetPreset("UI.OldChromeUI1", value ? "False" : null);
-                App.FastFlags.SetPreset("UI.OldChromeUI2", value ? "False" : null);
-                App.FastFlags.SetPreset("UI.OldChromeUI3", value ? "False" : null);
-                App.FastFlags.SetPreset("UI.OldChromeUI4", value ? "False" : null);
-                App.FastFlags.SetPreset("UI.OldChromeUI5", value ? "False" : null);
-                App.FastFlags.SetPreset("UI.OldChromeUI6", value ? "False" : null);
-                App.FastFlags.SetPreset("UI.OldChromeUI7", value ? "False" : null);
-                App.FastFlags.SetPreset("UI.OldChromeUI8", value ? "True" : null);
-                App.FastFlags.SetPreset("UI.OldChromeUI9", value ? "False" : null);
-                App.FastFlags.SetPreset("UI.OldChromeUI10", value ? "False" : null);
-            }
-        }
-
-        public bool BlockTencent
-        {
-            get => App.FastFlags?.GetPreset("Telemetry.Tencent1") == "/tencent/";
-            set
-            {
-                App.FastFlags.SetPreset("Telemetry.Tencent1", value ? "/tencent/" : null);
-                App.FastFlags.SetPreset("Telemetry.Tencent2", value ? "/tencent/" : null);
-                App.FastFlags.SetPreset("Telemetry.Tencent3", value ? "https://www.gov.cn" : null);
-                App.FastFlags.SetPreset("Telemetry.Tencent4", value ? "https://www.gov.cn" : null);
-                App.FastFlags.SetPreset("Telemetry.Tencent5", value ? "False" : null);
-                App.FastFlags.SetPreset("Telemetry.Tencent6", value ? "False" : null);
-                App.FastFlags.SetPreset("Telemetry.Tencent7", value ? "10000" : null);
-
-            }
-        }
-
         public bool WhiteSky
         {
             get => App.FastFlags.GetPreset("Graphic.WhiteSky") == "True";
@@ -1269,12 +749,6 @@ namespace Claudestrap.UI.ViewModels.Settings
                 App.FastFlags.SetPreset("Graphic.WhiteSky", value ? "True" : null);
                 App.FastFlags.SetPreset("Graphic.GraySky", value ? "True" : null);
             }
-        }
-
-        public bool ShowChunks
-        {
-            get => App.FastFlags.GetPreset("Debug.Chunks") == "True";
-            set => App.FastFlags.SetPreset("Debug.Chunks", value ? "True" : null);
         }
 
         public bool Pseudolocalization
@@ -1304,19 +778,6 @@ namespace Claudestrap.UI.ViewModels.Settings
             }
         }
 
-        public int FPSBufferPercentage
-        {
-            get => int.TryParse(App.FastFlags.GetPreset("Rendering.FrameRateBufferPercentage"), out int x) ? x : 0;
-            set
-            {
-                int clamped = Math.Max(0, Math.Min(100, value));
-                App.FastFlags.SetPreset(
-                    "Rendering.FrameRateBufferPercentage",
-                    clamped >= 1 ? clamped.ToString() : null
-                );
-            }
-        }
-
         public bool BetterPacketSending
         {
             get => App.FastFlags?.GetPreset("Network.BetterPacketSending1") == "0";
@@ -1332,12 +793,6 @@ namespace Claudestrap.UI.ViewModels.Settings
                 App.FastFlags.SetPreset("Network.BetterPacketSending8", value ? "1" : null);
                 App.FastFlags.SetPreset("Network.BetterPacketSending9", value ? "1047483647" : null);
             }
-        }
-
-        public int BufferArrayLength
-        {
-            get => int.TryParse(App.FastFlags.GetPreset("Recommended.Buffer"), out int x) ? x : 0;
-            set => App.FastFlags.SetPreset("Recommended.Buffer", value == 0 ? null : value);
         }
 
         public bool MinimalRendering
@@ -1368,49 +823,6 @@ namespace Claudestrap.UI.ViewModels.Settings
             }
         }
 
-
-        public IReadOnlyDictionary<RefreshRate, string?> RefreshRates => FastFlagManager.RefreshRates;
-        public RefreshRate SelectedRefreshRate
-        {
-            get => RefreshRates.FirstOrDefault(x => x.Value == App.FastFlags.GetPreset("System.TargetRefreshRate1")).Key;
-            set
-            {
-                if (value == RefreshRate.Default)
-                {
-                    App.FastFlags.SetPreset("System.TargetRefreshRate1", null);
-                    App.FastFlags.SetPreset("System.TargetRefreshRate2", null);
-                    App.FastFlags.SetPreset("System.TargetRefreshRate3", null);
-                    App.FastFlags.SetPreset("System.TargetRefreshRate4", null);
-                }
-                else
-                {
-                    App.FastFlags.SetPreset("System.TargetRefreshRate1", RefreshRates[value]);
-                    App.FastFlags.SetPreset("System.TargetRefreshRate2", RefreshRates[value]);
-                    App.FastFlags.SetPreset("System.TargetRefreshRate3", RefreshRates[value]);
-                    App.FastFlags.SetPreset("System.TargetRefreshRate4", RefreshRates[value]);
-                }
-            }
-        }
-
-        public IReadOnlyDictionary<Shader, string?> Shaders => FastFlagManager.Shaders;
-
-        public Shader SelectedShaderLevel
-        {
-            get => Shaders.FirstOrDefault(x => x.Value == App.FastFlags.GetPreset("Rendering.Shaders")).Key;
-            set
-            {
-                if (value == Shader.Disabled)
-                {
-                    App.FastFlags.SetPreset("Rendering.Shaders", null);
-                    App.FastFlags.SetPreset("Rendering.Shaders2", null);
-                }
-                else
-                {
-                    App.FastFlags.SetPreset("Rendering.Shaders", Shaders[value]);
-                    App.FastFlags.SetPreset("Rendering.Shaders2", "21");
-                }
-            }
-        }
 
 
 
@@ -1456,51 +868,6 @@ namespace Claudestrap.UI.ViewModels.Settings
 
 
         public IReadOnlyDictionary<string, string?>? CpuThreads => GetCpuThreads();
-        public KeyValuePair<string, string?> SelectedCpuThreads
-        {
-            get
-            {
-                string currentValue = App.FastFlags.GetPreset("System.CpuCore1") ?? "Automatic";
-                return CpuThreads?.FirstOrDefault(kvp => kvp.Key == currentValue) ?? default;
-            }
-            set
-            {
-                App.FastFlags.SetPreset("System.CpuCore1", value.Value);
-                OnPropertyChanged(nameof(SelectedCpuThreads));
-                App.FastFlags.SetPreset("System.CpuCore2", value.Value);
-                OnPropertyChanged(nameof(SelectedCpuThreads));
-                App.FastFlags.SetPreset("System.CpuCore3", value.Value);
-                OnPropertyChanged(nameof(SelectedCpuThreads));
-                App.FastFlags.SetPreset("System.CpuCore4", value.Value);
-                OnPropertyChanged(nameof(SelectedCpuThreads));
-                App.FastFlags.SetPreset("System.CpuCore5", value.Value);
-                OnPropertyChanged(nameof(SelectedCpuThreads));
-                App.FastFlags.SetPreset("System.CpuCore6", value.Value);
-                OnPropertyChanged(nameof(SelectedCpuThreads));
-                App.FastFlags.SetPreset("System.CpuCore7", value.Value);
-                OnPropertyChanged(nameof(SelectedCpuThreads));
-                App.FastFlags.SetPreset("System.CpuCore9", value.Value);
-                OnPropertyChanged(nameof(SelectedCpuThreads));
-                if (value.Value != null && int.TryParse(value.Value, out int parsedValue)) // sets cputhreads to the selected amount minus 1
-                {
-                    int adjustedValue = Math.Max(parsedValue - 1, 1); // Ensure the value does not go below on one
-                    App.FastFlags.SetPreset("System.CpuThreads", adjustedValue.ToString());
-                    OnPropertyChanged(nameof(SelectedCpuThreads));
-                    App.FastFlags.SetPreset("System.CpuCore8", adjustedValue.ToString());
-                    OnPropertyChanged(nameof(SelectedCpuThreads));
-                }
-                else
-                {
-                    // Handle the case where value.Value is null or not a valid integer
-                    App.FastFlags.SetPreset("System.CpuThreads", null);
-                    OnPropertyChanged(nameof(SelectedCpuThreads));
-                    App.FastFlags.SetPreset("System.CpuCore8", null);
-                    OnPropertyChanged(nameof(SelectedCpuThreads));
-                }
-
-            }
-        }
-
         public static IReadOnlyDictionary<string, string?> GetCpuCoreMinThreadCount()
         {
             const string LOG_IDENT = "FFlagPresets::GetCpuCoreMinThreadCount";
@@ -1530,55 +897,6 @@ namespace Claudestrap.UI.ViewModels.Settings
 
         public IReadOnlyDictionary<string, string?>? CpuCoreMinThreadCount => GetCpuCoreMinThreadCount();
 
-        public KeyValuePair<string, string?> SelectedCpuCoreMinThreadCount
-        {
-            get
-            {
-                string currentValue = App.FastFlags.GetPreset("System.CpuCoreMinThreadCount") ?? "Automatic";
-                return CpuThreads?.FirstOrDefault(kvp => kvp.Key == currentValue) ?? default;
-            }
-            set
-            {
-                // Save selected value as-is
-                App.FastFlags.SetPreset("System.CpuCoreMinThreadCount", value.Value);
-                OnPropertyChanged(nameof(SelectedCpuThreads));
 
-                if (value.Value != null && int.TryParse(value.Value, out int parsedValue))
-                {
-                    // Adjust to at least 0 (not below)
-                    int adjustedValue = Math.Max(parsedValue - 1, 1);
-                    App.FastFlags.SetPreset("System.CpuCoreMinThreadCount", adjustedValue.ToString());
-                }
-                else
-                {
-                    App.FastFlags.SetPreset("System.CpuCoreMinThreadCount", null);
-                }
-                OnPropertyChanged(nameof(SelectedCpuCoreMinThreadCount));
-            }
-        }
-
-
-        // INotifyPropertyChanged implementation
-        public new event PropertyChangedEventHandler? PropertyChanged;
-
-        protected bool SetProperty<T>(ref T field, T newValue, [CallerMemberName] string? propertyName = null)
-        {
-            if (!Equals(field, newValue))
-            {
-                field = newValue;
-                PropertyChanged?.Invoke(this, new PropertyChangedEventArgs(propertyName));
-                return true;
-            }
-
-            return false;
-        }
-
-        private System.Collections.IEnumerable? profileModes;
-
-        public System.Collections.IEnumerable? ProfileModes { get => profileModes; set => SetProperty(ref profileModes, value); }
-
-        private string selectedProfileMods = string.Empty;
-
-        public string SelectedProfileMods { get => selectedProfileMods; set => SetProperty(ref selectedProfileMods, value); }
     }
 }

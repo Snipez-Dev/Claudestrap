@@ -12,7 +12,6 @@ namespace Claudestrap.UI.Elements.Settings.Pages
     public partial class AppearancePage
     {
         private readonly AppearanceViewModel _appearanceViewModel;
-        private bool isThemeInitialized = false;
 
         public AppearancePage()
         {
@@ -31,20 +30,6 @@ namespace Claudestrap.UI.Elements.Settings.Pages
 
             _appearanceViewModel.OnPropertyChanged(nameof(_appearanceViewModel.SelectedCustomTheme));
             _appearanceViewModel.OnPropertyChanged(nameof(_appearanceViewModel.SelectedCustomThemeName));
-        }
-
-        private async void ThemeComboBox_SelectionChanged(object sender, SelectionChangedEventArgs e)
-        {
-            if (!isThemeInitialized)
-            {
-                isThemeInitialized = true;
-                return;
-            }
-
-            Frontend.ShowMessageBox(
-                "Theme applied!\nIf the theme didn't apply, please restart Claudestrap.",
-                MessageBoxImage.Information
-            );
         }
 
         private void OptionControl_Loaded(object sender, RoutedEventArgs e)

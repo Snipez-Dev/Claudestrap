@@ -43,8 +43,7 @@
                      Title="Music Player"
                      ShowMinimize="True"
                      ShowMaximize="True"
-                     Icon="{DynamicResource AppLogo}"
-                     Background="{DynamicResource WindowTitleBarBackgroundBrush}" />
+                     Icon="{DynamicResource AppLogo}" />
 
         <TabControl Grid.Row="1"
                     Margin="12"

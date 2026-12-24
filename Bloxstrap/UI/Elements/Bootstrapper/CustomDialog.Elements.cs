@@ -382,7 +382,7 @@ namespace Claudestrap.UI.Elements.Bootstrapper
             if (theme == Theme.Default)
                 theme = App.Settings.Prop.Theme2;
 
-            var wpfUiTheme = theme.GetFinal() == Theme.Dark ? Wpf.Ui.Appearance.ThemeType.Dark : Wpf.Ui.Appearance.ThemeType.Light;
+            var wpfUiTheme = theme.GetFinal() == Theme.Light ? Wpf.Ui.Appearance.ThemeType.Light : Wpf.Ui.Appearance.ThemeType.Dark;
 
             dialog.Resources.MergedDictionaries.Clear();
             dialog.Resources.MergedDictionaries.Add(new ThemesDictionary() { Theme = wpfUiTheme });

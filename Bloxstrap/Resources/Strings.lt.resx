@@ -389,12 +389,6 @@ Jei ne, praneškite apie šią išimtį per [„GitHub“ problemą]({1}) kartu 
   <data name="Enums.Theme.Light" xml:space="preserve">
     <value>Šviesi</value>
   </data>
-  <data name="Enums.Theme.Red" xml:space="preserve">
-    <value>Šviesi</value>
-  </data>
-  <data name="Enums.Theme.Blue" xml:space="preserve">
-    <value>Šviesi</value>
-  </data>
   <data name="InstallChecker.Updated" xml:space="preserve">
     <value>„Claudestrap“ buvo atnaujintas į v{0}.</value>
   </data>

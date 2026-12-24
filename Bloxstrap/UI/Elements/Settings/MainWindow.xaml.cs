@@ -1,7 +1,3 @@
-using DiscordRPC;
-using DiscordRPC.Logging;
-using Microsoft.VisualBasic.ApplicationServices;
-using Microsoft.Web.WebView2.Core;
 using System;
 using System.Collections.ObjectModel;
 using System.ComponentModel;
@@ -35,27 +31,16 @@ namespace Claudestrap.UI.Elements.Settings
     public partial class MainWindow : INavigationWindow
     {
         private Models.Persistable.WindowState _state => App.State.Prop.SettingsWindow;
-        private bool _isSaveAndLaunchClicked = false;
         private readonly Random _snowRandom = new();
         private readonly List<Snowflake> _snowflakes = new();
         private readonly DispatcherTimer _snowTimer;
-        private DiscordRpcClient? _discordClient;
-        private bool _discordRpcEnabled = App.Settings.Prop.VoidRPC;
         private AppearanceViewModel _appearanceViewModel;
         private DispatcherTimer _backgroundUpdateTimer;
         private string? _currentBackgroundPath;
         private FileSystemWatcher? _appearanceViewModelWatcher;
-        private bool _spotifyInitialized = false;
-        private Vector _currentOffset;
-        private Vector _targetOffset;
-        private double _currentRotation;
-        private double _targetRotation;
         private DispatcherTimer _searchDebounceTimer;
         private List<TextBlock> _allTextBlocksCache = new List<TextBlock>();
         private Page _lastPage = null;
-        private const double MaxOffset = 0.04;
-        private const double MaxRotation = 5.0;
-        private const double FollowSpeed = 0.035;
         private readonly Dictionary<Wpf.Ui.Controls.NavigationItem, Wpf.Ui.Common.SymbolRegular> _defaultIcons = new();
         private string TabsConfigPath => Path.Combine(Paths.Base, "TabsConfig.json");
         private readonly List<Type> _pagesToHideSearchBox = new List<Type> // idfk my lazy bum ass didnt wanna spent 4000hours tranna figure another way for all tis bullshit of work took me 1 day for this shit FAHHHHHHHHHH WSEIEWMIEWOMHGEW
@@ -63,8 +48,6 @@ namespace Claudestrap.UI.Elements.Settings
         typeof(FastFlagEditorPage),
         typeof(NewsPage),
         typeof(NvidiaFFlagEditorPage),
-        typeof(ReleasesPage),
-        // typeof(DonoPage), // removed: no donations
         typeof(ServerBrowserPage),
         };
 
@@ -74,7 +57,6 @@ namespace Claudestrap.UI.Elements.Settings
             InitializeViewModel();
             InitializeWindowState();
             UpdateButtonContent();
-            InitializeDiscordRPC();
             RegisterHoverIcons();
             _appearanceViewModel = new AppearanceViewModel();
             InitializeBackgroundSettingsWatcher();
@@ -95,7 +77,6 @@ namespace Claudestrap.UI.Elements.Settings
             _backgroundUpdateTimer.Tick += BackgroundUpdateTimer_Tick;
             _backgroundUpdateTimer.Start();
 
-            Loaded += MainWindow_Loaded;
             SizeChanged += MainWindow_SizeChanged;
 
             RootFrame.Navigated += RootFrame_Navigated;
@@ -390,7 +371,6 @@ namespace Claudestrap.UI.Elements.Settings
             CreateToolItem("Disable RobloxCrashHandler", "Disables the RobloxCrashHandler that runs on startup, improving memory and RAM efficiency.");
             CreateToolItem("Exclusive Fullscreen", "Enables exclusive fullscreen mode. This may fix latency issues.");
             CreateToolItem("Background Snow", "Adds Snow to Claudestraps background (Restart Required)");
-            CreateToolItem("Gradient Movement", "Adds a Gradient Movement with Cursor (Restart Required)");
             CreateToolItem("Smooth ScrollBar", "Adds a Smooth ScrollBar Movement (Restart Required)");
 
             toolboxWindow.ShowDialog();
@@ -413,14 +393,14 @@ namespace Claudestrap.UI.Elements.Settings
             var border = new Border
             {
                 Background = Brushes.Transparent,
-                BorderBrush = new SolidColorBrush(Color.FromRgb(80, 80, 80)),
                 BorderThickness = new Thickness(1),
                 CornerRadius = new CornerRadius(6),
                 Padding = new Thickness(8)
             };
+            border.SetResourceReference(Border.BorderBrushProperty, "LineColor");
 
             var stack = new StackPanel();
-            stack.Children.Add(new TextBlock { Text = header, FontWeight = FontWeights.Bold, Foreground = Brushes.White });
+            stack.Children.Add(new TextBlock { Text = header, FontWeight = FontWeights.Bold });
 
             if (!string.IsNullOrEmpty(description))
             {
@@ -429,8 +409,7 @@ namespace Claudestrap.UI.Elements.Settings
                     Text = description,
                     FontSize = 12,
                     TextWrapping = TextWrapping.Wrap,
-                    Margin = new Thickness(0, 5, 0, 5),
-                    Foreground = Brushes.White
+                    Margin = new Thickness(0, 5, 0, 5)
                 });
             }
 
@@ -558,84 +537,6 @@ namespace Claudestrap.UI.Elements.Settings
             for (int i = 0; i < columns; i++)
                 controlsGrid.ColumnDefinitions.Add(new ColumnDefinition());
 
-            void AddOption(string header, string description, bool isShared)
-            {
-                var optionControl = new OptionControl { Margin = new Thickness(5) };
-                var border = new Border
-                {
-                    Background = Brushes.Transparent,
-                    BorderBrush = new SolidColorBrush(Color.FromRgb(80, 80, 80)),
-                    BorderThickness = new Thickness(1),
-                    CornerRadius = new CornerRadius(6),
-                    Padding = new Thickness(8)
-                };
-
-                var stack = new StackPanel();
-                stack.Children.Add(new TextBlock
-                {
-                    Text = header,
-                    FontWeight = FontWeights.Bold,
-                    Foreground = Brushes.White
-                });
-                if (!string.IsNullOrEmpty(description))
-                {
-                    stack.Children.Add(new TextBlock
-                    {
-                        Text = description,
-                        FontSize = 12,
-                        TextWrapping = TextWrapping.Wrap,
-                        Margin = new Thickness(0, 5, 0, 5),
-                        Foreground = Brushes.White
-                    });
-                }
-
-                bool currentValue = isShared ? GlobalToggleManager.Get(header) : newTab.Options.GetValueOrDefault(header, false);
-
-                var toggle = new ToggleSwitch
-                {
-                    IsChecked = currentValue,
-                    Margin = new Thickness(0, 5, 0, 0),
-                    Tag = header
-                };
-
-                toggle.Checked += (_, _) =>
-                {
-                    if (isShared) GlobalToggleManager.Set(header, true);
-                    else newTab.Options[header] = true;
-
-                    ApplyGlobalEffect(header, true);
-                    RefreshAllTabs(vm, header);
-                    SaveTabsStructure();
-                };
-
-                toggle.Unchecked += (_, _) =>
-                {
-                    if (isShared) GlobalToggleManager.Set(header, false);
-                    else newTab.Options[header] = false;
-
-                    ApplyGlobalEffect(header, false);
-                    RefreshAllTabs(vm, header);
-                    SaveTabsStructure();
-                };
-
-                stack.Children.Add(toggle);
-                border.Child = stack;
-                optionControl.Content = border;
-
-                int index = controlsGrid.Children.Count;
-                int row = index / columns;
-                int col = index % columns;
-
-                while (controlsGrid.RowDefinitions.Count <= row)
-                    controlsGrid.RowDefinitions.Add(new RowDefinition { Height = GridLength.Auto });
-
-                Grid.SetRow(optionControl, row);
-                Grid.SetColumn(optionControl, col);
-                controlsGrid.Children.Add(optionControl);
-
-                newTab.Options[header] = currentValue;
-            }
-
             plusButton.Click += (_, _) =>
             {
                 OpenToolbox(newTab, vm);
@@ -646,77 +547,6 @@ namespace Claudestrap.UI.Elements.Settings
             vm.SelectedTab = newTab;
 
             SaveTabsStructure();
-
-            void RefreshAllTabs(MainWindowViewModel viewModel, string key)
-            {
-                foreach (var tab in viewModel.Tabs)
-                {
-                    if (tab.PageInstance?.Content is Grid root)
-                    {
-                        foreach (var toggle in FindVisualChildren<ToggleSwitch>(root))
-                        {
-                            if (toggle.Tag?.ToString() == key)
-                                toggle.IsChecked = GlobalToggleManager.Get(key);
-                        }
-                    }
-                }
-            }
-
-            static IEnumerable<T> FindVisualChildren<T>(DependencyObject parent) where T : DependencyObject
-            {
-                for (int i = 0; i < VisualTreeHelper.GetChildrenCount(parent); i++)
-                {
-                    var child = VisualTreeHelper.GetChild(parent, i);
-                    if (child is T t) yield return t;
-                    foreach (var sub in FindVisualChildren<T>(child)) yield return sub;
-                }
-            }
-
-            void SaveTabs()
-            {
-                if (vm.Tabs == null) return;
-                var blueprint = vm.Tabs.Select(t => new TabBlueprint
-                {
-                    Title = t.Title,
-                    Headers = new List<HeaderControlData>(),
-                    Options = t.Options.Select(o => new OptionControlData
-                    {
-                        Header = o.Key,
-                        Description = "",
-                        ControlType = "ToggleSwitch",
-                        IsChecked = o.Value,
-                        Margin = new SerializableThickness(0, 5, 0, 0)
-                    }).ToList()
-                }).ToList();
-
-                File.WriteAllText(TabsConfigPath, JsonSerializer.Serialize(blueprint, new JsonSerializerOptions { WriteIndented = true }));
-            }
-        }
-
-        private void ApplyGlobalEffect(string header, bool isOn)
-        {
-            switch (header)
-            {
-                case "FullBright": App.Settings.Prop.Fullbright = isOn; break;
-                case "Crosshair": App.Settings.Prop.Crosshair = isOn; break;
-                case "Enable Overlay": App.Settings.Prop.OverlaysEnabled = isOn; break;
-                case "Windows FPS Counter": App.Settings.Prop.FPSCounter = isOn; break;
-                case "Current Time": App.Settings.Prop.CurrentTimeDisplay = isOn; break;
-                case "Lighting Changer (BETA)": App.Settings.Prop.MotionBlurOverlay = isOn; break;
-                case var s when s == Strings.Menu_Integrations_EnableActivityTracking_Title: App.Settings.Prop.EnableActivityTracking = isOn; break;
-                case var s when s == Strings.Menu_Integrations_QueryServerLocation_Title: App.Settings.Prop.ShowServerDetails = isOn; break;
-                case var s when s == Strings.Menu_Integrations_DesktopApp_Title: App.Settings.Prop.UseDisableAppPatch = isOn; break;
-                case var s when s == Strings.Menu_Integrations_ShowGameActivity_Title: App.Settings.Prop.UseDiscordRichPresence = isOn; break;
-                case var s when s == Strings.Menu_Integrations_ShowAccountOnProfile_Title: App.Settings.Prop.ShowAccountOnRichPresence = isOn; break;
-                case var s when s == Strings.Menu_Behaviour_ConfirmLaunches_Title: App.Settings.Prop.ConfirmLaunches = isOn; break;
-                case var s when s == Strings.Menu_Behaviour_ForceRobloxLanguage_Title: App.Settings.Prop.ForceRobloxLanguage = isOn; break;
-                case "Disable Background Window": App.Settings.Prop.BackgroundWindow = isOn; break;
-                case "Disable RobloxCrashHandler": App.Settings.Prop.DisableCrash = isOn; break;
-                case "Exclusive Fullscreen": App.Settings.Prop.ExclusiveFullscreen = isOn; break;
-                case "Background Snow": App.Settings.Prop.SnowWOWSOCOOLWpfSnowbtw = isOn; break;
-                case "Gradient Movement": App.Settings.Prop.GRADmentFR = isOn; break;
-                case "Smooth ScrollBar": App.Settings.Prop.SmooothBARRyesirikikthxlucipook = isOn; break;
-            }
         }
 
         public static class GlobalToggleManager
@@ -742,7 +572,6 @@ namespace Claudestrap.UI.Elements.Settings
                     "Disable RobloxCrashHandler" => App.Settings.Prop.DisableCrash,
                     "Exclusive Fullscreen" => App.Settings.Prop.ExclusiveFullscreen,
                     "Background Snow" => App.Settings.Prop.SnowWOWSOCOOLWpfSnowbtw,
-                    "Gradient Movement" => App.Settings.Prop.GRADmentFR,
                     "Smooth ScrollBar" => App.Settings.Prop.SmooothBARRyesirikikthxlucipook,
                     _ => false
                 };
@@ -769,7 +598,6 @@ namespace Claudestrap.UI.Elements.Settings
                     case "Disable RobloxCrashHandler": App.Settings.Prop.DisableCrash = value; break;
                     case "Exclusive Fullscreen": App.Settings.Prop.ExclusiveFullscreen = value; break;
                     case "Background Snow": App.Settings.Prop.SnowWOWSOCOOLWpfSnowbtw = value; break;
-                    case "Gradient Movement": App.Settings.Prop.GRADmentFR = value; break;
                     case "Smooth ScrollBar": App.Settings.Prop.SmooothBARRyesirikikthxlucipook = value; break;
                 }
 
@@ -886,7 +714,7 @@ namespace Claudestrap.UI.Elements.Settings
             {
                 if (IsFuzzyMatch(tb.Text, query))
                 {
-                    tb.Background = (SolidColorBrush)SystemParameters.WindowGlassBrush; // fuckass windows accent color
+                    tb.SetResourceReference(TextBlock.BackgroundProperty, "SearchHighlightBrush");
                     FlashHighlight(tb);
                     matches.Add(tb);
                 }
@@ -1236,153 +1064,6 @@ namespace Claudestrap.UI.Elements.Settings
             }
         }
 
-        private void RootGrid_MouseMove(object sender, MouseEventArgs e)
-        {
-            if (sender is not FrameworkElement fe)
-                return;
-
-            var pos = e.GetPosition(fe);
-            var nx = (pos.X / fe.ActualWidth - 0.5) * 2;
-            var ny = (pos.Y / fe.ActualHeight - 0.5) * 2;
-
-            _targetOffset = new Vector(
-                nx * MaxOffset,
-                ny * MaxOffset
-            );
-
-            _targetRotation = nx * MaxRotation;
-        }
-
-        private void RootGrid_MouseLeave(object sender, MouseEventArgs e)
-        {
-            _targetOffset = new Vector(0, 0); // blah this just resets the values all back to normal value 0 :)
-            _targetRotation = 0;
-        }
-
-        private void CompositionTarget_Rendering(object? sender, EventArgs e)
-        {
-            var offsetDelta = _targetOffset - _currentOffset;
-            var rotationDelta = _targetRotation - _currentRotation;
-
-            // Skip the frame entirely once the parallax has settled. WPF was recomposing
-            // the whole gradient layer every 16 ms even when the values had converged,
-            // which was the single biggest render cost on the settings window.
-            if (Math.Abs(offsetDelta.X) < 0.001 && Math.Abs(offsetDelta.Y) < 0.001
-                && Math.Abs(rotationDelta) < 0.05)
-                return;
-
-            _currentOffset += offsetDelta * FollowSpeed;
-            _currentRotation += rotationDelta * FollowSpeed;
-
-            BackgroundGradientTranslate.X = _currentOffset.X;
-            BackgroundGradientTranslate.Y = _currentOffset.Y;
-            BackgroundGradientRotate.Angle = _currentRotation;
-        }
-
-        private void InitializeDiscordRPC()
-        {
-            if (!_discordRpcEnabled || _discordClient != null) return;
-
-            _discordClient = new DiscordRpcClient("1459679943498661910");
-
-            _discordClient.Logger = new ConsoleLogger() { Level = LogLevel.Warning };
-            _discordClient.OnReady += (sender, e) =>
-            {
-                App.Logger.WriteLine("DiscordRPC", $"Connected to Discord as {e.User.Username}");
-            };
-
-            _discordClient.OnError += (sender, e) =>
-            {
-                App.Logger.WriteLine("DiscordRPC", $"DiscordRPC Error: {e.Message}");
-            };
-
-            _discordClient.Initialize();
-
-            if (RootNavigation != null)
-            {
-                RootNavigation.Navigated += (s, e) => UpdateDiscordPresence();
-            }
-
-            UpdateDiscordPresence();
-        }
-
-        private string GetCurrentPageName()
-        {
-            if (RootNavigation == null)
-                return "Idle";
-
-            object? selectedItem = null;
-            if (RootNavigation.Items != null &&
-                RootNavigation.SelectedPageIndex >= 0 &&
-                RootNavigation.SelectedPageIndex < RootNavigation.Items.Count)
-            {
-                selectedItem = RootNavigation.Items[RootNavigation.SelectedPageIndex];
-            }
-
-            if (selectedItem is Wpf.Ui.Controls.NavigationItem navItem)
-            {
-                if (!string.IsNullOrWhiteSpace(navItem.Content?.ToString()))
-                    return navItem.Content!.ToString();
-
-                if (navItem.PageType != null)
-                    return navItem.PageType.Name;
-            }
-
-            if (RootFrame?.Content != null)
-            {
-                return RootFrame.Content.GetType().Name;
-            }
-
-            return "Idle";
-        }
-
-        public void ToggleDiscordRPC(bool enabled)
-        {
-            _discordRpcEnabled = enabled;
-
-            if (enabled) InitializeDiscordRPC();
-            if (_discordClient == null) return;
-
-            if (!_discordRpcEnabled)
-            {
-                _discordClient.ClearPresence();
-                App.Logger.WriteLine("DiscordRPC", "DiscordRPC disabled.");
-            }
-            else
-            {
-                UpdateDiscordPresence();
-                App.Logger.WriteLine("DiscordRPC", "DiscordRPC enabled.");
-            }
-        }
-
-        private void UpdateDiscordPresence()
-        {
-            if (_discordClient == null || !_discordRpcEnabled) return;
-
-            string pageName = GetCurrentPageName();
-            string currentTime = DateTime.Now.ToString("hh:mm tt");
-
-            _discordClient.SetPresence(new DiscordRPC.RichPresence()
-            {
-                Details = $"Viewing {pageName}", // the fuck was there state I just relized that it already displays fucking Claudestrap THE FUCK
-                State = $"Current Time: {currentTime}",
-                Timestamps = DiscordRPC.Timestamps.Now,
-                Buttons = new[]
-                {
-            new DiscordRPC.Button
-            {
-                Label = "Discord",
-                Url = "https://discord.gg/bzdbHHytFR"
-            },
-            new DiscordRPC.Button
-            {
-                Label = "Github",  // sick of this shit ❤️‍🔥 why the fuck I put fire emoji it came out as a heart + fire fah
-                Url = $"https://github.com/{App.ProjectRepository}"
-            }
-        }
-            });
-        }
-
         public void UpdateFastFlagEditorVisibility()
         {
             if (FastFlagEditorNavItem == null)
@@ -1395,14 +1076,10 @@ namespace Claudestrap.UI.Elements.Settings
             FastFlagEditorNavItem.Visibility = shouldBeVisible ? Visibility.Visible : Visibility.Collapsed;
         }
 
-        private async void MainWindow_Loaded(object? sender, RoutedEventArgs e)
+        private void MainWindow_Loaded(object? sender, RoutedEventArgs e)
         {
             LoadTabsStructure();
             InitializeNavigation();
-            if (App.Settings.Prop.GRADmentFR)
-            {
-                CompositionTarget.Rendering += CompositionTarget_Rendering;
-            }
             if (App.Settings.Prop.SnowWOWSOCOOLWpfSnowbtw)
             {
                 InitSnow();
@@ -1415,13 +1092,6 @@ namespace Claudestrap.UI.Elements.Settings
                 if (SnowCanvas != null)
                     SnowCanvas.Visibility = Visibility.Collapsed;
             }
-
-            await Dispatcher.InvokeAsync(() => { }, System.Windows.Threading.DispatcherPriority.Loaded);
-
-            // Intro storyboard is disabled — it fired a 0.9s scale+blur animation on
-            // every open which showed up as an obvious hitch on lower-spec machines.
-            IntroOverlay.Visibility = Visibility.Collapsed;
-            IntroOverlay.Opacity = 0;
         }
 
         private Size _lastSnowCanvasSize = Size.Empty;
@@ -1466,9 +1136,9 @@ namespace Claudestrap.UI.Elements.Settings
                 {
                     Width = size,
                     Height = size,
-                    Fill = Brushes.White,
                     Opacity = _snowRandom.NextDouble() * 0.6 + 0.3
                 };
+                ellipse.SetResourceReference(Shape.FillProperty, "IconColor");
                 SnowCanvas.Children.Add(ellipse);
 
                 _snowflakes.Add(new Snowflake
@@ -1582,7 +1252,12 @@ namespace Claudestrap.UI.Elements.Settings
             if (RootNavigation == null)
                 return;
 
-            RootNavigation.SelectedPageIndex = App.State.Prop.LastPage;
+            var pages = RootNavigation.Items.Concat(RootNavigation.Footer).ToList();
+            int page = App.State.Prop.LastPage;
+            if (pages.ElementAtOrDefault(page) is not NavigationItem { PageType: not null })
+                page = pages.FindIndex(x => x is NavigationItem { PageType: not null });
+
+            RootNavigation.SelectedPageIndex = page;
             RootNavigation.Navigated += SaveNavigation;
         }
 
@@ -1591,14 +1266,12 @@ namespace Claudestrap.UI.Elements.Settings
 
         private void OnRequestSaveNotice(object? sender, EventArgs e)
         {
-            if (!_isSaveAndLaunchClicked)
-                SettingsSavedSnackbar.Show();
+            SettingsSavedSnackbar.Show();
         }
 
         private void OnRequestSaveLaunchNotice(object? sender, EventArgs e)
         {
-            if (!_isSaveAndLaunchClicked)
-                SettingsSavedLaunchSnackbar.Show();
+            SettingsSavedLaunchSnackbar.Show();
         }
 
         private async Task ShowAlreadyRunningSnackbarAsync()
@@ -1617,11 +1290,6 @@ namespace Claudestrap.UI.Elements.Settings
             Close();
         }
 
-        private void OnSaveAndLaunchButtonClick(object sender, EventArgs e)
-        {
-            _isSaveAndLaunchClicked = true;
-        }
-
         #endregion
 
         #region Window Events
@@ -1634,7 +1302,6 @@ namespace Claudestrap.UI.Elements.Settings
 
         private void WpfUiWindow_Closed(object sender, EventArgs e)
         {
-            CompositionTarget.Rendering -= CompositionTarget_Rendering;
             if (App.LaunchSettings.TestModeFlag.Active)
                 LaunchHandler.LaunchRoblox(LaunchMode.Player);
             else
@@ -1658,7 +1325,6 @@ namespace Claudestrap.UI.Elements.Settings
         private void SaveNavigation(INavigation sender, RoutedNavigationEventArgs e)
         {
             App.State.Prop.LastPage = RootNavigation.SelectedPageIndex;
-            UpdateDiscordPresence();
         }
 
         #endregion
@@ -1673,19 +1339,6 @@ namespace Claudestrap.UI.Elements.Settings
         public void CloseWindow() => Close();
 
         #endregion
-
-        #region Placeholder Events
-
-        private void NavigationItem_Click(object sender, RoutedEventArgs e) { }
-        private void NavigationItem_Click_1(object sender, RoutedEventArgs e) { }
-
-
-        private void Button_Click_1(object sender, RoutedEventArgs e)
-        {
-        }
-
-
-        private void Button_Click_2(object sender, RoutedEventArgs e) { }
 
         public class TabItemViewModel
         {
@@ -1745,7 +1398,5 @@ namespace Claudestrap.UI.Elements.Settings
             public bool IsChecked { get; set; }
             public SerializableThickness Margin { get; set; } = new SerializableThickness();
         }
-
-        #endregion
     }
 }

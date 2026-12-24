@@ -389,12 +389,6 @@ Dacă nu, atunci vă rugăm să raportați această eroare printr-o [problemă G
   <data name="Enums.Theme.Light" xml:space="preserve">
     <value>Luminos</value>
   </data>
-  <data name="Enums.Theme.Red" xml:space="preserve">
-    <value>Luminos</value>
-  </data>
-  <data name="Enums.Theme.Blue" xml:space="preserve">
-    <value>Luminos</value>
-  </data>
   <data name="InstallChecker.Updated" xml:space="preserve">
     <value>Claudestrap a fost actualizat la v{0}</value>
   </data>

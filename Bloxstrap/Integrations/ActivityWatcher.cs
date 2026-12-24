@@ -6,7 +6,6 @@ using System.Runtime.InteropServices;
 using System.Text.Json;
 using System.Text.RegularExpressions;
 using System.Threading.Tasks;
-using Claudestrap.UI.Elements.Settings.Pages;
 using static Claudestrap.Models.Persistable.AppSettings;
 
 namespace Claudestrap.Integrations
@@ -29,7 +28,6 @@ namespace Claudestrap.Integrations
         private const string GameJoiningPrivateServerPattern = @"""accessCode"":""([0-9a-f\-]{36})""";
         private const string GameJoiningUniversePattern = @"universeid:([0-9]+).*userid:([0-9]+)";
         private const string GameJoiningUDMUXPattern = @"UDMUX Address = ([0-9\.]+), Port = [0-9]+ \| RCC Server Address = ([0-9\.]+), Port = [0-9]+";
-        private const string GameJoinedEntryPattern = @"serverId:\s*([0-9a-f\-]{36})";
         private const string GameMessageEntryPattern = @"\[ClaudestrapRPC\] (.*)";
         private const string GamePlayerJoinLeavePattern = @"(added|removed): (.*) (.*[0-9])";
         private const string GameMessageLogPattern = @"Success Text: (.*)";
@@ -94,7 +92,6 @@ namespace Claudestrap.Integrations
         private static ResolutionSetting? _originalResolution;
         private static bool _resolutionApplied = false;
 
-        private DateTime _lastRejoinAttempt = DateTime.MinValue;
         private DateTime LastRPCRequest;
 
         public string LogLocation = null!;
@@ -111,29 +108,6 @@ namespace Claudestrap.Integrations
                 LogLocation = logFile;
         }
 
-        public async Task<string?> GetGameIconAsync()
-        {
-            try
-            {
-                if (Data.UniverseId == 0)
-                    return null;
-
-                using var client = new System.Net.Http.HttpClient();
-                string url = $"https://thumbnails.roblox.com/v1/games/icons?universeIds={Data.UniverseId}&size=150x150&format=Png&isCircular=true";
-                var json = await client.GetStringAsync(url);
-
-                using JsonDocument doc = JsonDocument.Parse(json);
-                return doc.RootElement
-                    .GetProperty("data")[0]
-                    .GetProperty("imageUrl")
-                    .GetString();
-            }
-            catch
-            {
-                return null;
-            }
-        }
-
         public async Task<int> GetPlayerCount()
         {
             if (Data.PlaceId == 0)
@@ -148,13 +122,7 @@ namespace Claudestrap.Integrations
                 var response = JsonSerializer.Deserialize<ServerResponse>(json,
                     new JsonSerializerOptions { PropertyNameCaseInsensitive = true });
 
-                if (response?.Data != null)
-                {
-                    var currentServer = response.Data.FirstOrDefault(s => s.Id == Data.JobId);
-                    countFromApi = currentServer != null
-                        ? currentServer.Playing
-                        : response.Data.Sum(s => s.Playing);
-                }
+                countFromApi = response?.Data?.FirstOrDefault(s => s.Id == Data.JobId)?.Playing ?? 0;
             }
             catch { }
 
@@ -465,16 +433,8 @@ namespace Claudestrap.Integrations
             if (!settings.UsePlaceId || settings.InGameResolution is null)
                 return;
 
-            if (settings.MatchUniverseId)
-            {
-                if (Data.UniverseId == 0 || settings.TargetUniverseId != Data.UniverseId)
-                    return;
-            }
-            else
-            {
-                if (!long.TryParse(settings.PlaceId, out long targetPlaceId) || Data.PlaceId != targetPlaceId)
-                    return;
-            }
+            if (!long.TryParse(settings.PlaceId, out long targetPlaceId) || Data.PlaceId != targetPlaceId)
+                return;
 
             App.Logger.WriteLine("ActivityWatcher",
                 $"Applying in-game resolution (Universe={Data.UniverseId}, Place={Data.PlaceId})");

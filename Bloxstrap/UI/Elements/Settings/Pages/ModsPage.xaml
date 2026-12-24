@@ -26,7 +26,7 @@
     <StackPanel Margin="0,0,14,14">
         <TextBlock
             FontSize="14"
-            Foreground="{StaticResource TextFillColorSecondaryBrush}"
+            Foreground="{DynamicResource TextFillColorSecondaryBrush}"
             Text="{x:Static resources:Strings.Menu_Mods_Description}"
             TextWrapping="Wrap" />
 
@@ -73,7 +73,7 @@
                     <controls:MarkdownTextBlock
                         Margin="0,2,0,0"
                         FontSize="12"
-                        Foreground="{StaticResource TextFillColorTertiaryBrush}"
+                        Foreground="{DynamicResource TextFillColorTertiaryBrush}"
                         MarkdownText="{Binding Source={x:Static resources:Strings.Menu_Mods_Misc_CompatibilitySettings_Description}, Converter={StaticResource StringFormatConverter}, ConverterParameter='https://devblogs.microsoft.com/directx/demystifying-full-screen-optimizations/'}"
                         TextWrapping="Wrap" />
                 </StackPanel>
@@ -92,13 +92,6 @@
             Margin="0,0,0,16"
             Text="{x:Static resources:Strings.Common_Presets}" />
 
-                    <ui:CardAction Grid.Row="0" Grid.Column="0" Icon="DocumentTextToolbox20" Command="models:GlobalViewModel.OpenWebpageCommand" CommandParameter="https://Claudestrapp.netlify.app/mods/mods">
-                        <StackPanel>
-                            <TextBlock FontSize="14" Text="Find Mods" FontWeight="Medium" />
-                            <TextBlock Margin="0,2,0,0" FontSize="12" Text="Search for Mods on the Claudestrap Website." Padding="0,0,16,0"  Foreground="{DynamicResource TextFillColorTertiaryBrush}" TextWrapping="Wrap" />
-                        </StackPanel>
-                    </ui:CardAction>
-
                     <ui:CardExpander IsExpanded="False" Margin="0,8,0,0">
                         <ui:CardExpander.Header>
                             <Grid>
@@ -111,7 +104,7 @@
                                     <TextBlock
                             Margin="0,2,0,0"
                             FontSize="12"
-                            Foreground="{StaticResource TextFillColorTertiaryBrush}"
+                            Foreground="{DynamicResource TextFillColorTertiaryBrush}"
                             Text="Configure UI overlays and Custom Crosshair overlay" />
                                 </StackPanel>
                             </Grid>
@@ -121,29 +114,6 @@
 
                             <ui:CardExpander IsExpanded="False" Header="Custom Crosshair">
                                 <StackPanel>
-
-                                    <ui:CardAction
-            Grid.Row="0"
-            Grid.Column="0"
-            Icon="CursorHover24"
-            Command="models:GlobalViewModel.OpenWebpageCommand"
-            CommandParameter="https://Claudestrapp.netlify.app/crosshairs/crosshairs">
-
-                                        <StackPanel>
-                                            <TextBlock
-                    FontSize="14"
-                    Text="Crosshair Codes"
-                    FontWeight="Medium" />
-
-                                            <TextBlock
-                    Margin="0,2,0,0"
-                    FontSize="12"
-                    Text="Find Crosshairs you would like to use!"
-                    Padding="0,0,16,0"
-                    Foreground="{DynamicResource TextFillColorTertiaryBrush}"
-                    TextWrapping="Wrap" />
-                                        </StackPanel>
-                                    </ui:CardAction>
 
                                     <controls:OptionControl Header="Crosshair">
                                         <ui:ToggleSwitch IsChecked="{Binding Crosshair, Mode=TwoWay}" />
@@ -256,7 +226,7 @@
                                         <Border Width="208"
                     Height="208"
                     BorderThickness="1"
-                    BorderBrush="Gray"
+                    BorderBrush="{DynamicResource LineColor}"
                     CornerRadius="4">
                                             <Image Source="{Binding CursorPreview}"
                        Stretch="Uniform" />
@@ -702,11 +672,11 @@ Description="Adds a Experimental overlay-based lighting changer. Customize your 
                             <ColumnDefinition Width="Auto"/>
                         </Grid.ColumnDefinitions>
 
-                        <Border Grid.Column="0" Background="{DynamicResource NormalDarkAndLightBackground}" Padding="4" CornerRadius="12" VerticalAlignment="Top">
+                        <Border Grid.Column="0" Background="{DynamicResource CardBackgroundFillColorDefaultBrush}" Padding="4" CornerRadius="12" VerticalAlignment="Top">
                             <Image x:Name="SpritePreview" Width="72" Height="72" Stretch="Uniform" RenderOptions.BitmapScalingMode="HighQuality"/>
                         </Border>
 
-                        <Border Grid.Column="1" Background="{DynamicResource NormalDarkAndLightBackground}"  Padding="8" Height="415" CornerRadius="16" Margin="12,0,0,0" VerticalAlignment="Center" HorizontalAlignment="Center">
+                        <Border Grid.Column="1" Background="{DynamicResource CardBackgroundFillColorDefaultBrush}"  Padding="8" Height="415" CornerRadius="16" Margin="12,0,0,0" VerticalAlignment="Center" HorizontalAlignment="Center">
                             <Image x:Name="SheetPreview" Height="400" Stretch="Uniform" RenderOptions.BitmapScalingMode="HighQuality"/>
                         </Border>
 
@@ -793,7 +763,7 @@ Description="Adds a Experimental overlay-based lighting changer. Customize your 
                         </StackPanel>
                     </Grid>
 
-                    <TextBlock x:Name="DownloadStatusText" TextWrapping="Wrap" Foreground="{StaticResource TextFillColorSecondaryBrush}" FontWeight="Bold" Margin="0,0,0,32"/>
+                    <TextBlock x:Name="DownloadStatusText" TextWrapping="Wrap" Foreground="{DynamicResource TextFillColorSecondaryBrush}" FontWeight="Bold" Margin="0,0,0,32"/>
 
                 </StackPanel>
             </TabItem>

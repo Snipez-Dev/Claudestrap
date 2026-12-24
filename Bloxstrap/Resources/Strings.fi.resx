@@ -389,12 +389,6 @@ Jos se ei ole korjattu, ole hyvä ja raportoi tämä poikkeus [GitHub-issuen]({1
   <data name="Enums.Theme.Light" xml:space="preserve">
     <value>Vaalea</value>
   </data>
-  <data name="Enums.Theme.Red" xml:space="preserve">
-    <value>Vaalea</value>
-  </data>
-  <data name="Enums.Theme.Blue" xml:space="preserve">
-    <value>Vaalea</value>
-  </data>
   <data name="InstallChecker.Updated" xml:space="preserve">
     <value>Claudestrap on päivitetty versioon v{0}</value>
   </data>

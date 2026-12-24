@@ -389,12 +389,6 @@ Als dat niet het geval is, rapporteer deze uitzondering dan alstublieft door een
   <data name="Enums.Theme.Light" xml:space="preserve">
     <value>Licht</value>
   </data>
-  <data name="Enums.Theme.Red" xml:space="preserve">
-    <value>Licht</value>
-  </data>
-  <data name="Enums.Theme.Blue" xml:space="preserve">
-    <value>Licht</value>
-  </data>
   <data name="InstallChecker.Updated" xml:space="preserve">
     <value>Claudestrap is bijgewerkt naar v{0}</value>
   </data>

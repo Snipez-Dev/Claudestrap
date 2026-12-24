@@ -20,11 +20,7 @@ public static class DiscordManager
 
         var rpcButtons = buttons?.Select(b => new DiscordRPC.Button { Label = b.label, Url = b.link }).ToArray();
 
-        var assets = new Assets
-        {
-            SmallImageKey = "https://Claudestrapp.netlify.app/Image/Claudestrap.png",
-            SmallImageText = "Claudestrap"
-        };
+        var assets = new Assets();
 
         if (!string.IsNullOrWhiteSpace(largeImageKey))
         {

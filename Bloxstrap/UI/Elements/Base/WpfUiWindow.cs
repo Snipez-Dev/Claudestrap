@@ -3,6 +3,7 @@ using System.Linq;
 using System.Windows;
 using System.Windows.Interop;
 using System.Windows.Markup;
+using System.Windows.Media;
 using Wpf.Ui.Appearance;
 using Wpf.Ui.Controls;
 using Wpf.Ui.Mvvm.Contracts;
@@ -15,20 +16,20 @@ namespace Claudestrap.UI.Elements.Base
     /// </summary>
     public abstract class WpfUiWindow : UiWindow, IDisposable
     {
-        // Claudestrap's accent (indigo-violet, matching the launch menu/dialog redesign) --
-        // applied in place of the Windows system accent color (which is whatever the user
-        // picked in Settings > Personalization) so accented controls (progress bars/rings,
-        // toggles, etc.) match the Claudestrap branding instead of drifting with the OS accent.
-        private static readonly System.Windows.Media.Color ClaudeAccentColor =
-            System.Windows.Media.Color.FromRgb(0x5B, 0x4F, 0xE0);
+        private static readonly Color Clay = Color.FromRgb(0xD9, 0x77, 0x57);
+        private static readonly Color MidClay = Color.FromRgb(0xC6, 0x61, 0x3F);
+        private static readonly Color DeepClay = Color.FromRgb(0xB5, 0x53, 0x2F);
+
+        private static ResourceDictionary? _themeDictionary;
+        private static Enums.Theme? _appliedTheme;
 
         private readonly IThemeService _themeService = new ThemeService();
-        private ThemeType? _lastAppliedTheme = null;
         private bool _disposed = false;
 
         protected WpfUiWindow()
         {
             ApplyTheme();
+            ApplyCorners();
             Topmost = App.Settings.Prop.TopMost;
         }
 
@@ -37,109 +38,64 @@ namespace Claudestrap.UI.Elements.Base
         /// </summary>
         public void ApplyTheme()
         {
-            var finalThemeEnum = App.Settings.Prop.Theme2.GetFinal();
-            bool isCustom = finalThemeEnum == Enums.Theme.Custom;
-            var currentTheme = (finalThemeEnum == Enums.Theme.Light)
-                ? ThemeType.Light
-                : ThemeType.Dark;
+            var theme = App.Settings.Prop.Theme2.GetFinal();
 
-            if (!isCustom && _lastAppliedTheme == currentTheme)
+            if (Application.Current is not { } app || (theme == _appliedTheme && theme != Enums.Theme.Custom))
                 return;
 
-            _lastAppliedTheme = currentTheme;
+            bool light = theme == Enums.Theme.Light;
+            var type = light ? ThemeType.Light : ThemeType.Dark;
 
-            _themeService.SetTheme(currentTheme);
-            Accent.Apply(ClaudeAccentColor, currentTheme);
+            _themeService.SetTheme(type);
+            if (light)
+                Accent.Apply(DeepClay, DeepClay, DeepClay, DeepClay);
+            else
+                Accent.Apply(Clay, Clay, MidClay, Clay);
 
-            if (Application.Current != null)
-            {
-                bool light = currentTheme == ThemeType.Light;
-                Application.Current.Resources["AppLogo"] = BootstrapperIconEx.LoadLogo(light);
-                Application.Current.Resources["WeaoBackgroundBase"] = new System.Windows.Media.SolidColorBrush(
-                    light ? System.Windows.Media.Color.FromRgb(0xF3, 0xF3, 0xF6) : System.Windows.Media.Color.FromRgb(0x0F, 0x10, 0x15));
-            }
+            app.Resources["AppLogo"] = BootstrapperIconEx.LoadLogo(light);
 
-            ResourceDictionary themeDict = null;
+            var dictionary = (theme == Enums.Theme.Custom ? LoadCustomTheme() : null)
+                ?? new ResourceDictionary { Source = new Uri($"pack://application:,,,/UI/Style/{theme}.xaml") };
 
-            if (isCustom)
-            {
-                var customXamlPath = Path.Combine(Paths.Base, "Custom.xaml");
-                if (File.Exists(customXamlPath))
-                {
-                    try
-                    {
-                        using var stream = File.OpenRead(customXamlPath);
-                        themeDict = (ResourceDictionary)XamlReader.Load(stream);
-                    }
-                    catch (Exception ex)
-                    {
-                        Frontend.ShowMessageBox(
-                            $"Failed to load Custom.xaml:\n{ex.Message}\nFalling back to Dark theme.",
-                            MessageBoxImage.Warning
-                        );
-                    }
-                }
-                else
-                {
-                    try
-                    {
-                        themeDict = new ResourceDictionary
-                        {
-                            Source = new Uri("pack://application:,,,/UI/Style/Custom.xaml", UriKind.Absolute)
-                        };
-                    }
-                    catch (Exception ex)
-                    {
-                        App.Logger.WriteException("WpfUiWindow::ApplyTheme", ex);
-                    }
-                }
-            }
+            var merged = app.Resources.MergedDictionaries;
+            merged.Add(dictionary);
+            if (_themeDictionary is not null)
+                merged.Remove(_themeDictionary);
 
-            if (themeDict == null)
-            {
-                try
-                {
-                    var themeName = Enum.GetName(typeof(Enums.Theme), finalThemeEnum) ?? "Dark";
-                    var themeUri = new Uri($"pack://application:,,,/UI/Style/{themeName}.xaml", UriKind.Absolute);
-                    themeDict = new ResourceDictionary { Source = themeUri };
-                }
-                catch
-                {
-                    themeDict = new ResourceDictionary
-                    {
-                        Source = new Uri("pack://application:,,,/UI/Style/Dark.xaml", UriKind.Absolute)
-                    };
-                }
-            }
-
-            ReplaceThemeDictionary(themeDict);
+            _themeDictionary = dictionary;
+            _appliedTheme = theme;
         }
 
-#if QA_BUILD
-            BorderBrush = System.Windows.Media.Brushes.Red;
-            BorderThickness = new Thickness(4);
-#endif
-
-
-        /// <summary>
-        /// Replaces the current theme resource dictionary with a new one.
-        /// </summary>
-        /// <param name="newDict">The new ResourceDictionary to apply.</param>
-        private void ReplaceThemeDictionary(ResourceDictionary newDict)
+        public static void ApplyCorners()
         {
-            if (Application.Current == null)
+            if (Application.Current is not { } app)
                 return;
 
-            var resources = Application.Current.Resources.MergedDictionaries;
-            var existingDict = resources.FirstOrDefault(rd =>
-                rd.Source?.ToString().Contains("/UI/Style/") == true);
+            int radius = Math.Clamp(App.Settings.Prop.CornerRadius, 0, 12);
+            app.Resources["ControlCornerRadius"] = new CornerRadius(radius);
+            app.Resources["OverlayCornerRadius"] = new CornerRadius(radius);
+            app.Resources["PopupCornerRadius"] = new CornerRadius(radius);
+            app.Resources["UiRadiusSmall"] = new CornerRadius(Math.Round(radius * 0.6));
+            app.Resources["UiRadiusLarge"] = new CornerRadius(Math.Round(radius * 1.6));
+        }
 
-            if (existingDict != null)
+        private static ResourceDictionary? LoadCustomTheme()
+        {
+            string path = Path.Combine(Paths.Base, "Custom.xaml");
+            if (!File.Exists(path))
+                return null;
+
+            try
             {
-                resources.Remove(existingDict);
+                using var stream = File.OpenRead(path);
+                return (ResourceDictionary)XamlReader.Load(stream);
             }
-
-            resources.Add(newDict);
+            catch (Exception ex)
+            {
+                App.Logger.WriteException("WpfUiWindow::LoadCustomTheme", ex);
+                Frontend.ShowMessageBox($"Failed to load Custom.xaml:\n{ex.Message}\nUsing the default custom theme.", MessageBoxImage.Warning);
+                return null;
+            }
         }
 
         /// <summary>

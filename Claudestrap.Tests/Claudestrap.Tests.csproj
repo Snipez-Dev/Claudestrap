@@ -13,6 +13,7 @@
       <PrivateAssets>all</PrivateAssets>
     </PackageReference>
     <Using Include="Claudestrap.Enums" />
+    <Using Include="Claudestrap.Exceptions" />
     <Using Include="Xunit" />
     <Compile Include="..\Bloxstrap\Enums\GraphicsProfile.cs" Link="Source\GraphicsProfile.cs" />
     <Compile Include="..\Bloxstrap\Utility\GraphicsProfiles.cs" Link="Source\GraphicsProfiles.cs" />
@@ -35,6 +36,15 @@
     <Compile Include="..\Bloxstrap\RobloxInterfaces\KrypticAPI.cs" Link="Source\KrypticAPI.cs" />
     <Compile Include="..\Bloxstrap\Utility\RestartArguments.cs" Link="Source\RestartArguments.cs" />
     <Compile Include="..\Bloxstrap\Utility\PersistentUpdateDownload.cs" Link="Source\PersistentUpdateDownload.cs" />
+    <Compile Include="..\Bloxstrap\Utility\PackageDownload.cs" Link="Source\PackageDownload.cs" />
+    <Compile Include="..\Bloxstrap\Utility\MD5Hash.cs" Link="Source\MD5Hash.cs" />
+    <Compile Include="..\Bloxstrap\Exceptions\ChecksumFailedException.cs" Link="Source\ChecksumFailedException.cs" />
+    <Compile Include="..\Bloxstrap\Utility\ServerPicker.cs" Link="Source\ServerPicker.cs" />
+    <Compile Include="..\Bloxstrap\Models\APIs\Roblox\ServerResponse.cs" Link="Source\ServerResponse.cs" />
+    <Compile Include="..\Bloxstrap\Utility\RobloxLocalStorage.cs" Link="Source\RobloxLocalStorage.cs" />
+    <Compile Include="..\Bloxstrap\Utility\RobloxSession.cs" Link="Source\RobloxSession.cs" />
+    <Compile Include="..\Bloxstrap\Utility\AccountStatus.cs" Link="Source\AccountStatus.cs" />
+    <Compile Include="..\Bloxstrap\Utility\ReleaseNews.cs" Link="Source\ReleaseNews.cs" />
     <EmbeddedResource Include="..\Bloxstrap\Resources\UpdateDownload.ps1" LogicalName="Claudestrap.Resources.UpdateDownload.ps1" />
   </ItemGroup>
 </Project>

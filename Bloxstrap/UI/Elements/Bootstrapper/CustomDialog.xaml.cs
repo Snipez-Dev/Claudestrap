@@ -123,12 +123,6 @@ namespace Claudestrap.UI.Elements.Bootstrapper
             Icon = App.Settings.Prop.BootstrapperIcon.GetIcon().GetImageSource();
         }
 
-        private void UiWindow_Closing(object sender, CancelEventArgs e)
-        {
-            if (!_isClosing)
-                Bootstrapper?.Cancel();
-        }
-
         #region IBootstrapperDialog Methods
         public void ShowBootstrapper() => this.ShowDialog();
 

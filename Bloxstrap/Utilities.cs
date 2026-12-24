@@ -177,25 +177,6 @@ namespace Claudestrap
             }
         }
 
-        public static bool DoesMutexExist(string name)
-        {
-            try
-            {
-                Mutex.OpenExisting(name).Close();
-                return true;
-            }
-            catch
-            {
-                return false;
-            }
-        }
-
-        public static void KillBackgroundUpdater()
-        {
-            using EventWaitHandle handle = new EventWaitHandle(false, EventResetMode.AutoReset, "Claudestrap-BackgroundUpdaterKillEvent");
-            handle.Set();
-        }
-
         public static void RemoveTeleportFix()
         {
             const string LOG_IDENT = "Utilities::RemoveTeleportFix";

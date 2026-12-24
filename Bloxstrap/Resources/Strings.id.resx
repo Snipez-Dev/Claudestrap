@@ -389,12 +389,6 @@ Jika belym, Mohon laporkan masalah ini melalui [GitHub issue]({1}) bersama file 
   <data name="Enums.Theme.Light" xml:space="preserve">
     <value>Terang</value>
   </data>
-  <data name="Enums.Theme.Red" xml:space="preserve">
-    <value>Terang</value>
-  </data>
-  <data name="Enums.Theme.Blue" xml:space="preserve">
-    <value>Terang</value>
-  </data>
   <data name="InstallChecker.Updated" xml:space="preserve">
     <value>Claudestrap telah diperbarui ke v{0}</value>
   </data>

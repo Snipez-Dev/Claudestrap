@@ -1,3 +1,4 @@
+using Claudestrap.RobloxInterfaces;
 using System;
 using System.ComponentModel;
 using System.Collections.ObjectModel;
@@ -27,20 +28,17 @@ namespace Claudestrap.UI.ViewModels.Installer
             ? "+ Add Account"
             : (string.IsNullOrEmpty(Model.Username) ? "Unknown" : Model.Username);
 
-        private bool _isLoggedOut;
-        /// <summary>True once a background check finds this account's saved cookie no
-        /// longer authenticates -- drives the relogin icon in the dropdown row. Starts
-        /// false (unknown/assumed good) until <see cref="LaunchMenuViewModel.RefreshLoginStatusAsync"/> resolves.</summary>
-        public bool IsLoggedOut
+        private AccountStatus _status = new(AccountState.Unknown);
+        public AccountStatus Status
         {
-            get => _isLoggedOut;
+            get => _status;
             set
             {
-                if (_isLoggedOut == value)
+                if (_status == value)
                     return;
 
-                _isLoggedOut = value;
-                PropertyChanged?.Invoke(this, new PropertyChangedEventArgs(nameof(IsLoggedOut)));
+                _status = value;
+                PropertyChanged?.Invoke(this, new PropertyChangedEventArgs(nameof(Status)));
             }
         }
 
@@ -196,6 +194,76 @@ namespace Claudestrap.UI.ViewModels.Installer
             RelinkAccountCommand = new AsyncRelayCommand<AccountDropdownItem?>(RelinkAccountAsync);
 
             ReloadAccountOptions();
+            SetExecutors(Array.Empty<WeaoAPI.Executor>());
+        }
+
+        private static readonly ExecutorOption SyncOff = new() { Name = "Off, use the newest Roblox" };
+
+        public ObservableCollection<ExecutorOption> ExecutorOptions { get; } = new() { SyncOff };
+
+        private ExecutorOption? _selectedExecutor;
+        public ExecutorOption? SelectedExecutor
+        {
+            get => _selectedExecutor;
+            set
+            {
+                if (value is null || value.IsInfo || value == _selectedExecutor)
+                    return;
+
+                _selectedExecutor = value;
+                App.Settings.Prop.ExecutorSyncEnabled = value.Title is not null;
+                if (value.Title is not null)
+                    App.Settings.Prop.SelectedExecutor = value.Title;
+                App.Settings.Save();
+
+                OnPropertyChanged(nameof(SelectedExecutor));
+            }
+        }
+
+        private void SetExecutors(IReadOnlyList<WeaoAPI.Executor> executors, string? info = null)
+        {
+            string current = App.Settings.Prop.SelectedExecutor ?? "";
+            var remembered = ExecutorOptions.FirstOrDefault(x => x.Title is not null && x.Title == current);
+            if (remembered is null && current.Length > 0)
+                ExecutorOptions.Add(remembered = new ExecutorOption { Title = current, Name = current });
+
+            foreach (var old in ExecutorOptions.Where(x => x != SyncOff && x != remembered).ToList())
+                ExecutorOptions.Remove(old);
+
+            // Moving or replacing the selected entry makes the ComboBox drop its selection
+            bool listed = executors.Any(x => x.Title == current);
+            int index = remembered is not null && !listed ? 2 : 1;
+            foreach (var executor in executors)
+            {
+                if (executor.Title != current)
+                    ExecutorOptions.Insert(index, new ExecutorOption { Title = executor.Title, Name = executor.Title, Tag = executor.SupportLabel });
+                else if (remembered is not null)
+                    remembered.Tag = executor.SupportLabel;
+                index++;
+            }
+
+            if (info is not null)
+                ExecutorOptions.Add(new ExecutorOption { Name = info, IsInfo = true });
+
+            _selectedExecutor = App.Settings.Prop.ExecutorSyncEnabled && remembered is not null ? remembered : SyncOff;
+            OnPropertyChanged(nameof(SelectedExecutor));
+        }
+
+        private bool _executorsLoaded;
+        public async Task LoadExecutorsAsync()
+        {
+            if (_executorsLoaded)
+                return;
+
+            _executorsLoaded = true;
+            SetExecutors(Array.Empty<WeaoAPI.Executor>(), "Loading executors...");
+
+            var executors = await WeaoAPI.GetExecutorsAsync();
+            if (_backgroundWork.IsCancellationRequested)
+                return;
+
+            _executorsLoaded = executors.Count > 0;
+            SetExecutors(executors, executors.Count > 0 ? null : "Could not reach weao.xyz");
         }
 
         private void ReloadAccountOptions(RobloxAccount? preferSelect = null)
@@ -237,8 +305,8 @@ namespace Claudestrap.UI.ViewModels.Installer
         private readonly CancellationTokenSource _backgroundWork = new();
 
         /// <summary>Checks each saved account's cookie against Roblox in the background
-        /// and flips <see cref="AccountDropdownItem.IsLoggedOut"/> so the dropdown can
-        /// surface a relogin icon for accounts whose session has expired.</summary>
+        /// and sets <see cref="AccountDropdownItem.Status"/> so the dropdown can mark
+        /// accounts that are logged out or banned.</summary>
         private async Task RefreshLoginStatusAsync()
         {
             // One request per account, and they don't depend on each other -- run them
@@ -259,21 +327,14 @@ namespace Claudestrap.UI.ViewModels.Installer
 
             string? cookie = AccountCookieProtector.Unprotect(item.Model!.EncryptedCookie);
 
-            if (string.IsNullOrEmpty(cookie))
-            {
-                item.IsLoggedOut = true;
-                return;
-            }
-
-            var info = await RobloxAuthApi.FetchUserInfoAsync(cookie).ConfigureAwait(true);
+            var status = await RobloxAuthApi.FetchStatusAsync(cookie, item.Model.UserId).ConfigureAwait(true);
 
             // The answer can land long after the user has picked an account and the
             // window has closed.
             if (_backgroundWork.IsCancellationRequested)
                 return;
 
-            if (info.Ok || info.Unauthorized)
-                item.IsLoggedOut = !info.Ok;
+            item.Status = status;
         }
 
         private void DeleteAccount(AccountDropdownItem? item)
@@ -316,7 +377,6 @@ namespace Claudestrap.UI.ViewModels.Installer
                 item.Model.Username = result.Username;
 
             App.Accounts.Save();
-            item.IsLoggedOut = false;
             ReloadAccountOptions(preferSelect: item.Model);
         }
 
@@ -375,7 +435,10 @@ namespace Claudestrap.UI.ViewModels.Installer
 
                 if (!result.Ok || string.IsNullOrEmpty(result.Uri))
                 {
-                    Frontend.ShowMessageBox(result.Error ?? "Failed to launch Roblox.", MessageBoxImage.Warning);
+                    string error = selected.Status.State is AccountState.Banned or AccountState.Warned or AccountState.LoggedOut
+                        ? $"{selected.DisplayName} can't be started: {selected.Status.Label}."
+                        : result.Error ?? "Failed to launch Roblox.";
+                    Frontend.ShowMessageBox(error, MessageBoxImage.Warning);
                     return;
                 }
 

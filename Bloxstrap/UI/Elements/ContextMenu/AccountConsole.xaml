@@ -21,52 +21,16 @@
                   ResizeMode="NoResize"
                   WindowStyle="None"
                   WindowStartupLocation="CenterScreen"
-                  TextOptions.TextFormattingMode="Display"
-                  TextOptions.TextRenderingMode="ClearType"
+                  TextOptions.TextFormattingMode="Ideal"
+                  TextOptions.TextRenderingMode="Grayscale"
                   FontFamily="Poppins, Inter, Segoe UI">
 
     <Window.Resources>
         <converters:InverseBooleanConverter x:Key="InverseBooleanConverter" />
 
-        <!-- ============ Palette (matches LaunchMenuDialog) ============ -->
-        <SolidColorBrush x:Key="BackgroundBase"   po:Freeze="True" Color="#0F1015" />
-        <SolidColorBrush x:Key="SecondaryBg"      po:Freeze="True" Color="#171821" />
-        <SolidColorBrush x:Key="CardBg"           po:Freeze="True" Color="#14151E" />
-        <SolidColorBrush x:Key="TextPrimary"      po:Freeze="True" Color="#ECEBF5" />
-        <SolidColorBrush x:Key="TextSecondary"    po:Freeze="True" Color="#C2C2D6" />
-        <SolidColorBrush x:Key="TextDescription"  po:Freeze="True" Color="#6C6C82" />
-        <SolidColorBrush x:Key="IconColor"        po:Freeze="True" Color="#7C7D93" />
-        <SolidColorBrush x:Key="IconHover"        po:Freeze="True" Color="#C9C9DF" />
-        <SolidColorBrush x:Key="LineColor"        po:Freeze="True" Color="#262837" />
-        <SolidColorBrush x:Key="ButtonBase"       po:Freeze="True" Color="#4A3FC4" />
-        <SolidColorBrush x:Key="ButtonText"       po:Freeze="True" Color="#F2F1FB" />
-        <SolidColorBrush x:Key="ButtonHover"      po:Freeze="True" Color="#5D50E6" />
-        <SolidColorBrush x:Key="BorderSubtle"     po:Freeze="True" Color="#1E6C63F0" />
-        <SolidColorBrush x:Key="DangerBase"       po:Freeze="True" Color="#5A2E2E" />
-        <SolidColorBrush x:Key="DangerHover"      po:Freeze="True" Color="#743939" />
-        <SolidColorBrush x:Key="DangerText"       po:Freeze="True" Color="#E7B8B8" />
-
-        <!-- ============ Background glow (was a tiled dot pattern) ============ -->
-        <RadialGradientBrush x:Key="BackgroundGlow" po:Freeze="True"
-                              Center="0.82,0.05" GradientOrigin="0.82,0.05"
-                              RadiusX="0.85" RadiusY="1.05">
-            <GradientStop Offset="0"    Color="#3D6C63F0" />
-            <GradientStop Offset="0.55" Color="#146C63F0" />
-            <GradientStop Offset="1"    Color="#006C63F0" />
-        </RadialGradientBrush>
-
-        <LinearGradientBrush x:Key="ButtonGradient" po:Freeze="True" StartPoint="0.5,0" EndPoint="0.5,1">
-            <GradientStop Offset="0" Color="#7A6FF5" />
-            <GradientStop Offset="1" Color="#5B4FE0" />
-        </LinearGradientBrush>
-        <LinearGradientBrush x:Key="ButtonGradientHover" po:Freeze="True" StartPoint="0.5,0" EndPoint="0.5,1">
-            <GradientStop Offset="0" Color="#8B80FF" />
-            <GradientStop Offset="1" Color="#6C5FF0" />
-        </LinearGradientBrush>
-
         <!-- ============ Titlebar icon button ============ -->
         <Style x:Key="TitleIconStyle" TargetType="Button">
-            <Setter Property="Foreground" Value="{StaticResource IconColor}" />
+            <Setter Property="Foreground" Value="{DynamicResource IconColor}" />
             <Setter Property="Background" Value="Transparent" />
             <Setter Property="BorderThickness" Value="0" />
             <Setter Property="Width" Value="24" />
@@ -80,7 +44,7 @@
                         </Border>
                         <ControlTemplate.Triggers>
                             <Trigger Property="IsMouseOver" Value="True">
-                                <Setter Property="Foreground" Value="{StaticResource IconHover}" />
+                                <Setter Property="Foreground" Value="{DynamicResource IconHover}" />
                             </Trigger>
                         </ControlTemplate.Triggers>
                     </ControlTemplate>
@@ -100,17 +64,17 @@
         </Style>
 
         <Style x:Key="PrimaryPillStyle" TargetType="Button" BasedOn="{StaticResource PillButtonBase}">
-            <Setter Property="Foreground" Value="{StaticResource ButtonText}" />
-            <Setter Property="Background" Value="{StaticResource ButtonGradient}" />
+            <Setter Property="Foreground" Value="{DynamicResource ButtonText}" />
+            <Setter Property="Background" Value="{DynamicResource ButtonGradient}" />
             <Setter Property="Template">
                 <Setter.Value>
                     <ControlTemplate TargetType="Button">
-                        <Border x:Name="Bd" Background="{TemplateBinding Background}" Padding="{TemplateBinding Padding}" CornerRadius="17">
+                        <Border x:Name="Bd" Background="{TemplateBinding Background}" Padding="{TemplateBinding Padding}" CornerRadius="{DynamicResource ControlCornerRadius}">
                             <ContentPresenter HorizontalAlignment="Center" VerticalAlignment="Center" />
                         </Border>
                         <ControlTemplate.Triggers>
                             <Trigger Property="IsMouseOver" Value="True">
-                                <Setter TargetName="Bd" Property="Background" Value="{StaticResource ButtonGradientHover}" />
+                                <Setter TargetName="Bd" Property="Background" Value="{DynamicResource ButtonGradientHover}" />
                             </Trigger>
                             <Trigger Property="IsEnabled" Value="False">
                                 <Setter Property="Opacity" Value="0.5" />
@@ -122,9 +86,9 @@
         </Style>
 
         <Style x:Key="SecondaryPillStyle" TargetType="Button" BasedOn="{StaticResource PillButtonBase}">
-            <Setter Property="Foreground" Value="{StaticResource TextDescription}" />
-            <Setter Property="Background" Value="{StaticResource SecondaryBg}" />
-            <Setter Property="BorderBrush" Value="{StaticResource LineColor}" />
+            <Setter Property="Foreground" Value="{DynamicResource TextDescription}" />
+            <Setter Property="Background" Value="{DynamicResource SecondaryBg}" />
+            <Setter Property="BorderBrush" Value="{DynamicResource LineColor}" />
             <Setter Property="BorderThickness" Value="1" />
             <Setter Property="Template">
                 <Setter.Value>
@@ -134,13 +98,13 @@
                                 BorderBrush="{TemplateBinding BorderBrush}"
                                 BorderThickness="{TemplateBinding BorderThickness}"
                                 Padding="{TemplateBinding Padding}"
-                                CornerRadius="17">
+                                CornerRadius="{DynamicResource ControlCornerRadius}">
                             <ContentPresenter HorizontalAlignment="Center" VerticalAlignment="Center" />
                         </Border>
                         <ControlTemplate.Triggers>
                             <Trigger Property="IsMouseOver" Value="True">
-                                <Setter Property="Foreground" Value="{StaticResource TextPrimary}" />
-                                <Setter TargetName="Bd" Property="Background" Value="#1D1F2B" />
+                                <Setter Property="Foreground" Value="{DynamicResource TextPrimary}" />
+                                <Setter TargetName="Bd" Property="Background" Value="{DynamicResource HighlightBg}" />
                             </Trigger>
                             <Trigger Property="IsEnabled" Value="False">
                                 <Setter Property="Opacity" Value="0.5" />
@@ -161,17 +125,17 @@
             <Setter Property="Height" Value="26" />
             <Setter Property="Padding" Value="12,0" />
             <Setter Property="FontSize" Value="11" />
-            <Setter Property="Foreground" Value="{StaticResource DangerText}" />
-            <Setter Property="Background" Value="{StaticResource DangerBase}" />
+            <Setter Property="Foreground" Value="{DynamicResource DangerText}" />
+            <Setter Property="Background" Value="{DynamicResource DangerBase}" />
             <Setter Property="Template">
                 <Setter.Value>
                     <ControlTemplate TargetType="Button">
-                        <Border x:Name="Bd" Background="{TemplateBinding Background}" Padding="{TemplateBinding Padding}" CornerRadius="13">
+                        <Border x:Name="Bd" Background="{TemplateBinding Background}" Padding="{TemplateBinding Padding}" CornerRadius="{DynamicResource ControlCornerRadius}">
                             <ContentPresenter HorizontalAlignment="Center" VerticalAlignment="Center" />
                         </Border>
                         <ControlTemplate.Triggers>
                             <Trigger Property="IsMouseOver" Value="True">
-                                <Setter TargetName="Bd" Property="Background" Value="{StaticResource DangerHover}" />
+                                <Setter TargetName="Bd" Property="Background" Value="{DynamicResource DangerHover}" />
                             </Trigger>
                         </ControlTemplate.Triggers>
                     </ControlTemplate>
@@ -181,14 +145,14 @@
 
     </Window.Resources>
 
-    <Border Background="{StaticResource BackgroundBase}"
+    <Border Background="{DynamicResource BackgroundBase}"
             CornerRadius="12"
             SnapsToDevicePixels="True"
-            BorderBrush="{StaticResource BorderSubtle}"
+            BorderBrush="{DynamicResource BorderSubtle}"
             BorderThickness="1">
 
         <Grid MouseDown="Header_MouseDown" Background="Transparent">
-            <Border Background="{StaticResource BackgroundGlow}" CornerRadius="12" IsHitTestVisible="False" />
+            <Border Background="{DynamicResource BackgroundGlow}" CornerRadius="12" IsHitTestVisible="False" />
 
             <Grid>
                 <Grid.RowDefinitions>
@@ -203,13 +167,13 @@
                                 Orientation="Horizontal" Margin="14,0,0,0">
                         <Image Width="16" Height="16"
                                Source="pack://application:,,,/Claudestrap.png"
-                               RenderOptions.BitmapScalingMode="LowQuality"
+                               RenderOptions.BitmapScalingMode="HighQuality"
                                Stretch="Uniform" />
                         <TextBlock Margin="8,0,0,0"
                                    VerticalAlignment="Center"
                                    FontSize="12"
                                    FontWeight="SemiBold"
-                                   Foreground="{StaticResource TextPrimary}"
+                                   Foreground="{DynamicResource TextPrimary}"
                                    Text="Accounts" />
                     </StackPanel>
 
@@ -253,14 +217,14 @@
 
                     <TextBlock Grid.Row="1" Margin="2,16,0,8"
                                FontSize="11" FontWeight="SemiBold"
-                               Foreground="{StaticResource TextDescription}"
+                               Foreground="{DynamicResource TextDescription}"
                                Text="SAVED ACCOUNTS" />
 
                     <!-- Account list -->
                     <Grid Grid.Row="2">
                         <TextBlock Text="No accounts added yet. Sign in or paste a cookie above."
                                    FontSize="12"
-                                   Foreground="{StaticResource TextDescription}"
+                                   Foreground="{DynamicResource TextDescription}"
                                    HorizontalAlignment="Left" VerticalAlignment="Top"
                                    Margin="2,10,0,0">
                             <TextBlock.Style>
@@ -279,20 +243,20 @@
                             <ItemsControl ItemsSource="{Binding Accounts}">
                                 <ItemsControl.ItemTemplate>
                                     <DataTemplate>
-                                        <Border Background="{StaticResource CardBg}"
-                                                BorderBrush="{StaticResource LineColor}"
+                                        <Border Background="{DynamicResource CardBg}"
+                                                BorderBrush="{DynamicResource LineColor}"
                                                 BorderThickness="1"
-                                                CornerRadius="10"
+                                                CornerRadius="{DynamicResource ControlCornerRadius}"
                                                 Padding="14,10"
                                                 Margin="0,0,0,8">
                                             <DockPanel>
                                                 <StackPanel DockPanel.Dock="Left" VerticalAlignment="Center">
                                                     <TextBlock Text="{Binding Username}"
                                                                FontSize="13" FontWeight="SemiBold"
-                                                               Foreground="{StaticResource TextPrimary}" />
+                                                               Foreground="{DynamicResource TextPrimary}" />
                                                     <TextBlock Text="{Binding LastUsedDisplay}"
                                                                FontSize="11" Margin="0,2,0,0"
-                                                               Foreground="{StaticResource TextDescription}" />
+                                                               Foreground="{DynamicResource TextDescription}" />
                                                 </StackPanel>
 
                                                 <StackPanel DockPanel.Dock="Right" Orientation="Horizontal"
@@ -322,8 +286,8 @@
                     <ui:CardExpander Grid.Row="3" Margin="0,10,0,0" IsExpanded="False">
                         <ui:CardExpander.Header>
                             <StackPanel>
-                                <TextBlock FontSize="13" Foreground="{StaticResource TextPrimary}" Text="Advanced: cookie file backups" />
-                                <TextBlock Margin="0,2,0,0" FontSize="11" Foreground="{StaticResource TextDescription}"
+                                <TextBlock FontSize="13" Foreground="{DynamicResource TextPrimary}" Text="Advanced: cookie file backups" />
+                                <TextBlock Margin="0,2,0,0" FontSize="11" Foreground="{DynamicResource TextDescription}"
                                            Text="Snapshot/restore the single active RobloxCookies.dat file. Superseded by Saved Accounts above for most uses." />
                             </StackPanel>
                         </ui:CardExpander.Header>
@@ -347,7 +311,7 @@
                                       SelectedItem="{Binding Selected, Mode=TwoWay}" BorderThickness="0">
                                 <ListView.ItemTemplate>
                                     <DataTemplate>
-                                        <Border CornerRadius="6" Padding="10" Margin="0,4"
+                                        <Border CornerRadius="{DynamicResource ControlCornerRadius}" Padding="10" Margin="0,4"
                                                 Background="{DynamicResource ControlFillColorDefaultBrush}"
                                                 BorderBrush="{DynamicResource ControlStrokeColorDefaultBrush}"
                                                 BorderThickness="1">
@@ -375,12 +339,12 @@
 
                 <!-- =============== STATUS BAR =============== -->
                 <Grid Grid.Row="2" Margin="20,0,20,14">
-                    <TextBlock Text="{Binding Status}" FontSize="11" Foreground="{StaticResource TextDescription}"
+                    <TextBlock Text="{Binding Status}" FontSize="11" Foreground="{DynamicResource TextDescription}"
                                HorizontalAlignment="Left" />
                     <StackPanel HorizontalAlignment="Right" Orientation="Horizontal">
-                        <TextBlock Text="{Binding LastUsedAccountDisplay}" FontSize="11" Foreground="{StaticResource TextDescription}"
+                        <TextBlock Text="{Binding LastUsedAccountDisplay}" FontSize="11" Foreground="{DynamicResource TextDescription}"
                                    VerticalAlignment="Center" Margin="0,0,16,0" />
-                        <TextBlock FontSize="11" Foreground="{StaticResource TextDescription}" VerticalAlignment="Center">
+                        <TextBlock FontSize="11" Foreground="{DynamicResource TextDescription}" VerticalAlignment="Center">
                             <TextBlock.Style>
                                 <Style TargetType="TextBlock">
                                     <Setter Property="Text" Value="Multi: Off" />

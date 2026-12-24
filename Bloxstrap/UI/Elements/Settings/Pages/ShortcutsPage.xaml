@@ -23,7 +23,7 @@
     <StackPanel Margin="0,0,14,14" >
         <TextBlock
             FontSize="14"
-            Foreground="{StaticResource TextFillColorSecondaryBrush}"
+            Foreground="{DynamicResource TextFillColorSecondaryBrush}"
             Text="{x:Static resources:Strings.Menu_Shortcuts_Description}" />
 
         <!-- Extract Icons Option -->
@@ -41,7 +41,7 @@
             FontWeight="Medium"
             Text="{x:Static resources:Strings.Menu_Shortcuts_General_Title}" />
         <TextBlock
-            Foreground="{StaticResource TextFillColorSecondaryBrush}"
+            Foreground="{DynamicResource TextFillColorSecondaryBrush}"
             Text="{x:Static resources:Strings.Menu_Shortcuts_General_Description}" />
 
         <Grid Margin="0,0,0,16" >
@@ -69,7 +69,7 @@
             FontWeight="Medium"
             Text="{x:Static resources:Strings.Menu_Shortcuts_Function_Title}" />
         <TextBlock
-            Foreground="{StaticResource TextFillColorSecondaryBrush}"
+            Foreground="{DynamicResource TextFillColorSecondaryBrush}"
             Text="{x:Static resources:Strings.Menu_Shortcuts_Function_Description}" />
 
         <Grid >
@@ -115,7 +115,7 @@
 
             <StackPanel>
                 <TextBlock FontWeight="Medium"
-                   Foreground="{StaticResource TextFillColorSecondaryBrush}"
+                   Foreground="{DynamicResource TextFillColorSecondaryBrush}"
                    Text="Manage launch options for Roblox or Claudestrap."
                    TextWrapping="Wrap" />
 

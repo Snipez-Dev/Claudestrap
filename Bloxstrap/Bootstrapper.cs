@@ -15,7 +15,6 @@ using ICSharpCode.SharpZipLib.Zip;
 using Microsoft.VisualBasic.Devices;
 using Strings = Claudestrap.Resources.Strings;
 using Microsoft.Win32;
-using Newtonsoft.Json.Linq;
 using System;
 using System.Buffers;
 using System.Collections.Generic;
@@ -103,14 +102,12 @@ namespace Claudestrap
         private string _latestVersionDirectory = null!;
         private PackageManifest _versionPackageManifest = null!;
 
-        // Set to true when TryApplyExecutorSyncAsync overrode the live Roblox version
-        // with the version reported by weao.xyz for the selected executor. Used to
-        // label the download source shown in the bootstrapper status.
-        private bool _versionFromRdd = false;
         private string _versionSourceLabel = "Official Roblox";
 
         private int _isInstalling = 0;
         private long _totalDownloadedBytes = 0;
+        private long _lastProgressUpdate = 0;
+        private string? _installingDirectory;
         private double _progressIncrement;
         private double _taskbarProgressIncrement;
         private double _taskbarProgressMaximum;
@@ -314,23 +311,6 @@ namespace Claudestrap
         }
 
 
-        private static void RestartApplication()
-        {
-            try
-            {
-                Process.Start(new ProcessStartInfo
-                {
-                    FileName = Environment.ProcessPath!,
-                    UseShellExecute = true
-                });
-                Environment.Exit(0);
-            }
-            catch (Exception ex)
-            {
-                App.Logger.WriteLine("Bootstrapper::Restart", $"Failed to restart: {ex}");
-            }
-        }
-
         private async Task HandleConnectionError(Exception exception)
         {
             const string LOG_IDENT = "Bootstrapper::HandleConnectionError";
@@ -401,9 +381,8 @@ namespace Claudestrap
             {
                 try
                 {
-                    if (!string.IsNullOrWhiteSpace(_latestVersionDirectory) &&
-                        Directory.Exists(_latestVersionDirectory))
-                        Directory.Delete(_latestVersionDirectory, true);
+                    if (_installingDirectory is not null && Directory.Exists(_installingDirectory))
+                        Directory.Delete(_installingDirectory, true);
                 }
                 catch (Exception ex)
                 {
@@ -564,7 +543,6 @@ namespace Claudestrap
                 // Regardless of whether the guid actually changed, the source is
                 // now the WEAO/RDD-pinned build the executor targets — not the
                 // live Roblox release. Label the download UI accordingly.
-                _versionFromRdd = true;
                 _versionSourceLabel = $"Executor Sync ({executorTitle})";
 
                 // Persist the current sync target so callers/UI can display it and
@@ -617,10 +595,10 @@ namespace Claudestrap
                 string rbxLogDir = Path.Combine(Paths.LocalAppData, "Roblox", "logs");
                 Directory.CreateDirectory(rbxLogDir);
 
-                ClearTrayResidentsForAccountSwitch();
-
                 var autoclosePids = new List<int>();
                 if (!IsStudioLaunch) await LaunchCustomIntegrations(LOG_IDENT, true, autoclosePids);
+
+                ClearTrayResidentsForAccountSwitch();
 
                 string? logFileName = await WaitForLogFileAsync(rbxLogDir, startInfo, ct);
 
@@ -675,6 +653,7 @@ namespace Claudestrap
 
             App.Logger.WriteLine(LOG_IDENT, "Account switch launch, clearing background Roblox processes");
             AccountLauncher.CloseBackgroundPlayers();
+            AccountLauncher.ForgetPreviousSession();
         }
 
         private void NormalizeRobloxLocale()
@@ -1461,6 +1440,7 @@ namespace Claudestrap
                 if (Directory.Exists(_latestVersionDirectory))
                     await SafeDeleteDirectoryAsync(_latestVersionDirectory, LOG_IDENT, ct).ConfigureAwait(false);
 
+                _installingDirectory = _latestVersionDirectory;
                 Directory.CreateDirectory(_latestVersionDirectory);
 
                 long totalPacked = _versionPackageManifest.Sum(p => (long)p.PackedSize);
@@ -1486,7 +1466,7 @@ namespace Claudestrap
 
                 int totalPackages = _versionPackageManifest.Count;
                 int packagesComplete = 0;
-                long bytesDownloaded = 0;
+                Interlocked.Exchange(ref _totalDownloadedBytes, 0);
                 var sw = Stopwatch.StartNew();
 
                 using var throttler = new SemaphoreSlim(8);
@@ -1501,7 +1481,7 @@ namespace Claudestrap
                             $"{LOG_IDENT}::Download({package.Name})",
                             maxAttempts: 4, baseDelayMs: 800, ct: ct).ConfigureAwait(false);
 
-                        Interlocked.Add(ref bytesDownloaded, package.PackedSize);
+                        long bytesDownloaded = Interlocked.Read(ref _totalDownloadedBytes);
                         int done = Interlocked.Increment(ref packagesComplete);
 
                         double elapsed = Math.Max(0.5, sw.Elapsed.TotalSeconds);
@@ -1510,7 +1490,6 @@ namespace Claudestrap
                         string eta = TimeSpan.FromSeconds(remaining).ToString(@"hh\:mm\:ss");
 
                         SetStatus($"Downloading packages ({done}/{totalPackages}) — from {_versionSourceLabel} | ETA: {eta}");
-                        Interlocked.Exchange(ref _totalDownloadedBytes, bytesDownloaded);
                         UpdateProgressBar();
 
                         await WithRetryAsync(
@@ -1561,6 +1540,7 @@ namespace Claudestrap
 
                 if (!IsStudioLaunch) App.State.Prop.ForceReinstall = false;
 
+                _installingDirectory = null;
                 AppData.State.VersionGuid = _latestVersionGuid;
                 AppData.State.PackageHashes.Clear();
                 foreach (var p in _versionPackageManifest)
@@ -1625,10 +1605,9 @@ namespace Claudestrap
         private async Task DownloadPackage(Package package)
         {
             string LOG_IDENT = $"Bootstrapper::DownloadPackage.{package.Name}";
-            bool updating = !string.IsNullOrEmpty(AppData.State.VersionGuid);
             var ct = _cancelTokenSource.Token;
 
-            if (ct.IsCancellationRequested) return;
+            ct.ThrowIfCancellationRequested();
 
             Directory.CreateDirectory(Paths.Downloads);
 
@@ -1644,8 +1623,7 @@ namespace Claudestrap
                 if (MD5Hash.FromFile(package.DownloadPath) == package.Signature)
                 {
                     App.Logger.WriteLine(LOG_IDENT, "Already downloaded — skipping.");
-                    Interlocked.Add(ref _totalDownloadedBytes, package.PackedSize);
-                    UpdateProgressBar();
+                    ReportDownloaded(package.PackedSize);
                     return;
                 }
                 File.Delete(package.DownloadPath);
@@ -1655,8 +1633,7 @@ namespace Claudestrap
                 try
                 {
                     File.Copy(robloxCache, package.DownloadPath, true);
-                    Interlocked.Add(ref _totalDownloadedBytes, package.PackedSize);
-                    UpdateProgressBar();
+                    ReportDownloaded(package.PackedSize);
                     return;
                 }
                 catch (Exception ex)
@@ -1665,220 +1642,31 @@ namespace Claudestrap
                 }
             }
 
-            const int MaxRetries = 10;
-            const int MaxParallelSegments = 4;
-            const long MinMultiPartSize = 4L * 1024 * 1024;
-            int BufferSize = (int.TryParse(App.Settings.Prop.BufferSizeKbte, out int kb) && kb > 0 ? Math.Clamp(kb, 16, 16384) : 1024) * 1024;
-
-            string tempFile = package.DownloadPath + ".part";
-            if (File.Exists(tempFile)) File.Delete(tempFile);
-
-            for (int attempt = 1; attempt <= MaxRetries; attempt++)
-            {
-                if (ct.IsCancellationRequested) return;
-
-                try
-                {
-                    using var response = await App.HttpClient.GetAsync(
-                        packageUrl, HttpCompletionOption.ResponseHeadersRead, ct);
-
-                    if (!response.IsSuccessStatusCode)
-                    {
-                        if (response.StatusCode == HttpStatusCode.Forbidden)
-                        {
-                            packageUrl = $"https://setup.rbxcdn.com/{_latestVersionGuid}-{package.Name}";
-                            continue;
-                        }
-                        response.EnsureSuccessStatusCode();
-                    }
-
-                    var contentLength = response.Content.Headers.ContentLength;
-                    bool supportsRanges =
-                        contentLength.HasValue &&
-                        contentLength.Value >= MinMultiPartSize &&
-                        response.Headers.AcceptRanges?.Contains("bytes") == true;
-
-                    if (supportsRanges)
-                    {
-                        response.Dispose();
-                        await DownloadMultipartAsync(
-                            packageUrl, tempFile, contentLength!.Value,
-                            BufferSize, MaxParallelSegments, updating, LOG_IDENT, ct);
-                    }
-                    else
-                    {
-                        await DownloadSingleThreadAsync(
-                            response, tempFile, BufferSize, updating, LOG_IDENT, ct);
-                    }
-
-                    string hash = MD5Hash.FromFile(tempFile);
-                    if (!hash.Equals(package.Signature, StringComparison.OrdinalIgnoreCase))
-                        throw new ChecksumFailedException(
-                            $"Checksum mismatch for {package.Name}: expected {package.Signature}, got {hash}");
-
-                    File.Move(tempFile, package.DownloadPath, true);
-                    Interlocked.Add(ref _totalDownloadedBytes, package.PackedSize);
-                    if (updating) UpdateProgressBar();
-                    return;
-                }
-                catch (ChecksumFailedException ex)
-                {
-                    if (File.Exists(tempFile)) File.Delete(tempFile);
-                    Frontend.ShowConnectivityDialog(
-                        Strings.Dialog_Connectivity_UnableToDownload,
-                        Strings.Dialog_Connectivity_UnableToDownloadReason
-                            .Replace("[link]", "https://github.com/bloxstraplabs/bloxstrap/wiki/Bloxstrap-is-unable-to-download-Roblox"),
-                        MessageBoxImage.Error, ex);
-                    App.Terminate(ErrorCode.ERROR_CANCELLED);
-                    return;
-                }
-                catch (TaskCanceledException)
-                {
-                    if (File.Exists(tempFile)) File.Delete(tempFile);
-                    return;
-                }
-                catch (Exception ex)
-                {
-                    if (ex is AggregateException agg) ex = agg.Flatten().InnerException ?? agg;
-                    App.Logger.WriteLine(LOG_IDENT, $"Attempt {attempt}/{MaxRetries}: {ex.Message}");
-                    if (File.Exists(tempFile)) File.Delete(tempFile);
-                    if (attempt == MaxRetries) throw;
-                    await Task.Delay(Math.Min(2000 * attempt, 10_000), ct);
-                }
-            }
-        }
-
-        private static async Task DownloadSingleThreadAsync(
-            HttpResponseMessage response,
-            string tempFile,
-            int bufferSize,
-            bool updating,
-            string logIdent,
-            CancellationToken token)
-        {
-            await using var net = await response.Content.ReadAsStreamAsync(token);
-            await using var file = new FileStream(
-                tempFile, FileMode.Create, FileAccess.Write, FileShare.None,
-                bufferSize, FileOptions.Asynchronous | FileOptions.SequentialScan);
-
-            byte[] buf = ArrayPool<byte>.Shared.Rent(bufferSize);
-            long total = 0;
-            var sw = Stopwatch.StartNew();
+            int bufferKb = int.TryParse(App.Settings.Prop.BufferSizeKbte, out int kb) && kb > 0 ? Math.Clamp(kb, 16, 16384) : 1024;
+            var download = new PackageDownload(App.HttpClient, bufferKb * 1024, ReportDownloaded, msg => App.Logger.WriteLine(LOG_IDENT, msg));
 
             try
             {
-                int read;
-                while ((read = await net.ReadAsync(buf.AsMemory(0, bufferSize), token)) > 0)
-                {
-                    await file.WriteAsync(buf.AsMemory(0, read), token);
-                    total += read;
-
-                    if (updating && sw.ElapsedMilliseconds >= 400)
-                        sw.Restart();
-                }
-                App.Logger.WriteLine(logIdent, $"Downloaded {total:N0} bytes (single-thread)");
+                await download.RunAsync(packageUrl, package.DownloadPath, package.Signature, ct);
             }
-            finally { ArrayPool<byte>.Shared.Return(buf); }
+            catch (ChecksumFailedException ex)
+            {
+                Frontend.ShowConnectivityDialog(
+                    Strings.Dialog_Connectivity_UnableToDownload,
+                    Strings.Dialog_Connectivity_UnableToDownloadReason
+                        .Replace("[link]", "https://github.com/bloxstraplabs/bloxstrap/wiki/Bloxstrap-is-unable-to-download-Roblox"),
+                    MessageBoxImage.Error, ex);
+                App.Terminate(ErrorCode.ERROR_CANCELLED);
+            }
         }
 
-        private async Task DownloadMultipartAsync(
-            string url,
-            string tempFile,
-            long contentLength,
-            int bufferSize,
-            int maxSegments,
-            bool updating,
-            string logIdent,
-            CancellationToken token)
+        private void ReportDownloaded(long bytes)
         {
-            const long MinSegment = 2L * 1024 * 1024;
-            int segs = (int)Math.Min(maxSegments, Math.Max(1, contentLength / MinSegment));
+            Interlocked.Add(ref _totalDownloadedBytes, bytes);
 
-            if (segs <= 1)
-            {
-                using var fb = new HttpClient();
-                using var r = await fb.GetAsync(url, HttpCompletionOption.ResponseHeadersRead, token);
-                await DownloadSingleThreadAsync(r, tempFile, bufferSize, updating, logIdent, token);
-                return;
-            }
-
-            long segSize = contentLength / segs;
-            App.Logger.WriteLine(logIdent,
-                $"Multi-part: {segs} segments × ~{segSize:N0} bytes");
-
-            await using var fs = new FileStream(
-                tempFile, FileMode.Create, FileAccess.Write, FileShare.Read,
-                bufferSize, FileOptions.Asynchronous | FileOptions.RandomAccess);
-            fs.SetLength(contentLength);
-
-            var fileLock = new object();
-            long totalRead = 0;
-
-            using var progressCts = CancellationTokenSource.CreateLinkedTokenSource(token);
-
-            Task progressTask = updating
-                ? Task.Run(async () =>
-                {
-                    var sw = Stopwatch.StartNew();
-                    while (!progressCts.Token.IsCancellationRequested)
-                    {
-                        if (sw.ElapsedMilliseconds >= 400) { UpdateProgressBar(); sw.Restart(); }
-                        try { await Task.Delay(100, progressCts.Token); } catch { break; }
-                    }
-                }, progressCts.Token)
-                : Task.CompletedTask;
-
-            var tasks = Enumerable.Range(0, segs).Select(i =>
-            {
-                long start = i * segSize;
-                long end = i == segs - 1 ? contentLength - 1 : start + segSize - 1;
-
-                return Task.Run(async () =>
-                {
-                    var req = new HttpRequestMessage(HttpMethod.Get, url)
-                    {
-                        Headers = { Range = new RangeHeaderValue(start, end) }
-                    };
-
-                    using var res = await App.HttpClient.SendAsync(
-                        req, HttpCompletionOption.ResponseHeadersRead, token);
-                    res.EnsureSuccessStatusCode();
-
-                    await using var net = await res.Content.ReadAsStreamAsync(token);
-                    byte[] buf = ArrayPool<byte>.Shared.Rent(bufferSize);
-                    long pos = start;
-
-                    try
-                    {
-                        int read;
-                        while ((read = await net.ReadAsync(buf.AsMemory(0, bufferSize), token)) > 0)
-                        {
-                            lock (fileLock)
-                            {
-                                fs.Position = pos;
-                                fs.Write(buf, 0, read);
-                            }
-                            pos += read;
-                            Interlocked.Add(ref totalRead, read);
-                            Interlocked.Add(ref _totalDownloadedBytes, read);
-                        }
-                    }
-                    finally { ArrayPool<byte>.Shared.Return(buf); }
-                }, token);
-            }).ToList();
-
-            try
-            {
-                await Task.WhenAll(tasks);
-                await fs.FlushAsync(token);
-            }
-            finally
-            {
-                progressCts.Cancel();
-                try { await progressTask; } catch { }
-            }
-
-            App.Logger.WriteLine(logIdent, $"Downloaded {totalRead:N0} bytes (multi-part)");
+            long now = Environment.TickCount64, last = Interlocked.Read(ref _lastProgressUpdate);
+            if (now - last >= 150 && Interlocked.CompareExchange(ref _lastProgressUpdate, now, last) == last)
+                UpdateProgressBar();
         }
 
         private void ExtractPackage(Package package, List<string>? files = null)

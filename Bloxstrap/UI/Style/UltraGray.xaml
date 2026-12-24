@@ -10,6 +10,7 @@
     <Color x:Key="WindowBackgroundColorPrimary">#202020</Color>
     <Color x:Key="WindowBackgroundColorSecondary">#181818</Color>
     <Color x:Key="WindowBackgroundColorTertiary">#0F0F0F</Color>
+    <Color x:Key="WindowBackgroundColorThird">#0F0F0F</Color>
     <SolidColorBrush x:Key="WindowBackgroundBrushPrimary" Color="{StaticResource WindowBackgroundColorPrimary}" />
     <SolidColorBrush x:Key="WindowBackgroundBrushSecondary" Color="{StaticResource WindowBackgroundColorSecondary}" />
     <SolidColorBrush x:Key="WindowBackgroundBrushTertiary" Color="{StaticResource WindowBackgroundColorTertiary}" />

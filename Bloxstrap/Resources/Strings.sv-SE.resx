@@ -389,12 +389,6 @@ Om det inte har det, rapportera gärna detta undantag med ett [GitHub-ärende]({
   <data name="Enums.Theme.Light" xml:space="preserve">
     <value>Ljust</value>
   </data>
-  <data name="Enums.Theme.Red" xml:space="preserve">
-    <value>Ljust</value>
-  </data>
-  <data name="Enums.Theme.Blue" xml:space="preserve">
-    <value>Ljust</value>
-  </data>
   <data name="InstallChecker.Updated" xml:space="preserve">
     <value>Claudestrap har uppgraderats till v{0}</value>
   </data>

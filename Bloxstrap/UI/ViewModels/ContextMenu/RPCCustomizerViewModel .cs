@@ -332,6 +332,8 @@ namespace Claudestrap.UI.ViewModels.ContextMenu
             }
         }
 
+        public void Shutdown() => StopClientIfRunning();
+
         private void StopClientIfRunning()
         {
             lock (_rpcLock)

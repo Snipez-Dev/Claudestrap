@@ -29,7 +29,6 @@ namespace Claudestrap.UI.Elements.Settings.Pages
         private bool _initialLoad = false;
         private bool _isLoading = true;
         public ObservableCollection<FFlagItem> FFlags { get; } = new();
-        public ObservableCollection<NvidiaFFlag> CustomFFlags { get; } = new();
 
         private FastFlagsViewModel _viewModel = null!;
 
@@ -38,52 +37,6 @@ namespace Claudestrap.UI.Elements.Settings.Pages
         private void ValidateInt(object sender, TextCompositionEventArgs e)
         {
             e.Handled = !_intRegex.IsMatch(e.Text);
-        }
-
-        public class NvidiaFFlag : INotifyPropertyChanged, IDataErrorInfo
-        {
-            private string _name = string.Empty;
-            private string _value = string.Empty;
-
-            public string Name
-            {
-                get => _name;
-                set
-                {
-                    _name = value;
-                    OnPropertyChanged(nameof(Name));
-                }
-            }
-
-            public string Value
-            {
-                get => _value;
-                set
-                {
-                    _value = value;
-                    OnPropertyChanged(nameof(Value));
-                }
-            }
-
-            public string Error => null;
-
-            public string this[string columnName]
-            {
-                get
-                {
-                    if (columnName == nameof(Name) && string.IsNullOrWhiteSpace(Name))
-                        return "Flag name is required";
-
-                    if (columnName == nameof(Value) && string.IsNullOrWhiteSpace(Value))
-                        return "Value is required";
-
-                    return null;
-                }
-            }
-
-            public event PropertyChangedEventHandler? PropertyChanged;
-            protected void OnPropertyChanged(string prop)
-                => PropertyChanged?.Invoke(this, new PropertyChangedEventArgs(prop));
         }
 
         public FastFlagsPage()
@@ -213,44 +166,8 @@ namespace Claudestrap.UI.Elements.Settings.Pages
         {
             _viewModel = new FastFlagsViewModel();
 
-            _viewModel.OpenFlagEditorEvent += OpenFlagEditor;
             _viewModel.RequestPageReloadEvent += (_, _) => SetupViewModel();
             DataContext = _viewModel;
-        }
-
-        private void ValidateIntInput(object sender, TextCompositionEventArgs e)
-        {
-            TextBox textBox = sender as TextBox;
-            string newText = textBox.Text.Insert(textBox.SelectionStart, e.Text);
-            e.Handled = !Regex.IsMatch(newText, @"^[\+\-]?[0-9]*$");
-        }
-
-        private void OpenFlagEditor(object? sender, EventArgs e)
-        {
-            if (Window.GetWindow(this) is INavigationWindow window)
-            {
-                window.Navigate(typeof(FastFlagEditorPage));
-            }
-        }
-
-        private void ValidateInt32(object sender, TextCompositionEventArgs e) => e.Handled = e.Text != "-" && !Int32.TryParse(e.Text, out int _);
-
-        private void ValidateUInt32(object sender, TextCompositionEventArgs e) => e.Handled = !UInt32.TryParse(e.Text, out uint _);
-
-        private void ToggleSwitch_Checked(object sender, RoutedEventArgs e)
-        {
-        }
-
-        private void ToggleSwitch_Checked_1(object sender, RoutedEventArgs e)
-        {
-        }
-
-        private void OptionControl_Loaded(object sender, RoutedEventArgs e)
-        {
-        }
-
-        private void OptionControl_Loaded_1(object sender, RoutedEventArgs e)
-        {
         }
 
         private void CheckSystemButton_Click(object sender, RoutedEventArgs e)

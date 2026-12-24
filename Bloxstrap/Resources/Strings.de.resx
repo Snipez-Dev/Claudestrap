@@ -389,12 +389,6 @@ Falls nicht, solltest du diesen Fehler über ein [GitHub Issue]({1}) mit einer K
   <data name="Enums.Theme.Light" xml:space="preserve">
     <value>Hell</value>
   </data>
-  <data name="Enums.Theme.Red" xml:space="preserve">
-    <value>Hell</value>
-  </data>
-  <data name="Enums.Theme.Blue" xml:space="preserve">
-    <value>Hell</value>
-  </data>
   <data name="InstallChecker.Updated" xml:space="preserve">
     <value>Claudestrap wurde auf v{0} aktualisiert</value>
   </data>

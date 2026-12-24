@@ -62,36 +62,6 @@ namespace Claudestrap.UI.Elements.Settings.Pages
             _downloadCts?.Cancel();
         }
 
-        private void ReplaceFileSafely(string sourcePath, string targetPath)
-        {
-            const int retries = 10;
-            const int delayMs = 500;
-
-            for (int i = 0; i < retries; i++)
-            {
-                try
-                {
-                    if (File.Exists(targetPath))
-                        File.Delete(targetPath);
-
-                    File.Move(sourcePath, targetPath);
-                    return;
-                }
-                catch (IOException) { Thread.Sleep(delayMs); }
-                catch (UnauthorizedAccessException) { Thread.Sleep(delayMs); }
-            }
-
-            if (File.Exists(sourcePath))
-                File.Delete(sourcePath);
-
-            Frontend.ShowMessageBox(
-                "Failed to replace Fleasion.exe because it is still in use. " +
-                "Please make sure no Fleasion processes are running and try again.\nOpening folder for manual replacement.");
-
-            Process.Start("explorer.exe", Path.GetFullPath(fleasionDir));
-            throw new IOException("Could not replace Fleasion.exe, file still in use.");
-        }
-
         private bool IsFileLocked(string filePath)
         {
             try
@@ -151,9 +121,12 @@ namespace Claudestrap.UI.Elements.Settings.Pages
                 client.DefaultRequestHeaders.Clear();
                 client.DefaultRequestHeaders.UserAgent.ParseAdd("Claudestrap");
 
+                var release = await Http.GetJson<GithubRelease>("https://api.github.com/repos/qrhrqiohj/Fleasion/releases/latest");
+                var asset = release?.Assets?.FirstOrDefault(x => x.Name.StartsWith("Fleasion", StringComparison.OrdinalIgnoreCase) && x.Name.EndsWith(".exe", StringComparison.OrdinalIgnoreCase))
+                    ?? throw new FileNotFoundException("The latest Fleasion release has no Windows download.");
+
                 using HttpResponseMessage response = await client.GetAsync(
-                    "https://github.com/qrhrqiohj/Fleasion/releases/latest/download/Fleasion.exe",
-                    HttpCompletionOption.ResponseHeadersRead, ct);
+                    asset.BrowserDownloadUrl, HttpCompletionOption.ResponseHeadersRead, ct);
 
                 response.EnsureSuccessStatusCode();
 

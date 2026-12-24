@@ -80,8 +80,8 @@
                     </Grid.RowDefinitions>
 
                     <TextBox x:Name="JsonTextBox" Grid.Row="0" MinHeight="80" MaxHeight="480" Margin="5" Padding="10"
-                             AcceptsReturn="True" AcceptsTab="True" Background="#1E1E1E" BorderBrush="#333"
-                             BorderThickness="1" FontFamily="Consolas" FontSize="14" Foreground="#D4D4D4"
+                             AcceptsReturn="True" AcceptsTab="True" Background="{DynamicResource NewTextEditorBackground}" BorderBrush="{DynamicResource LineColor}"
+                             BorderThickness="1" FontFamily="Consolas" FontSize="14" Foreground="{DynamicResource NewTextEditorForeground}"
                              HorizontalScrollBarVisibility="Auto" VerticalScrollBarVisibility="Auto"
                              TextChanged="JsonTextBox_TextChanged"/>
 
@@ -98,8 +98,8 @@
                     </Grid.RowDefinitions>
 
                     <TextBox x:Name="Base64TextBox" Grid.Row="0" MinHeight="80" MaxHeight="480" Margin="5" Padding="10"
-                             AcceptsReturn="True" AcceptsTab="True" Background="#1E1E1E" BorderBrush="#333"
-                             BorderThickness="1" FontFamily="Consolas" FontSize="14" Foreground="#D4D4D4"
+                             AcceptsReturn="True" AcceptsTab="True" Background="{DynamicResource NewTextEditorBackground}" BorderBrush="{DynamicResource LineColor}"
+                             BorderThickness="1" FontFamily="Consolas" FontSize="14" Foreground="{DynamicResource NewTextEditorForeground}"
                              HorizontalScrollBarVisibility="Auto" VerticalScrollBarVisibility="Auto"/>
 
                     <ui:Button Grid.Row="1" Margin="4" HorizontalAlignment="Stretch"

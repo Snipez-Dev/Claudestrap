@@ -424,19 +424,10 @@ namespace Claudestrap.UI.ViewModels.Settings
             try
             {
                 if (!Directory.Exists(_robloxLocalStorage))
-                {
-                    NetworkStreamingEnabled = false;
                     return;
-                }
 
                 var files = Directory.GetFiles(_robloxLocalStorage, "memProfStorage*.json",
                     SearchOption.TopDirectoryOnly);
-
-                if (files.Length == 0)
-                {
-                    NetworkStreamingEnabled = false;
-                    return;
-                }
 
                 bool? foundValue = null;
 
@@ -445,22 +436,21 @@ namespace Claudestrap.UI.ViewModels.Settings
                     try
                     {
                         string json = await File.ReadAllTextAsync(file);
-                        var match = Regex.Match(json, "\"NetworkStreamingEnabled\"\\s*:\\s*\"?(\\d+)\"?");
-                        if (match.Success && int.TryParse(match.Groups[1].Value, out int value))
+                        if (RobloxLocalStorage.Get(json, "NetworkStreamingEnabled") is string value)
                         {
-                            foundValue = value == 1;
+                            foundValue = value == "1";
                             break;
                         }
                     }
                     catch (IOException) { }
                 }
 
-                NetworkStreamingEnabled = foundValue ?? false;
+                _networkStreamingEnabled = foundValue ?? false;
+                OnPropertyChanged(nameof(NetworkStreamingEnabled));
             }
             catch (Exception ex)
             {
                 Debug.WriteLine($"[NetworkStreaming] Read error: {ex.Message}");
-                NetworkStreamingEnabled = false;
             }
         }
 
@@ -479,19 +469,11 @@ namespace Claudestrap.UI.ViewModels.Settings
                     try
                     {
                         string json = await File.ReadAllTextAsync(file);
-
-                        if (json.Contains("\"NetworkStreamingEnabled\""))
-                        {
-                            json = Regex.Replace(json, "\"NetworkStreamingEnabled\"\\s*:\\s*\"?\\d+\"?",
-                                $"\"NetworkStreamingEnabled\":\"{(isEnabled ? 1 : 0)}\"");
-                        }
+                        string? updated = RobloxLocalStorage.Set(json, "NetworkStreamingEnabled", isEnabled ? "1" : "0");
+                        if (updated is null)
+                            App.Logger.WriteLine("ChannelViewModel", $"Skipped unreadable file {Path.GetFileName(file)}");
                         else
-                        {
-                            json = json.TrimEnd('}', ' ', '\n', '\r');
-                            json += $", \"NetworkStreamingEnabled\":\"{(isEnabled ? 1 : 0)}\" }}";
-                        }
-
-                        await File.WriteAllTextAsync(file, json);
+                            await File.WriteAllTextAsync(file, updated);
                     }
                     catch (IOException ioEx)
                     {
@@ -533,16 +515,6 @@ namespace Claudestrap.UI.ViewModels.Settings
         {
             get => App.Settings.Prop.WPFSoftwareRender;
             set => App.Settings.Prop.WPFSoftwareRender = value;
-        }
-
-        public bool VoidRPC
-        {
-            get => App.Settings.Prop.VoidRPC;
-            set
-            {
-                App.Settings.Prop.VoidRPC = value;
-                Application.Current.Windows.OfType<UI.Elements.Settings.MainWindow>().FirstOrDefault()?.ToggleDiscordRPC(value);
-            }
         }
 
         private async Task LoadChannelDeployInfoSafeAsync(string channel)

@@ -77,15 +77,6 @@ namespace Claudestrap.UI.Elements.Overlay
             }
         }
 
-        private void MakeClickThrough(bool enable)
-        {
-            if (!enable) return;
-
-            var hwnd = new WindowInteropHelper(this).Handle;
-            int style = GetWindowLong(hwnd, -20);
-            SetWindowLong(hwnd, -20, style | 0x20 | 0x80);
-        }
-
         [DllImport("user32.dll")]
         private static extern int GetWindowLong(IntPtr hWnd, int nIndex);
 

@@ -68,7 +68,7 @@
                                 CommandParameter="{Binding}"
                                 Background="Transparent"
                                 BorderThickness="0"
-                                Foreground="LightGray"
+                                Foreground="{DynamicResource TextFillColorTertiaryBrush}"
                                 FontWeight="Bold"
                                 Cursor="Hand"/>
                     </StackPanel>
@@ -82,7 +82,7 @@
                         <ItemsControl ItemsSource="{Binding Messages}">
                             <ItemsControl.ItemTemplate>
                                 <DataTemplate>
-                                    <ui:Card Margin="0,6" Padding="10" Background="{DynamicResource CardBackgroundBrush}">
+                                    <ui:Card Margin="0,6" Padding="10" Background="{DynamicResource CardBackgroundFillColorDefaultBrush}">
                                         <StackPanel>
                                             <TextBlock FontWeight="SemiBold">
                                                 <Run Text="{Binding DisplayUsername}"/>
@@ -140,7 +140,7 @@
         </TabControl>
 
         <!-- Typing Indicator -->
-        <TextBlock Grid.Row="5" Margin="12,4" FontStyle="Italic" Foreground="Gray"
+        <TextBlock Grid.Row="5" Margin="12,4" FontStyle="Italic" Foreground="{DynamicResource TextFillColorTertiaryBrush}"
                    Text="{Binding SelectedTab.TypingIndicatorText}"
                    Visibility="{Binding SelectedTab.SomeoneTyping, Converter={StaticResource BoolToVisibilityConverter}}"/>
 
