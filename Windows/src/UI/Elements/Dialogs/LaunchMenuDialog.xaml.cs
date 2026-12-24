@@ -56,11 +56,17 @@ namespace Claudestrap.UI.Elements.Dialogs
 
         private async void ExecutorBox_DropDownOpened(object sender, EventArgs e)
         {
-            await ((LaunchMenuViewModel)DataContext).LoadExecutorsAsync();
+            var model = (LaunchMenuViewModel)DataContext;
+            await model.LoadExecutorsAsync();
+            if (model.HasPinnedExecutors)
+                return;
             await Dispatcher.InvokeAsync(() =>
                 (ExecutorBox.ItemContainerGenerator.ContainerFromItem(ExecutorBox.SelectedItem) as FrameworkElement)?.BringIntoView(),
                 System.Windows.Threading.DispatcherPriority.Background);
         }
+
+        private void ExecutorBox_DropDownClosed(object sender, EventArgs e)
+            => ((LaunchMenuViewModel)DataContext).SortExecutors();
 
         private void Minimize_Click(object sender, RoutedEventArgs e)
         {

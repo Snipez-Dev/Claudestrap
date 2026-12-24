@@ -168,6 +168,7 @@
 
         <!-- ============ Account dropdown (bottom right) ============ -->
         <Style x:Key="AccountComboBoxItemStyle" TargetType="ComboBoxItem">
+            <Setter Property="FocusVisualStyle" Value="{x:Null}" />
             <Setter Property="Padding" Value="10,7" />
             <Setter Property="Foreground" Value="{DynamicResource TextPrimary}" />
             <Setter Property="FontSize" Value="13" />
@@ -280,7 +281,7 @@
                                         MaxHeight="220"
                                         Margin="0,4,0,0"
                                         SnapsToDevicePixels="True">
-                                    <ScrollViewer VerticalScrollBarVisibility="Auto" Margin="0,4">
+                                    <ScrollViewer VerticalScrollBarVisibility="Auto" CanContentScroll="False" Margin="0,4">
                                         <ItemsPresenter />
                                     </ScrollViewer>
                                 </Border>
@@ -493,10 +494,38 @@
                               SelectedItem="{Binding SelectedExecutor, Mode=TwoWay}"
                               IsSynchronizedWithCurrentItem="False"
                               DropDownOpened="ExecutorBox_DropDownOpened"
+                              DropDownClosed="ExecutorBox_DropDownClosed"
                               IsEnabled="{Binding IsLaunching, Converter={StaticResource InverseBooleanConverter}}">
                         <ComboBox.ItemTemplate>
                             <DataTemplate>
                                 <DockPanel>
+                                    <Button DockPanel.Dock="Right" Width="20" Height="20" Margin="6,0,0,0" Focusable="False"
+                                            Command="{Binding DataContext.PinExecutorCommand, RelativeSource={RelativeSource AncestorType=ComboBox}}"
+                                            CommandParameter="{Binding}">
+                                        <Button.Style>
+                                            <Style TargetType="Button" BasedOn="{StaticResource TitleIconStyle}">
+                                                <Setter Property="ToolTip" Value="Pin to the top" />
+                                                <Setter Property="AutomationProperties.Name" Value="{Binding Title, StringFormat='Pin {0}'}" />
+                                                <Setter Property="Opacity" Value="0.55" />
+                                                <Style.Triggers>
+                                                    <Trigger Property="IsMouseOver" Value="True">
+                                                        <Setter Property="Opacity" Value="1" />
+                                                    </Trigger>
+                                                    <DataTrigger Binding="{Binding IsPinned}" Value="True">
+                                                        <Setter Property="ToolTip" Value="Unpin" />
+                                                        <Setter Property="AutomationProperties.Name" Value="{Binding Title, StringFormat='Unpin {0}'}" />
+                                                        <Setter Property="Foreground" Value="{DynamicResource LinkBrush}" />
+                                                        <Setter Property="Opacity" Value="1" />
+                                                    </DataTrigger>
+                                                    <DataTrigger Binding="{Binding CanPin}" Value="False">
+                                                        <Setter Property="Visibility" Value="Collapsed" />
+                                                    </DataTrigger>
+                                                </Style.Triggers>
+                                            </Style>
+                                        </Button.Style>
+                                        <ui:SymbolIcon Symbol="Pin24" Filled="{Binding IsPinned}" FontSize="13"
+                                                       Foreground="{Binding Foreground, RelativeSource={RelativeSource AncestorType=Button}}" />
+                                    </Button>
                                     <Border DockPanel.Dock="Right" CornerRadius="{DynamicResource UiRadiusSmall}" Padding="6,1" Margin="12,0,0,0" VerticalAlignment="Center">
                                         <Border.Style>
                                             <Style TargetType="Border">

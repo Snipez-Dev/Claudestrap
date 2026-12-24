@@ -128,6 +128,8 @@ namespace Claudestrap.UI.ViewModels.Installer
 
         public ICommand RelinkAccountCommand { get; }
 
+        public ICommand PinExecutorCommand { get; }
+
         private bool _isCleaning;
         public bool IsCleaning
         {
@@ -192,6 +194,7 @@ namespace Claudestrap.UI.ViewModels.Installer
             CleanTracesCommand = new AsyncRelayCommand(CleanTracesAsync);
             DeleteAccountCommand = new RelayCommand<AccountDropdownItem?>(DeleteAccount);
             RelinkAccountCommand = new AsyncRelayCommand<AccountDropdownItem?>(RelinkAccountAsync);
+            PinExecutorCommand = new RelayCommand<ExecutorOption?>(PinExecutor);
 
             ReloadAccountOptions();
             SetExecutors(Array.Empty<WeaoAPI.Executor>());
@@ -220,8 +223,44 @@ namespace Claudestrap.UI.ViewModels.Installer
             }
         }
 
+        public bool HasPinnedExecutors => App.Settings.Prop.PinnedExecutors.Count > 0;
+
+        private IReadOnlyList<WeaoAPI.Executor> _executors = Array.Empty<WeaoAPI.Executor>();
+        private string? _executorInfo;
+        private bool _pinsChanged;
+
+        private void PinExecutor(ExecutorOption? option)
+        {
+            if (option?.Title is not { } title)
+                return;
+
+            var pinned = App.Settings.Prop.PinnedExecutors;
+            option.IsPinned = !pinned.Remove(title);
+            if (option.IsPinned)
+                pinned.Add(title);
+            App.Settings.Save();
+            _pinsChanged = true;
+        }
+
+        public void SortExecutors()
+        {
+            if (!_pinsChanged)
+                return;
+
+            _pinsChanged = false;
+            SetExecutors(_executors, _executorInfo);
+        }
+
         private void SetExecutors(IReadOnlyList<WeaoAPI.Executor> executors, string? info = null)
         {
+            _executors = executors;
+            _executorInfo = info;
+            var pinned = App.Settings.Prop.PinnedExecutors;
+            var entries = (executors.Count > 0 ? executors.Select(x => (x.Title, Tag: x.SupportLabel)) : pinned.Select(x => (Title: x, Tag: "")))
+                .OrderByDescending(x => pinned.Contains(x.Title))
+                .ThenBy(x => x.Title, StringComparer.OrdinalIgnoreCase)
+                .ToList();
+
             string current = App.Settings.Prop.SelectedExecutor ?? "";
             var remembered = ExecutorOptions.FirstOrDefault(x => x.Title is not null && x.Title == current);
             if (remembered is null && current.Length > 0)
@@ -231,16 +270,19 @@ namespace Claudestrap.UI.ViewModels.Installer
                 ExecutorOptions.Remove(old);
 
             // Moving or replacing the selected entry makes the ComboBox drop its selection
-            bool listed = executors.Any(x => x.Title == current);
+            bool listed = entries.Any(x => x.Title == current);
             int index = remembered is not null && !listed ? 2 : 1;
-            foreach (var executor in executors)
+            foreach (var entry in entries)
             {
-                if (executor.Title != current)
-                    ExecutorOptions.Insert(index, new ExecutorOption { Title = executor.Title, Name = executor.Title, Tag = executor.SupportLabel });
+                if (entry.Title != current)
+                    ExecutorOptions.Insert(index, new ExecutorOption { Title = entry.Title, Name = entry.Title, Tag = entry.Tag, IsPinned = pinned.Contains(entry.Title) });
                 else if (remembered is not null)
-                    remembered.Tag = executor.SupportLabel;
+                    remembered.Tag = entry.Tag;
                 index++;
             }
+
+            if (remembered is not null)
+                remembered.IsPinned = pinned.Contains(current);
 
             if (info is not null)
                 ExecutorOptions.Add(new ExecutorOption { Name = info, IsInfo = true });

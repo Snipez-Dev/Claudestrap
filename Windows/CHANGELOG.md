@@ -1,5 +1,10 @@
 [+] = Added   [/] = Changed or fixed   [-] = Removed
 
+1.4.3
+
+[+] Executors can be pinned in the Executor Sync list of the launch menu. Pinned ones are at the top, so you can switch faster.
+[/] The Executor Sync list no longer has empty space at the end.
+
 1.4.2
 
 [/] Claudestrap looks for updates at a new address. Older versions update to this one first and find all later versions from there.

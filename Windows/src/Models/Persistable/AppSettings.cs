@@ -145,6 +145,7 @@ namespace Claudestrap.Models.Persistable
         // by weao.xyz) instead of the live Roblox release.
         public bool ExecutorSyncEnabled { get; set; } = false;
         public string SelectedExecutor { get; set; } = "";
+        public List<string> PinnedExecutors { get; set; } = new();
         public string ExecutorSyncedVersionGuid { get; set; } = "";
 
         public string LaunchGameID { get; set; } = "";
