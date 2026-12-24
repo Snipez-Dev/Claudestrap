@@ -44,6 +44,7 @@
     <Compile Include="..\Bloxstrap\Utility\RobloxLocalStorage.cs" Link="Source\RobloxLocalStorage.cs" />
     <Compile Include="..\Bloxstrap\Utility\RobloxSession.cs" Link="Source\RobloxSession.cs" />
     <Compile Include="..\Bloxstrap\Utility\AccountStatus.cs" Link="Source\AccountStatus.cs" />
+    <Compile Include="..\Bloxstrap\Utility\ClientStart.cs" Link="Source\ClientStart.cs" />
     <Compile Include="..\Bloxstrap\Utility\ReleaseNews.cs" Link="Source\ReleaseNews.cs" />
     <EmbeddedResource Include="..\Bloxstrap\Resources\UpdateDownload.ps1" LogicalName="Claudestrap.Resources.UpdateDownload.ps1" />
   </ItemGroup>

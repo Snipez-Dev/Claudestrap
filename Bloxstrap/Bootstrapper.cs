@@ -578,6 +578,8 @@ namespace Claudestrap
                 $"client stability mode: {App.Settings.Prop.ClientStabilityMode}; " +
                 $"hang diagnostics: {App.Settings.Prop.CaptureHangDiagnostics}");
 
+            var autoclosePids = new List<int>();
+
             try
             {
                 await Task.Run(LaunchFleasionIfEnabled, ct);
@@ -595,19 +597,13 @@ namespace Claudestrap
                 string rbxLogDir = Path.Combine(Paths.LocalAppData, "Roblox", "logs");
                 Directory.CreateDirectory(rbxLogDir);
 
-                var autoclosePids = new List<int>();
                 if (!IsStudioLaunch) await LaunchCustomIntegrations(LOG_IDENT, true, autoclosePids);
 
                 ClearTrayResidentsForAccountSwitch();
 
                 string? logFileName = await WaitForLogFileAsync(rbxLogDir, startInfo, ct);
 
-                if (string.IsNullOrEmpty(logFileName))
-                {
-                    App.Logger.WriteLine(LOG_IDENT, "Unable to identify log file.");
-                    Frontend.ShowPlayerErrorDialog();
-                    return;
-                }
+                if (logFileName is null) return;
 
                 App.Logger.WriteLine(LOG_IDENT, $"Log file: {logFileName}");
                 _ = _mutex?.ReleaseAsync();
@@ -620,16 +616,29 @@ namespace Claudestrap
 
                 await Task.Delay(2500, ct).ConfigureAwait(false);
 
+                if (HasClientExited() && !RobloxProcessDetector.IsPlayerRunning())
+                    throw new ClientExitedException(ClientExitCode());
+
                 if (_robloxProcess is not null)
                 {
                     _robloxProcess.EnableRaisingEvents = true;
                     _robloxProcess.Exited += (_, __) => StopOptimizer();
                 }
             }
+            catch (ClientExitedException ex)
+            {
+                App.Logger.WriteLine(LOG_IDENT, ex.Message);
+                CloseIntegrations(autoclosePids);
+                Dialog?.CloseBootstrapper();
+                Frontend.ShowPlayerErrorDialog(IsStudioLaunch, ex.Code);
+            }
+            catch (OperationCanceledException) { }
             catch (Exception ex)
             {
                 App.Logger.WriteLine(LOG_IDENT, $"Unexpected error in StartRoblox: {ex}");
-                Frontend.ShowPlayerErrorDialog();
+                CloseIntegrations(autoclosePids);
+                Dialog?.CloseBootstrapper();
+                Frontend.ShowMessageBox($"Roblox could not be started:\n{ex.Message}", MessageBoxImage.Error);
             }
         }
 
@@ -702,9 +711,9 @@ namespace Claudestrap
         {
             const string LOG_IDENT = "Bootstrapper::WaitForLogFile";
 
-            using var logEvent = new AutoResetEvent(false);
             using var watcherCts = CancellationTokenSource.CreateLinkedTokenSource(ct);
             string? logFileName = null;
+            var launchedAt = DateTime.UtcNow;
 
             using var watcher = new FileSystemWatcher(rbxLogDir, "*.log")
             {
@@ -718,7 +727,7 @@ namespace Claudestrap
                 if (!RobloxFileNames.IsLogFor(e.FullPath, IsStudioLaunch)) return;
                 for (int i = 0; i < 10; i++)
                 {
-                    if (File.Exists(e.FullPath)) { logFileName = e.FullPath; logEvent.Set(); return; }
+                    if (File.Exists(e.FullPath)) { logFileName = e.FullPath; return; }
                     try { await Task.Delay(100, watcherCts.Token); } catch { return; }
                 }
             });
@@ -727,13 +736,12 @@ namespace Claudestrap
             {
                 if (e.FullPath.EndsWith(".log", StringComparison.OrdinalIgnoreCase)
                     && RobloxFileNames.IsLogFor(e.FullPath, IsStudioLaunch))
-                { logFileName = e.FullPath; logEvent.Set(); }
+                { logFileName = e.FullPath; }
             };
 
             watcher.Error += (_, e) =>
             {
                 App.Logger.WriteLine(LOG_IDENT, $"Watcher error: {e.GetException().Message}");
-                logEvent.Set();
             };
 
             try
@@ -755,11 +763,17 @@ namespace Claudestrap
             }
             catch (Win32Exception ex) when (ex.NativeErrorCode == 1223)
             {
+                App.Logger.WriteLine(LOG_IDENT, "Start was declined in the Windows prompt.");
                 return null;
             }
 
-            await Task.Run(() => logEvent.WaitOne(TimeSpan.FromSeconds(35)), ct);
+            var result = await ClientStart.WaitAsync(() => logFileName is not null, HasClientExited,
+                () => IsStudioLaunch ? RobloxProcessDetector.IsStudioRunning() : RobloxProcessDetector.IsPlayerRunning(), ct);
             watcherCts.Cancel();
+            App.Logger.WriteLine(LOG_IDENT, $"Client start: {result}");
+
+            if (result == ClientStartResult.Exited)
+                throw new ClientExitedException(ClientExitCode());
 
             if (string.IsNullOrEmpty(logFileName))
             {
@@ -767,7 +781,7 @@ namespace Claudestrap
                 {
                     logFileName = Directory
                         .EnumerateFiles(rbxLogDir, "*.log")
-                        .Where(f => RobloxFileNames.IsLogFor(f, IsStudioLaunch))
+                        .Where(f => RobloxFileNames.IsLogFor(f, IsStudioLaunch) && File.GetLastWriteTimeUtc(f) >= launchedAt)
                         .OrderByDescending(File.GetLastWriteTimeUtc)
                         .FirstOrDefault();
                 }
@@ -777,7 +791,38 @@ namespace Claudestrap
                 }
             }
 
-            return logFileName;
+            return logFileName ?? "";
+        }
+
+        private bool HasClientExited()
+        {
+            try { return _robloxProcess?.HasExited == true; }
+            catch (Win32Exception) { return false; }
+        }
+
+        private int? ClientExitCode()
+        {
+            try { return _robloxProcess?.ExitCode; }
+            catch (Exception ex) when (ex is InvalidOperationException or Win32Exception) { return null; }
+        }
+
+        private sealed class ClientExitedException : Exception
+        {
+            public int? Code { get; }
+            public ClientExitedException(int? code) : base($"Roblox exited during startup (code {code?.ToString("X8") ?? "unknown"})") => Code = code;
+        }
+
+        private static void CloseIntegrations(List<int> pids)
+        {
+            foreach (int pid in pids)
+            {
+                try
+                {
+                    using var process = Process.GetProcessById(pid);
+                    process.CloseMainWindow();
+                }
+                catch (Exception ex) when (ex is ArgumentException or InvalidOperationException) { }
+            }
         }
 
         private async Task LaunchCustomIntegrations(string logIdent, bool preLaunch, List<int> autoclosePids)

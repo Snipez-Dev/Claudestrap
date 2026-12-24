@@ -13,6 +13,7 @@
 [/] The launch menu has squarer buttons and a centered launch button.
 [/] The logo in the launch menu is complete in the light theme.
 [/] Switching accounts no longer ends in a login error when the previous account was banned or logged out. The Clean button is not needed for that anymore.
+[/] If Roblox closes right after the start, Claudestrap says so and shows the error code instead of staying at "Starting Roblox".
 [/] Starting an account that is banned or logged out tells you the reason.
 [/] Themes apply right away without a restart and color the whole settings window.
 [/] Switching between two dark themes works.

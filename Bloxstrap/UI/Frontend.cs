@@ -18,17 +18,16 @@ namespace Claudestrap.UI
             return ShowFluentMessageBox(message, icon, buttons);
         }
 
-        public static void ShowPlayerErrorDialog(bool crash = false)
+        public static void ShowPlayerErrorDialog(bool studio, int? exitCode)
         {
-            if (App.LaunchSettings.QuietFlag.Active)
-                return;
+            string name = studio ? "Roblox Studio" : "Roblox";
+            string code = exitCode is { } x ? $" (code {x:X8})" : "";
+            string hint = studio
+                ? "Start it again. If it keeps closing, update your graphics driver and check whether your antivirus blocks it."
+                : "Start it again. If it keeps closing, press Diagnose in the launch menu. That starts Roblox without mods and FastFlags. " +
+                  "If that helps, one of them is the cause. Otherwise check whether your antivirus blocks Roblox.";
 
-            try
-            {
-            }
-            catch
-            {
-            }
+            ShowMessageBox($"{name} closed right after it was started{code}.\n\n{hint}", MessageBoxImage.Error);
         }
 
         public static void ShowExceptionDialog(Exception exception)
