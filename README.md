@@ -14,6 +14,13 @@
   <a href="https://github.com/Snipez-Dev/Claudestrap/issues">Report a problem</a>
 </p>
 
+<p align="center">
+  <picture>
+    <source media="(prefers-color-scheme: dark)" srcset="Images/app-dark.png">
+    <img src="Images/app-light.png" alt="Launch menu and settings of Claudestrap" width="820">
+  </picture>
+</p>
+
 Claudestrap replaces the normal Roblox launcher. It installs and updates Roblox, applies your
 settings and mods, signs in the account you picked and starts the game. It is a fork of
 [Bloxstrap](https://github.com/bloxstraplabs/bloxstrap).
@@ -32,7 +39,7 @@ The app is not code-signed, so SmartScreen may warn you on the first start. Clic
 **More info → Run anyway**, or build it yourself.
 
 Claudestrap checks for a new version on start and asks before it installs one. You can turn the
-check off in the settings.
+check off in the settings. A new release can take about five minutes to show up there.
 
 ## What it does
 
