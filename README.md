@@ -5,11 +5,12 @@
 <h1 align="center">Claudestrap</h1>
 
 <p align="center">
-  A Roblox launcher for Windows with account switching, mods and its own settings. A Mac version is in development.
+  A Roblox launcher for Windows and Mac with account switching, mods and its own settings.
 </p>
 
 <p align="center">
-  <a href="https://github.com/Snipez-Dev/Claudestrap/releases/latest"><b>Download</b></a> ·
+  <a href="https://github.com/Snipez-Dev/Claudestrap/releases/latest"><b>Download for Windows</b></a> ·
+  <a href="https://github.com/Snipez-Dev/Claudestrap/releases/tag/mac-v1.0.0"><b>Download for Mac</b></a> ·
   <a href="Windows/CHANGELOG.md">Changelog</a> ·
   <a href="https://github.com/Snipez-Dev/Claudestrap/issues">Report a problem</a>
 </p>
@@ -56,9 +57,16 @@ check off in the settings. A new release can take about five minutes to show up 
 
 ## Mac
 
-The Mac app is a separate program with the same look. It is still in development: there is no download
-yet, and signing in and launching with an account have not been fully tested. You can
-[build it yourself](#build). It needs a Mac with Apple silicon and macOS 14 or newer.
+The Mac app is a separate program with the same look. You need a Mac with Apple silicon (M1 or newer) and
+macOS 14 or newer.
+
+1. Download `Claudestrap-Mac.dmg` from the [Mac release](https://github.com/Snipez-Dev/Claudestrap/releases/tag/mac-v1.0.0).
+2. Open it and drag Claudestrap into Applications.
+3. Open Claudestrap. macOS blocks it the first time, because the app is not registered with Apple.
+4. Open **System Settings → Privacy & Security**, scroll down and click **Open Anyway**.
+
+This is the first version, so expect a few rough edges, above all when switching accounts. Please
+[report](https://github.com/Snipez-Dev/Claudestrap/issues) what does not work.
 
 | | Windows | Mac |
 | --- | :---: | :---: |
@@ -73,7 +81,7 @@ yet, and signing in and launching with an account have not been fully tested. Yo
 | Several clients at the same time | yes | no |
 | Overlays | yes | no |
 | Skybox and custom launch windows | yes | no |
-| Updates itself | yes | not yet |
+| Updates | installs them itself | shows a button that opens the download |
 
 It installs its own copy of Roblox and leaves the one in your Applications folder alone.
 
@@ -135,7 +143,7 @@ On Linux add `-p:EnableWindowsTargeting=true` to the publish command. Three test
 Your own builds are not overwritten by the updater. More about that is in
 [`Windows/docs/net10-and-update-methods.md`](Windows/docs/net10-and-update-methods.md).
 
-**Mac** (Apple silicon, macOS 14 or newer)
+**Mac** (`bundle.sh` has to run on a Mac)
 
 ```sh
 cd Claudestrap/Mac

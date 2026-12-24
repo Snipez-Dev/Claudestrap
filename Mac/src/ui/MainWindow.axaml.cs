@@ -25,7 +25,7 @@ public partial class MainWindow : Window
         ShowBuild();
         FillAccounts();
         FillSync(Array.Empty<Executor>());
-        Opened += async (_, _) => await Task.WhenAll(LoadSync(), CheckAccounts());
+        Opened += async (_, _) => await Task.WhenAll(LoadSync(), CheckAccounts(), CheckUpdate());
         Closing += (_, e) =>
         {
             HideIfPlaying(e);
@@ -42,6 +42,17 @@ public partial class MainWindow : Window
         string name = win.ActualThemeVariant == ThemeVariant.Light ? "logo-light" : "logo";
         return new Bitmap(AssetLoader.Open(new Uri($"avares://Claudestrap/assets/{name}.png")));
     }
+
+    private async Task CheckUpdate()
+    {
+        if (!App.Settings.CheckUpdates || await Updates.Newer() is not { } version)
+            return;
+        UpdateBtn.Tag = version;
+        UpdateBtn.Content = "Update to " + version;
+        UpdateBtn.IsVisible = true;
+    }
+
+    private async void OpenUpdate(object? sender, RoutedEventArgs e) => await Shell.Run("/usr/bin/open", Updates.Page((string)UpdateBtn.Tag!));
 
     private void ShowBuild() => Build.Text = Client.Player.Installed() ?? "no build installed";
 
@@ -301,6 +312,7 @@ public partial class MainWindow : Window
             Info.Text = "Applying mods...";
             await Roblox.Close();
             string app = Client.Player.App(version);
+            Roblox.AllowSelfUpdate(Client.Player, version, !App.Settings.SyncEnabled || await IsLive(version));
             int mods = await Task.Run(() => Mods.Apply(plain ? null : Paths.Mods, Client.Player.Dir(version), app), ct);
             Mods.WriteFlags(app, plain ? new() : App.Settings.Flags);
             App.Logger.WriteLine("MainWindow::Start", $"{version}, {mods} mod files, {(plain ? 0 : App.Settings.Flags.Count)} flags");
@@ -333,6 +345,12 @@ public partial class MainWindow : Window
         }
         catch (Exception ex) { ShowError(ex); }
         finally { Busy(false); }
+    }
+
+    private static async Task<bool> IsLive(string version)
+    {
+        try { return await Roblox.LiveVersion(Client.Player) == version; }
+        catch (Exception ex) when (ex is HttpRequestException or OperationCanceledException) { return false; }
     }
 
     private static async Task<string> PickVersion()

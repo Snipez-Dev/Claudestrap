@@ -7,6 +7,7 @@ public class AppSettings
     public string? AccountId { get; set; }
     public string Theme { get; set; } = "System";
     public bool Reinstall { get; set; }
+    public bool CheckUpdates { get; set; } = true;
     public int Radius { get; set; } = 5;
     public bool Tracking { get; set; } = true;
     public bool JoinNotice { get; set; }

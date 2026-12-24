@@ -41,6 +41,8 @@
       <Border Grid.Column="1" Classes="badge" Margin="6,0,0,0" Background="{DynamicResource CommitBg}">
         <TextBlock x:Name="Build" Foreground="{DynamicResource CommitText}" />
       </Border>
+      <Button x:Name="UpdateBtn" Grid.Column="2" Classes="primary" Height="24" Padding="9,0" FontSize="12" Margin="6,0,0,0" HorizontalAlignment="Left"
+              VerticalContentAlignment="Center" IsVisible="False" ToolTip.Tip="Opens the download page" Click="OpenUpdate" />
       <ComboBox x:Name="Sync" Classes="small" Grid.Column="3" Margin="0,0,6,0" MaxWidth="140" SelectionChanged="SyncChanged"
                 ToolTip.Tip="Executor Sync: keeps Roblox on the version your executor supports">
         <ComboBox.SelectionBoxItemTemplate>

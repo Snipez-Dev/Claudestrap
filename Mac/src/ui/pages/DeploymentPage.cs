@@ -4,7 +4,7 @@ namespace Claudestrap.Ui.Pages;
 
 public class DeploymentPage : Page
 {
-    private readonly ToggleSwitch _sync, _fresh;
+    private readonly ToggleSwitch _sync, _fresh, _updates;
     private readonly ComboBox _executor;
     private bool _loaded;
 
@@ -17,6 +17,7 @@ public class DeploymentPage : Page
         Card("Executor Sync", "Keeps Roblox on the version your executor supports. Only executors for the Mac are listed. Claudestrap contains no executor.", _sync);
         Card("Executor", "An older Roblox version is installed if the executor is not updated yet.", _executor);
         Card("Force Roblox reinstallation", "Roblox will be installed fresh on the next launch.", _fresh = Toggle(s.Reinstall));
+        Card("Check for Claudestrap updates", "Shows a button in the launch menu when there is a new version.", _updates = Toggle(s.CheckUpdates));
         Card("Installed Roblox version", Client.Player.Installed() ?? "Not installed yet, this happens on the first launch.");
         Card("Installed Roblox Studio version", Client.Studio.Installed() ?? "Not installed. Click Studio in the launch menu to install it.");
     }
@@ -41,6 +42,7 @@ public class DeploymentPage : Page
         var s = App.Settings;
         s.SyncEnabled = _sync.IsChecked == true && _executor.SelectedItem is string;
         s.Executor = s.SyncEnabled ? (string)_executor.SelectedItem! : "";
+        s.CheckUpdates = _updates.IsChecked == true;
         s.Reinstall = _fresh.IsChecked == true;
         return null;
     }

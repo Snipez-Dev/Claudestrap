@@ -103,6 +103,19 @@ public static class Roblox
             throw new RobloxException("The download is incomplete. Try again.");
     }
 
+    public static void AllowSelfUpdate(Client client, string version, bool allow)
+    {
+        string used = Path.Combine(client.App(version), "Contents", "MacOS", "RobloxPlayerInstaller.app"), parked = Path.Combine(client.Dir(version), "RobloxPlayerInstaller.app");
+        if (allow && Directory.Exists(parked) && !Directory.Exists(used))
+            Directory.Move(parked, used);
+        else if (!allow && Directory.Exists(used))
+        {
+            if (Directory.Exists(parked))
+                Directory.Delete(parked, true);
+            Directory.Move(used, parked);
+        }
+    }
+
     public static void Delete(Client client, string version)
     {
         if (IsVersion(version) && Directory.Exists(client.Dir(version)))
@@ -113,14 +126,17 @@ public static class Roblox
 
     public static async Task Close()
     {
-        if (Players().Count == 0)
-            return;
-
-        foreach (var p in Players())
-            using (p)
-                p.Kill();
-        for (int i = 0; i < 25 && Players().Count > 0; i++)
-            await Task.Delay(200);
+        for (int i = 0; i < 20; i++)
+        {
+            var open = Process.GetProcessesByName("RobloxMenuBar").Concat(Players()).ToList();
+            if (open.Count == 0)
+                return;
+            foreach (var p in open)
+                using (p)
+                    p.Kill();
+            await Task.Delay(500);
+        }
+        throw new RobloxException("Roblox could not be closed. Quit it yourself and try again.");
     }
 
     public static async Task Start(Client client, string version, string? uri)
