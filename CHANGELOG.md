@@ -1,3 +1,5 @@
+[+] = Added   [/] = Changed or fixed   [-] = Removed
+
 1.4.0
 
 [+] New orange look instead of purple, in the dark and the light theme. The launch menu, loading window, accounts and settings all follow the theme.
