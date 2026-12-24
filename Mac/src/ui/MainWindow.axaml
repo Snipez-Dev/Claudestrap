@@ -1,0 +1,84 @@
+<Window xmlns="https://github.com/avaloniaui" xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+        xmlns:ui="using:Claudestrap.Ui" x:Class="Claudestrap.Ui.MainWindow"
+        Title="Claudestrap" Width="600" Height="340" CanResize="False" CanMaximize="False" WindowStartupLocation="CenterScreen"
+        ExtendClientAreaToDecorationsHint="True" ExtendClientAreaTitleBarHeightHint="44">
+  <Grid Background="{DynamicResource BackgroundGlow}" RowDefinitions="44,*,Auto">
+    <StackPanel Orientation="Horizontal" HorizontalAlignment="Center" VerticalAlignment="Center" Spacing="8" IsHitTestVisible="False">
+      <Image x:Name="Logo" Width="16" Height="16" RenderOptions.BitmapInterpolationMode="HighQuality" />
+      <TextBlock Text="Claudestrap" FontSize="13" FontWeight="SemiBold" VerticalAlignment="Center" />
+    </StackPanel>
+    <Button Classes="bare" HorizontalAlignment="Right" VerticalAlignment="Center" Margin="0,0,14,0" ToolTip.Tip="Settings" Click="OpenSettings">
+      <TextBlock Classes="icon" Text="&#xF6AA;" FontSize="15" />
+    </Button>
+
+    <StackPanel Grid.Row="1" VerticalAlignment="Center" HorizontalAlignment="Center" Margin="0,0,0,18">
+      <TextBlock x:Name="Head" Text="Ready to launch" FontSize="20" FontWeight="SemiBold" Foreground="{DynamicResource TextSecondary}" HorizontalAlignment="Center" />
+      <TextBlock x:Name="Info" Classes="soft" Width="400" Margin="0,6,0,0" LineHeight="18" TextAlignment="Center" />
+
+      <StackPanel x:Name="Idle">
+        <Grid Margin="0,16" HorizontalAlignment="Center" ColumnDefinitions="70,Auto,70">
+          <Rectangle Height="1" Fill="{DynamicResource LineColor}" VerticalAlignment="Center" />
+          <TextBlock Grid.Column="1" Margin="10,0" FontSize="11" FontWeight="Medium" Foreground="{DynamicResource OrText}" Text="OR" />
+          <Rectangle Grid.Column="2" Height="1" Fill="{DynamicResource LineColor}" VerticalAlignment="Center" />
+        </Grid>
+        <Button Classes="primary launch" Content="Launch Roblox" HorizontalAlignment="Center" Click="LaunchClick" />
+        <StackPanel Orientation="Horizontal" Spacing="8" HorizontalAlignment="Center" Margin="0,16,0,0">
+          <Button Classes="second" Content="Diagnose" ToolTip.Tip="Start once without mods and FastFlags. Your settings stay unchanged." Click="DiagnoseClick" />
+          <Button Classes="second" Content="Studio" ToolTip.Tip="Install and start Roblox Studio" Click="StudioClick" />
+          <Button Classes="second" Content="Clean" ToolTip.Tip="Delete Roblox's saved login, cache and logs" Click="CleanClick" />
+          <Button Classes="second" Content="About Claudestrap" Click="OpenAbout" />
+        </StackPanel>
+      </StackPanel>
+
+      <StackPanel x:Name="Working" IsVisible="False" Spacing="18" Margin="0,20,0,0">
+        <ProgressBar x:Name="Bar" Width="300" Height="4" MinHeight="4" Maximum="1" CornerRadius="2" Background="{DynamicResource LineColor}" />
+        <Button x:Name="CancelBtn" Classes="second" Content="Cancel" HorizontalAlignment="Center" Click="Cancel" />
+      </StackPanel>
+    </StackPanel>
+
+    <Grid Grid.Row="2" ColumnDefinitions="Auto,Auto,*,Auto,Auto" Margin="12,0,12,12">
+      <Border Classes="badge"><TextBlock x:Name="AppVersion" FontWeight="SemiBold" /></Border>
+      <Border Grid.Column="1" Classes="badge" Margin="6,0,0,0" Background="{DynamicResource CommitBg}">
+        <TextBlock x:Name="Build" Foreground="{DynamicResource CommitText}" />
+      </Border>
+      <ComboBox x:Name="Sync" Classes="small" Grid.Column="3" Margin="0,0,6,0" MaxWidth="140" SelectionChanged="SyncChanged"
+                ToolTip.Tip="Executor Sync: keeps Roblox on the version your executor supports">
+        <ComboBox.SelectionBoxItemTemplate>
+          <DataTemplate x:DataType="ui:Choice"><TextBlock Text="{Binding Name}" TextTrimming="CharacterEllipsis" /></DataTemplate>
+        </ComboBox.SelectionBoxItemTemplate>
+        <ComboBox.ItemTemplate>
+          <DataTemplate x:DataType="ui:Choice">
+            <DockPanel>
+              <Border DockPanel.Dock="Right" Classes="tag" Classes.warn="{Binding IsWarn}" Margin="12,0,0,0" IsVisible="{Binding HasTag}"><TextBlock Text="{Binding Tag}" /></Border>
+              <TextBlock Text="{Binding Name}" VerticalAlignment="Center" />
+            </DockPanel>
+          </DataTemplate>
+        </ComboBox.ItemTemplate>
+      </ComboBox>
+      <ComboBox x:Name="Account" Classes="small" Grid.Column="4" MaxWidth="170" SelectionChanged="AccountChanged">
+        <ComboBox.SelectionBoxItemTemplate>
+          <DataTemplate x:DataType="ui:Choice">
+            <StackPanel Orientation="Horizontal">
+              <TextBlock Text="{Binding Name}" MaxWidth="110" TextTrimming="CharacterEllipsis" />
+              <TextBlock Classes="icon" Classes.warn="{Binding IsWarn}" Classes.bad="{Binding IsBad}" Text="&#xF86A;" FontSize="13" Margin="5,0,0,0" IsVisible="{Binding HasTag}" ToolTip.Tip="{Binding Tag}" />
+            </StackPanel>
+          </DataTemplate>
+        </ComboBox.SelectionBoxItemTemplate>
+        <ComboBox.ItemTemplate>
+          <DataTemplate x:DataType="ui:Choice">
+            <Grid ColumnDefinitions="*,Auto,Auto,Auto">
+              <TextBlock Text="{Binding Name}" VerticalAlignment="Center" Margin="0,0,10,0" HorizontalAlignment="Left" MaxWidth="150" TextTrimming="CharacterEllipsis" />
+              <Border Grid.Column="1" Classes="tag" Classes.warn="{Binding IsWarn}" Classes.bad="{Binding IsBad}" Margin="0,0,6,0" IsVisible="{Binding HasTag}"><TextBlock Text="{Binding Tag}" /></Border>
+              <Button Grid.Column="2" Classes="bare" Padding="3" IsVisible="{Binding CanRelogin}" ToolTip.Tip="Logged out, click to sign in again" Click="Relogin">
+                <TextBlock Classes="icon" Text="&#xF13E;" FontSize="13" />
+              </Button>
+              <Button Grid.Column="3" Classes="bare" Padding="3" IsVisible="{Binding IsAccount}" ToolTip.Tip="Remove account" Click="RemoveAccount">
+                <TextBlock Classes="icon" Text="&#xF34D;" FontSize="13" />
+              </Button>
+            </Grid>
+          </DataTemplate>
+        </ComboBox.ItemTemplate>
+      </ComboBox>
+    </Grid>
+  </Grid>
+</Window>

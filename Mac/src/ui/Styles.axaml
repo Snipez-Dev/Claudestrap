@@ -1,0 +1,232 @@
+<Styles xmlns="https://github.com/avaloniaui" xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml">
+  <Style Selector="Window">
+    <Setter Property="Background" Value="{DynamicResource BackgroundBase}" />
+    <Setter Property="Foreground" Value="{DynamicResource TextPrimary}" />
+    <Setter Property="FontSize" Value="14" />
+  </Style>
+  <Style Selector="TextBlock.icon">
+    <Setter Property="FontFamily" Value="{StaticResource Icons}" />
+    <Setter Property="VerticalAlignment" Value="Center" />
+  </Style>
+  <Style Selector="TextBlock.soft">
+    <Setter Property="Foreground" Value="{DynamicResource TextDescription}" />
+    <Setter Property="FontSize" Value="13" />
+    <Setter Property="TextWrapping" Value="Wrap" />
+  </Style>
+
+  <Style Selector="Button">
+    <Setter Property="Background" Value="{DynamicResource SecondaryBg}" />
+    <Setter Property="Foreground" Value="{DynamicResource TextPrimary}" />
+    <Setter Property="BorderBrush" Value="{DynamicResource LineColor}" />
+    <Setter Property="BorderThickness" Value="1" />
+    <Setter Property="CornerRadius" Value="{DynamicResource Radius}" />
+    <Setter Property="Padding" Value="12,6" />
+    <Setter Property="Cursor" Value="Hand" />
+  </Style>
+  <Style Selector="Button:pointerover /template/ ContentPresenter#PART_ContentPresenter">
+    <Setter Property="Background" Value="{DynamicResource HighlightBg}" />
+    <Setter Property="Foreground" Value="{DynamicResource TextPrimary}" />
+    <Setter Property="BorderBrush" Value="{DynamicResource LineColor}" />
+  </Style>
+  <Style Selector="Button.second">
+    <Setter Property="FontSize" Value="12" />
+    <Setter Property="Foreground" Value="{DynamicResource TextDescription}" />
+  </Style>
+  <Style Selector="Button.primary">
+    <Setter Property="Background" Value="{StaticResource ButtonGradient}" />
+    <Setter Property="Foreground" Value="White" />
+    <Setter Property="BorderThickness" Value="0" />
+    <Setter Property="FontWeight" Value="Medium" />
+  </Style>
+  <Style Selector="Button.primary:pointerover /template/ ContentPresenter#PART_ContentPresenter">
+    <Setter Property="Background" Value="{StaticResource ButtonGradientHover}" />
+    <Setter Property="Foreground" Value="White" />
+  </Style>
+  <Style Selector="Button.launch">
+    <Setter Property="Width" Value="128" />
+    <Setter Property="Height" Value="40" />
+    <Setter Property="Padding" Value="0" />
+    <Setter Property="CornerRadius" Value="{DynamicResource RadiusLarge}" />
+    <Setter Property="HorizontalContentAlignment" Value="Center" />
+    <Setter Property="VerticalContentAlignment" Value="Center" />
+  </Style>
+  <Style Selector="Button.launch /template/ ContentPresenter#PART_ContentPresenter">
+    <Setter Property="BoxShadow" Value="0 6 20 0 #59C6613F" />
+  </Style>
+  <Style Selector="Button.bare">
+    <Setter Property="Background" Value="Transparent" />
+    <Setter Property="BorderThickness" Value="0" />
+    <Setter Property="Padding" Value="4" />
+    <Setter Property="Foreground" Value="{DynamicResource IconColor}" />
+  </Style>
+  <Style Selector="Button.bare:pointerover /template/ ContentPresenter#PART_ContentPresenter">
+    <Setter Property="Background" Value="Transparent" />
+    <Setter Property="Foreground" Value="{DynamicResource IconHover}" />
+  </Style>
+
+  <Style Selector="Border.badge">
+    <Setter Property="Background" Value="{DynamicResource VersionBg}" />
+    <Setter Property="Height" Value="24" />
+    <Setter Property="Padding" Value="9,0" />
+    <Setter Property="CornerRadius" Value="{DynamicResource Radius}" />
+  </Style>
+  <Style Selector="Border.badge > TextBlock">
+    <Setter Property="FontSize" Value="12" />
+    <Setter Property="VerticalAlignment" Value="Center" />
+    <Setter Property="Foreground" Value="{DynamicResource VersionText}" />
+  </Style>
+  <Style Selector="Border.tag">
+    <Setter Property="CornerRadius" Value="{DynamicResource RadiusSmall}" />
+    <Setter Property="Padding" Value="6,1" />
+    <Setter Property="VerticalAlignment" Value="Center" />
+    <Setter Property="Background" Value="{DynamicResource VersionBg}" />
+    <Setter Property="TextElement.Foreground" Value="{DynamicResource VersionText}" />
+    <Setter Property="TextElement.FontSize" Value="11" />
+  </Style>
+  <Style Selector="Border.tag.warn">
+    <Setter Property="Background" Value="{DynamicResource WarnBase}" />
+    <Setter Property="TextElement.Foreground" Value="{DynamicResource WarnText}" />
+  </Style>
+  <Style Selector="Border.tag.bad">
+    <Setter Property="Background" Value="{DynamicResource DangerBase}" />
+    <Setter Property="TextElement.Foreground" Value="{DynamicResource DangerText}" />
+  </Style>
+  <Style Selector="TextBlock.warn">
+    <Setter Property="Foreground" Value="{DynamicResource WarnText}" />
+  </Style>
+  <Style Selector="TextBlock.bad">
+    <Setter Property="Foreground" Value="{DynamicResource DangerText}" />
+  </Style>
+
+  <Style Selector="ComboBox">
+    <Setter Property="Background" Value="{DynamicResource VersionBg}" />
+    <Setter Property="Foreground" Value="{DynamicResource VersionText}" />
+    <Setter Property="MinHeight" Value="0" />
+    <Setter Property="Height" Value="32" />
+    <Setter Property="Padding" Value="10,0" />
+    <Setter Property="FontSize" Value="13" />
+    <Setter Property="Template">
+      <ControlTemplate>
+        <Panel>
+          <Border x:Name="Bd" Background="{TemplateBinding Background}" CornerRadius="{DynamicResource Radius}" Padding="{TemplateBinding Padding}" Cursor="Hand">
+            <Grid ColumnDefinitions="*,Auto">
+              <ContentPresenter Content="{TemplateBinding SelectionBoxItem}" ContentTemplate="{TemplateBinding SelectionBoxItemTemplate}"
+                                VerticalAlignment="Center" Foreground="{TemplateBinding Foreground}" />
+              <TextBlock Grid.Column="1" Classes="icon" Text="&#xF2A4;" FontSize="11" Margin="6,0,0,0" Foreground="{TemplateBinding Foreground}" />
+            </Grid>
+          </Border>
+          <Popup x:Name="PART_Popup" WindowManagerAddShadowHint="False" MaxHeight="{TemplateBinding MaxDropDownHeight}" Placement="BottomEdgeAlignedRight"
+                 IsLightDismissEnabled="True" InheritsTransform="True" PlacementTarget="Bd" VerticalOffset="4"
+                 IsOpen="{TemplateBinding IsDropDownOpen, Mode=TwoWay}">
+            <Border Background="{DynamicResource SecondaryBg}" BorderBrush="{DynamicResource LineColor}" BorderThickness="1" CornerRadius="{DynamicResource Radius}" MinWidth="170" Padding="0,4">
+              <ScrollViewer>
+                <ItemsPresenter x:Name="PART_ItemsPresenter" ItemsPanel="{TemplateBinding ItemsPanel}" />
+              </ScrollViewer>
+            </Border>
+          </Popup>
+        </Panel>
+      </ControlTemplate>
+    </Setter>
+  </Style>
+  <Style Selector="ComboBox:pointerover /template/ Border#Bd">
+    <Setter Property="Background" Value="{DynamicResource SelectedBg}" />
+  </Style>
+  <Style Selector="ComboBox:disabled">
+    <Setter Property="Opacity" Value="0.55" />
+  </Style>
+  <Style Selector="ComboBox.small">
+    <Setter Property="Height" Value="24" />
+    <Setter Property="Padding" Value="9,0" />
+    <Setter Property="FontSize" Value="12" />
+    <Setter Property="FontWeight" Value="SemiBold" />
+  </Style>
+  <Style Selector="ComboBoxItem">
+    <Setter Property="Padding" Value="10,7" />
+    <Setter Property="FontSize" Value="13" />
+    <Setter Property="FontWeight" Value="Normal" />
+    <Setter Property="Foreground" Value="{DynamicResource TextPrimary}" />
+    <Setter Property="Template">
+      <ControlTemplate>
+        <Border x:Name="Bd" Background="Transparent" Padding="{TemplateBinding Padding}">
+          <ContentPresenter x:Name="Item" HorizontalContentAlignment="Stretch" Content="{TemplateBinding Content}" ContentTemplate="{TemplateBinding ContentTemplate}" />
+        </Border>
+      </ControlTemplate>
+    </Setter>
+  </Style>
+  <Style Selector="ComboBoxItem:pointerover /template/ Border#Bd">
+    <Setter Property="Background" Value="{DynamicResource HighlightBg}" />
+  </Style>
+  <Style Selector="ComboBoxItem:selected /template/ Border#Bd">
+    <Setter Property="Background" Value="{DynamicResource SelectedBg}" />
+  </Style>
+
+  <Style Selector="ComboBoxItem:pointerover /template/ ContentPresenter, ComboBoxItem:selected /template/ ContentPresenter, ComboBoxItem:pressed /template/ ContentPresenter">
+    <Setter Property="Background" Value="Transparent" />
+    <Setter Property="Foreground" Value="{DynamicResource TextPrimary}" />
+  </Style>
+
+  <Style Selector="RadioButton.nav">
+    <Setter Property="Height" Value="36" />
+    <Setter Property="HorizontalAlignment" Value="Stretch" />
+    <Setter Property="Margin" Value="0,0,0,6" />
+    <Setter Property="Cursor" Value="Hand" />
+    <Setter Property="Template">
+      <ControlTemplate>
+        <Border x:Name="Bd" Background="Transparent" CornerRadius="{DynamicResource Radius}">
+          <Grid ColumnDefinitions="4,*">
+            <Border x:Name="Mark" Width="3" Height="18" CornerRadius="1.5" Background="#C6613F" IsVisible="False" />
+            <ContentPresenter Grid.Column="1" Margin="12,0" VerticalAlignment="Center" Content="{TemplateBinding Content}" />
+          </Grid>
+        </Border>
+      </ControlTemplate>
+    </Setter>
+  </Style>
+  <Style Selector="RadioButton.nav:pointerover /template/ Border#Bd">
+    <Setter Property="Background" Value="{DynamicResource ControlFillColorDefaultBrush}" />
+  </Style>
+  <Style Selector="RadioButton.nav:checked /template/ Border#Bd">
+    <Setter Property="Background" Value="{DynamicResource ControlFillColorDefaultBrush}" />
+  </Style>
+  <Style Selector="RadioButton.nav:checked /template/ Border#Mark">
+    <Setter Property="IsVisible" Value="True" />
+  </Style>
+
+  <Style Selector="HeaderedContentControl.card">
+    <Setter Property="Margin" Value="0,0,0,8" />
+    <Setter Property="Template">
+      <ControlTemplate>
+        <Border Background="{DynamicResource CardBackgroundFillColorDefaultBrush}" BorderBrush="{DynamicResource CardStrokeColorDefaultBrush}" BorderThickness="1" CornerRadius="{DynamicResource Radius}" Padding="16,13">
+          <Grid ColumnDefinitions="*,Auto">
+            <StackPanel VerticalAlignment="Center" Spacing="2" Margin="0,0,16,0">
+              <TextBlock Text="{TemplateBinding Header}" TextWrapping="Wrap" />
+              <TextBlock Text="{TemplateBinding Tag}" FontSize="12" Foreground="{DynamicResource TextDescription}" TextWrapping="Wrap" />
+            </StackPanel>
+            <ContentPresenter Grid.Column="1" Content="{TemplateBinding Content}" VerticalAlignment="Center" />
+          </Grid>
+        </Border>
+      </ControlTemplate>
+    </Setter>
+  </Style>
+  <Style Selector="ToggleSwitch">
+    <Setter Property="OnContent" Value="{x:Null}" />
+    <Setter Property="OffContent" Value="{x:Null}" />
+    <Setter Property="MinWidth" Value="0" />
+  </Style>
+  <Style Selector="TextBox">
+    <Setter Property="CornerRadius" Value="{DynamicResource Radius}" />
+    <Setter Property="Background" Value="{DynamicResource ControlFillColorInputActiveBrush}" />
+  </Style>
+  <Style Selector="Border.box">
+    <Setter Property="Background" Value="{DynamicResource CardBackgroundFillColorDefaultBrush}" />
+    <Setter Property="BorderBrush" Value="{DynamicResource CardStrokeColorDefaultBrush}" />
+    <Setter Property="BorderThickness" Value="1" />
+    <Setter Property="CornerRadius" Value="{DynamicResource Radius}" />
+    <Setter Property="Padding" Value="16,13" />
+    <Setter Property="Margin" Value="0,0,0,8" />
+  </Style>
+  <Style Selector="TextBlock.head">
+    <Setter Property="FontWeight" Value="SemiBold" />
+    <Setter Property="FontSize" Value="16" />
+    <Setter Property="Margin" Value="0,14,0,10" />
+  </Style>
+</Styles>

@@ -1,0 +1,40 @@
+using System.Text.Json.Serialization;
+
+namespace Claudestrap.Core;
+
+public class Executor
+{
+    [JsonPropertyName("title")] public string Title { get; set; } = "";
+    [JsonPropertyName("rbxversion")] public string RobloxVersion { get; set; } = "";
+    [JsonPropertyName("updateStatus")] public bool Updated { get; set; }
+    [JsonPropertyName("platform")] public string Platform { get; set; } = "";
+    [JsonPropertyName("hidden")] public bool? Hidden { get; set; }
+
+    public string Label => Updated ? "Updated" : "Downgrade";
+}
+
+public static class Executors
+{
+    private static readonly HttpClient Http = new() { Timeout = TimeSpan.FromSeconds(20) };
+    private static List<Executor> _list = new();
+    private static DateTime _loaded;
+
+    static Executors() => Http.DefaultRequestHeaders.TryAddWithoutValidation("User-Agent", "WEAO-3PService");
+
+    public static async Task<IReadOnlyList<Executor>> Get(bool fresh = false)
+    {
+        if (!fresh && _list.Count > 0 && DateTime.UtcNow - _loaded < TimeSpan.FromMinutes(5))
+            return _list;
+
+        try
+        {
+            var all = JsonSerializer.Deserialize<List<Executor>>(await Http.GetStringAsync("https://weao.xyz/api/status/exploits")) ?? new();
+            _list = all.Where(e => e.Platform == "Mac" && e.Hidden != true && e.Title.Length > 0 && Roblox.IsVersion(e.RobloxVersion)).OrderBy(e => e.Title).ToList();
+            _loaded = DateTime.UtcNow;
+        }
+        catch (Exception ex) when (ex is HttpRequestException or OperationCanceledException or JsonException) { App.Logger.WriteException("Executors", ex); }
+        return _list;
+    }
+
+    public static async Task<string?> VersionFor(string title) => (await Get(true)).FirstOrDefault(e => e.Title == title)?.RobloxVersion;
+}

@@ -1,0 +1,51 @@
+<Project Sdk="Microsoft.NET.Sdk">
+  <PropertyGroup>
+    <TargetFramework>net10.0</TargetFramework>
+    <ImplicitUsings>enable</ImplicitUsings>
+    <Nullable>enable</Nullable>
+    <IsPackable>false</IsPackable>
+    <IsTestProject>true</IsTestProject>
+  </PropertyGroup>
+  <ItemGroup>
+    <PackageReference Include="Microsoft.NET.Test.Sdk" Version="18.12.0" />
+    <PackageReference Include="xunit" Version="2.9.3" />
+    <PackageReference Include="xunit.runner.visualstudio" Version="4.0.1">
+      <PrivateAssets>all</PrivateAssets>
+    </PackageReference>
+    <Using Include="Claudestrap.Enums" />
+    <Using Include="Claudestrap.Exceptions" />
+    <Using Include="Xunit" />
+    <Compile Include="..\src\Enums\GraphicsProfile.cs" Link="Source\GraphicsProfile.cs" />
+    <Compile Include="..\src\Utility\GraphicsProfiles.cs" Link="Source\GraphicsProfiles.cs" />
+    <Compile Include="..\src\Utility\HangDetectionState.cs" Link="Source\HangDetectionState.cs" />
+    <Compile Include="..\src\Utility\RobloxStoragePaths.cs" Link="Source\RobloxStoragePaths.cs" />
+    <Compile Include="..\src\Utility\UpdateBackupPaths.cs" Link="Source\UpdateBackupPaths.cs" />
+    <Compile Include="..\src\Utility\AtomicJsonFile.cs" Link="Source\AtomicJsonFile.cs" />
+    <Compile Include="..\src\Utility\CleanerPolicy.cs" Link="Source\CleanerPolicy.cs" />
+    <Compile Include="..\src\Utility\LogFileNames.cs" Link="Source\LogFileNames.cs" />
+    <Compile Include="..\src\Utility\RobloxFileNames.cs" Link="Source\RobloxFileNames.cs" />
+    <Compile Include="..\src\Utility\FlagSourceParser.cs" Link="Source\FlagSourceParser.cs" />
+    <Compile Include="..\src\Utility\RobloxSettingsXml.cs" Link="Source\RobloxSettingsXml.cs" />
+    <Compile Include="..\src\Utility\UpdateBuildPolicy.cs" Link="Source\UpdateBuildPolicy.cs" />
+    <Compile Include="..\src\Utility\FpsBoostController.cs" Link="Source\FpsBoostController.cs" />
+    <Compile Include="..\src\Utility\VerifiedUpdateDownload.cs" Link="Source\VerifiedUpdateDownload.cs" />
+    <Compile Include="..\src\Utility\ExecutableUpdate.cs" Link="Source\ExecutableUpdate.cs" />
+    <Compile Include="..\src\Utility\UpdateHandoff.cs" Link="Source\UpdateHandoff.cs" />
+    <Compile Include="..\src\Utility\FastFlagSupportCatalog.cs" Link="Source\FastFlagSupportCatalog.cs" />
+    <Compile Include="..\src\Utility\DiagnosticBundle.cs" Link="Source\DiagnosticBundle.cs" />
+    <Compile Include="..\src\RobloxInterfaces\KrypticAPI.cs" Link="Source\KrypticAPI.cs" />
+    <Compile Include="..\src\Utility\RestartArguments.cs" Link="Source\RestartArguments.cs" />
+    <Compile Include="..\src\Utility\PersistentUpdateDownload.cs" Link="Source\PersistentUpdateDownload.cs" />
+    <Compile Include="..\src\Utility\PackageDownload.cs" Link="Source\PackageDownload.cs" />
+    <Compile Include="..\src\Utility\MD5Hash.cs" Link="Source\MD5Hash.cs" />
+    <Compile Include="..\src\Exceptions\ChecksumFailedException.cs" Link="Source\ChecksumFailedException.cs" />
+    <Compile Include="..\src\Utility\ServerPicker.cs" Link="Source\ServerPicker.cs" />
+    <Compile Include="..\src\Models\APIs\Roblox\ServerResponse.cs" Link="Source\ServerResponse.cs" />
+    <Compile Include="..\src\Utility\RobloxLocalStorage.cs" Link="Source\RobloxLocalStorage.cs" />
+    <Compile Include="..\src\Utility\RobloxSession.cs" Link="Source\RobloxSession.cs" />
+    <Compile Include="..\src\Utility\AccountStatus.cs" Link="Source\AccountStatus.cs" />
+    <Compile Include="..\src\Utility\ClientStart.cs" Link="Source\ClientStart.cs" />
+    <Compile Include="..\src\Utility\ReleaseNews.cs" Link="Source\ReleaseNews.cs" />
+    <EmbeddedResource Include="..\src\Resources\UpdateDownload.ps1" LogicalName="Claudestrap.Resources.UpdateDownload.ps1" />
+  </ItemGroup>
+</Project>

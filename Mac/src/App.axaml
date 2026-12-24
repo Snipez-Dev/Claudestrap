@@ -1,0 +1,92 @@
+<Application xmlns="https://github.com/avaloniaui" xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+             x:Class="Claudestrap.App" Name="Claudestrap">
+  <Application.Resources>
+    <ResourceDictionary>
+      <ResourceDictionary.ThemeDictionaries>
+        <ResourceDictionary x:Key="Dark">
+          <SolidColorBrush x:Key="BackgroundBase" Color="#15100E" />
+          <SolidColorBrush x:Key="SecondaryBg" Color="#211A17" />
+          <SolidColorBrush x:Key="LineColor" Color="#372A25" />
+          <SolidColorBrush x:Key="TextPrimary" Color="#F5EFEB" />
+          <SolidColorBrush x:Key="TextSecondary" Color="#D6C8C2" />
+          <SolidColorBrush x:Key="TextDescription" Color="#9A877F" />
+          <SolidColorBrush x:Key="IconColor" Color="#9A877F" />
+          <SolidColorBrush x:Key="IconHover" Color="#F5EFEB" />
+          <SolidColorBrush x:Key="OrText" Color="#9A877F" />
+          <SolidColorBrush x:Key="HighlightBg" Color="#2B201C" />
+          <SolidColorBrush x:Key="SelectedBg" Color="#42322B" />
+          <SolidColorBrush x:Key="VersionBg" Color="#49332A" />
+          <SolidColorBrush x:Key="VersionText" Color="#F5EFEB" />
+          <SolidColorBrush x:Key="CommitBg" Color="#271C18" />
+          <SolidColorBrush x:Key="CommitText" Color="#9A877F" />
+          <SolidColorBrush x:Key="WarnBase" Color="#4A3A1E" />
+          <SolidColorBrush x:Key="WarnText" Color="#F0CE8E" />
+          <SolidColorBrush x:Key="DangerBase" Color="#5A2E2E" />
+          <SolidColorBrush x:Key="DangerText" Color="#F0C4C0" />
+          <SolidColorBrush x:Key="CardBackgroundFillColorDefaultBrush" Color="#0DF5EFEB" />
+          <SolidColorBrush x:Key="CardStrokeColorDefaultBrush" Color="#1CF5EFEB" />
+          <SolidColorBrush x:Key="ControlFillColorDefaultBrush" Color="#0DF5EFEB" />
+          <SolidColorBrush x:Key="ControlFillColorInputActiveBrush" Color="#100C0A" />
+          <SolidColorBrush x:Key="ControlStrongStrokeColorDefaultBrush" Color="#8A8880" />
+          <RadialGradientBrush x:Key="BackgroundGlow" Center="82%,5%" GradientOrigin="82%,5%" RadiusX="85%" RadiusY="105%">
+            <GradientStop Offset="0" Color="#3DD97757" />
+            <GradientStop Offset="0.55" Color="#14D97757" />
+            <GradientStop Offset="1" Color="#00D97757" />
+          </RadialGradientBrush>
+        </ResourceDictionary>
+        <ResourceDictionary x:Key="Light">
+          <SolidColorBrush x:Key="BackgroundBase" Color="#FAF9F5" />
+          <SolidColorBrush x:Key="SecondaryBg" Color="#FFFFFF" />
+          <SolidColorBrush x:Key="LineColor" Color="#E3E0D5" />
+          <SolidColorBrush x:Key="TextPrimary" Color="#141413" />
+          <SolidColorBrush x:Key="TextSecondary" Color="#5E5D59" />
+          <SolidColorBrush x:Key="TextDescription" Color="#73726C" />
+          <SolidColorBrush x:Key="IconColor" Color="#73726C" />
+          <SolidColorBrush x:Key="IconHover" Color="#141413" />
+          <SolidColorBrush x:Key="OrText" Color="#73726C" />
+          <SolidColorBrush x:Key="HighlightBg" Color="#F0EEE6" />
+          <SolidColorBrush x:Key="SelectedBg" Color="#E8E5DA" />
+          <SolidColorBrush x:Key="VersionBg" Color="#E8E5DA" />
+          <SolidColorBrush x:Key="VersionText" Color="#141413" />
+          <SolidColorBrush x:Key="CommitBg" Color="#F0EEE6" />
+          <SolidColorBrush x:Key="CommitText" Color="#73726C" />
+          <SolidColorBrush x:Key="WarnBase" Color="#F6EBCB" />
+          <SolidColorBrush x:Key="WarnText" Color="#7A5200" />
+          <SolidColorBrush x:Key="DangerBase" Color="#F6DCD8" />
+          <SolidColorBrush x:Key="DangerText" Color="#8E2A1E" />
+          <SolidColorBrush x:Key="CardBackgroundFillColorDefaultBrush" Color="#FFFFFF" />
+          <SolidColorBrush x:Key="CardStrokeColorDefaultBrush" Color="#E3E0D5" />
+          <SolidColorBrush x:Key="ControlFillColorDefaultBrush" Color="#FFFFFF" />
+          <SolidColorBrush x:Key="ControlFillColorInputActiveBrush" Color="#FFFFFF" />
+          <SolidColorBrush x:Key="ControlStrongStrokeColorDefaultBrush" Color="#8A8880" />
+          <RadialGradientBrush x:Key="BackgroundGlow" Center="82%,5%" GradientOrigin="82%,5%" RadiusX="85%" RadiusY="105%">
+            <GradientStop Offset="0" Color="#33D97757" />
+            <GradientStop Offset="0.55" Color="#12D97757" />
+            <GradientStop Offset="1" Color="#00D97757" />
+          </RadialGradientBrush>
+        </ResourceDictionary>
+      </ResourceDictionary.ThemeDictionaries>
+      <CornerRadius x:Key="RadiusSmall">3</CornerRadius>
+      <CornerRadius x:Key="Radius">5</CornerRadius>
+      <CornerRadius x:Key="RadiusLarge">8</CornerRadius>
+      <FontFamily x:Key="Icons">avares://Claudestrap/fonts#FluentSystemIcons-Regular</FontFamily>
+      <LinearGradientBrush x:Key="ButtonGradient" StartPoint="50%,0%" EndPoint="50%,100%">
+        <GradientStop Offset="0" Color="#D97757" />
+        <GradientStop Offset="1" Color="#B5532F" />
+      </LinearGradientBrush>
+      <LinearGradientBrush x:Key="ButtonGradientHover" StartPoint="50%,0%" EndPoint="50%,100%">
+        <GradientStop Offset="0" Color="#E58A68" />
+        <GradientStop Offset="1" Color="#C6613F" />
+      </LinearGradientBrush>
+    </ResourceDictionary>
+  </Application.Resources>
+  <Application.Styles>
+    <FluentTheme>
+      <FluentTheme.Palettes>
+        <ColorPaletteResources x:Key="Dark" Accent="#C6613F" />
+        <ColorPaletteResources x:Key="Light" Accent="#B5532F" />
+      </FluentTheme.Palettes>
+    </FluentTheme>
+    <StyleInclude Source="avares://Claudestrap/ui/Styles.axaml" />
+  </Application.Styles>
+</Application>

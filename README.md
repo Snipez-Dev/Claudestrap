@@ -10,7 +10,7 @@
 
 <p align="center">
   <a href="https://github.com/Snipez-Dev/Claudestrap/releases/latest"><b>Download</b></a> ·
-  <a href="CHANGELOG.md">Changelog</a> ·
+  <a href="Windows/CHANGELOG.md">Changelog</a> ·
   <a href="https://github.com/Snipez-Dev/Claudestrap/issues">Report a problem</a>
 </p>
 
@@ -29,7 +29,8 @@ It is a fan project and is not affiliated with Roblox or Anthropic.
 
 ## Install
 
-You need Windows 10 or 11 (64-bit). .NET is included.
+You need Windows 10 or 11 (64-bit). .NET is included. A version for the Mac is in development, there is
+no download for it yet.
 
 1. Download `Claudestrap.exe` from the [latest release](https://github.com/Snipez-Dev/Claudestrap/releases/latest).
 2. Run it and follow the setup.
@@ -82,21 +83,45 @@ in the settings. If nothing helps,
 
 ## Build
 
+The repository has two separate apps with their own version numbers:
+
+| Folder | What it is |
+| --- | --- |
+| [`Windows`](Windows/) | The Windows app (WPF), its tests, scripts and docs. Version in `Windows/version.txt`. |
+| [`Mac`](Mac/) | The Mac app (Avalonia). Version in `Mac/version.txt`. It uses a few files from `Windows/src`. |
+
+Do not move or change the `version.txt` next to this file. Windows versions up to 1.4.1 look for updates
+there. It stays at 1.4.2, the first version that reads `Windows/version.txt`, so the release `v1.4.2`
+has to stay online too. `supportersdata7.json` is also read by installed copies.
+
+Windows releases use the tag `v1.2.3`. Mac releases use `mac-v1.2.3` and must not be marked as the
+latest release, because very old Windows versions download whatever is marked as latest.
+
 You need the .NET SDK version from [`global.json`](global.json).
+
+**Windows**
 
 ```sh
 git clone https://github.com/Snipez-Dev/Claudestrap.git
-cd Claudestrap
-dotnet test Claudestrap.Tests/Claudestrap.Tests.csproj -c Release
-dotnet publish Bloxstrap/Claudestrap.csproj -c Release -r win-x64 --self-contained -p:PublishSingleFile=true -o publish
+cd Claudestrap/Windows
+dotnet test tests/Claudestrap.Tests.csproj -c Release
+dotnet publish src/Claudestrap.csproj -c Release -r win-x64 --self-contained -p:PublishSingleFile=true -o publish
 ```
 
 On Linux add `-p:EnableWindowsTargeting=true` to the publish command. Three tests need Windows.
 
 Your own builds are not overwritten by the updater. More about that is in
-[`docs/net10-and-update-methods.md`](docs/net10-and-update-methods.md).
+[`Windows/docs/net10-and-update-methods.md`](Windows/docs/net10-and-update-methods.md).
+
+**Mac** (Apple silicon, macOS 14 or newer)
+
+```sh
+cd Claudestrap/Mac
+dotnet publish src/Claudestrap.Mac.csproj -c Release -r osx-arm64 --self-contained -o publish
+bash package/bundle.sh publish Claudestrap.app
+```
 
 ## License
 
-MIT, see [`LICENSE`](LICENSE). The bundled [`wpfui`](wpfui/) library has its own
-[MIT license](wpfui/LICENSE).
+MIT, see [`LICENSE`](LICENSE). The bundled [`wpfui`](Windows/wpfui/) library has its own
+[MIT license](Windows/wpfui/LICENSE).

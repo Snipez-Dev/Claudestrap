@@ -1,0 +1,40 @@
+<Project Sdk="Microsoft.NET.Sdk">
+  <PropertyGroup>
+    <OutputType>WinExe</OutputType>
+    <TargetFramework>net10.0</TargetFramework>
+    <AssemblyName>Claudestrap</AssemblyName>
+    <RootNamespace>Claudestrap</RootNamespace>
+    <Version>$([System.IO.File]::ReadAllText('$(MSBuildProjectDirectory)/../version.txt').Trim())</Version>
+    <Nullable>enable</Nullable>
+    <ImplicitUsings>enable</ImplicitUsings>
+    <AvaloniaUseCompiledBindingsByDefault>true</AvaloniaUseCompiledBindingsByDefault>
+    <NoWarn>$(NoWarn);CA1416</NoWarn>
+    <InvariantGlobalization>true</InvariantGlobalization>
+    <PathMap>$([System.IO.Path]::GetFullPath("$(MSBuildProjectDirectory)/../.."))=/src</PathMap>
+  </PropertyGroup>
+  <ItemGroup>
+    <PackageReference Include="Avalonia" Version="12.2.2" />
+    <PackageReference Include="Avalonia.Desktop" Version="12.2.2" />
+    <PackageReference Include="Avalonia.Themes.Fluent" Version="12.2.2" />
+    <PackageReference Include="Avalonia.Controls.WebView" Version="12.1.2" />
+    <PackageReference Include="DiscordRichPresence" Version="1.6.1.70" />
+  </ItemGroup>
+  <ItemGroup>
+    <Using Include="System.Net" />
+    <Using Include="Claudestrap.Enums" />
+    <Using Include="System.Text.Json" />
+    <Using Include="System.Diagnostics" />
+    <AvaloniaResource Include="assets\**" />
+    <AvaloniaResource Include="..\..\Windows\wpfui\src\Wpf.Ui\Fonts\FluentSystemIcons-Regular.ttf" Link="fonts\FluentSystemIcons-Regular.ttf" />
+    <AvaloniaResource Include="..\..\Windows\src\Resources\Mods\**" Link="mods\%(RecursiveDir)%(Filename)%(Extension)" />
+    <Compile Include="..\..\Windows\src\Utility\ReleaseNews.cs" Link="shared\ReleaseNews.cs" />
+    <Compile Include="..\..\Windows\src\Utility\RobloxSettingsXml.cs" Link="shared\RobloxSettingsXml.cs" />
+    <Compile Include="..\..\Windows\src\Utility\ServerPicker.cs" Link="shared\ServerPicker.cs" />
+    <Compile Include="..\..\Windows\src\Models\APIs\Roblox\ServerResponse.cs" Link="shared\ServerResponse.cs" />
+    <Compile Include="..\..\Windows\src\Enums\GraphicsProfile.cs" Link="shared\GraphicsProfile.cs" />
+    <Compile Include="..\..\Windows\src\Utility\GraphicsProfiles.cs" Link="shared\GraphicsProfiles.cs" />
+    <Compile Include="..\..\Windows\src\Utility\RobloxAuthApi.cs" Link="shared\RobloxAuthApi.cs" />
+    <Compile Include="..\..\Windows\src\Utility\AccountStatus.cs" Link="shared\AccountStatus.cs" />
+    <Compile Include="..\..\Windows\src\Models\Entities\RobloxAccount.cs" Link="shared\RobloxAccount.cs" />
+  </ItemGroup>
+</Project>
