@@ -1,5 +1,10 @@
 [+] = Added   [/] = Changed or fixed   [-] = Removed
 
+1.0.1
+
+[/] The text on the launch button is always visible.
+[/] New font that looks the same on every Mac. Lines are no longer too close together and the icons in the settings line up with the text.
+
 1.0.0
 
 [+] First version for the Mac, with the same look as on Windows.

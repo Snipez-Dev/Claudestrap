@@ -47,11 +47,16 @@
     <Setter Property="Height" Value="40" />
     <Setter Property="Padding" Value="0" />
     <Setter Property="CornerRadius" Value="{DynamicResource RadiusLarge}" />
-    <Setter Property="HorizontalContentAlignment" Value="Center" />
-    <Setter Property="VerticalContentAlignment" Value="Center" />
-  </Style>
-  <Style Selector="Button.launch /template/ ContentPresenter#PART_ContentPresenter">
-    <Setter Property="BoxShadow" Value="0 6 20 0 #59C6613F" />
+    <Setter Property="Template">
+      <ControlTemplate>
+        <Panel>
+          <Border Background="#B5532F" CornerRadius="{TemplateBinding CornerRadius}" BoxShadow="0 6 20 0 #59C6613F" />
+          <ContentPresenter x:Name="PART_ContentPresenter" Background="{TemplateBinding Background}" CornerRadius="{TemplateBinding CornerRadius}"
+                            Content="{TemplateBinding Content}" Foreground="{TemplateBinding Foreground}"
+                            HorizontalContentAlignment="Center" VerticalContentAlignment="Center" />
+        </Panel>
+      </ControlTemplate>
+    </Setter>
   </Style>
   <Style Selector="Button.bare">
     <Setter Property="Background" Value="Transparent" />
