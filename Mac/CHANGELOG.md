@@ -1,5 +1,10 @@
 [+] = Added   [/] = Changed or fixed   [-] = Removed
 
+1.0.2
+
+[/] Executor Sync always lists all executors for the Mac. Some were missing if the connection was slow at the start.
+[/] The window closes once Roblox or Roblox Studio has started. While you play, Claudestrap keeps running in the background, click its icon in the Dock to bring the window back.
+
 1.0.1
 
 [/] The text on the launch button is always visible.

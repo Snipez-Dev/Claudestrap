@@ -15,7 +15,7 @@ public class Executor
 
 public static class Executors
 {
-    private static readonly HttpClient Http = new() { Timeout = TimeSpan.FromSeconds(20) };
+    private static readonly HttpClient Http = new() { Timeout = TimeSpan.FromSeconds(10) };
     private static List<Executor> _list = new();
     private static DateTime _loaded;
 
@@ -34,6 +34,17 @@ public static class Executors
         }
         catch (Exception ex) when (ex is HttpRequestException or OperationCanceledException or JsonException) { App.Logger.WriteException("Executors", ex); }
         return _list;
+    }
+
+    public static async Task<IReadOnlyList<Executor>> Load()
+    {
+        for (int wait = 3; ; wait = Math.Min(wait * 2, 60))
+        {
+            var list = await Get();
+            if (list.Count > 0)
+                return list;
+            await Task.Delay(TimeSpan.FromSeconds(wait));
+        }
     }
 
     public static async Task<string?> VersionFor(string title) => (await Get(true)).FirstOrDefault(e => e.Title == title)?.RobloxVersion;

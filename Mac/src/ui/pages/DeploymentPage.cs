@@ -26,10 +26,8 @@ public class DeploymentPage : Page
     {
         if (_loaded)
             return;
-        var names = (await Executors.Get()).Select(e => e.Title).ToList();
-        if (names.Count == 0)
-            return;
         _loaded = true;
+        var names = (await Executors.Load()).Select(e => e.Title).ToList();
         string? now = _executor.SelectedItem as string;
         if (now is not null && !names.Contains(now))
             names.Add(now);

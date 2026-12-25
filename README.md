@@ -10,7 +10,7 @@
 
 <p align="center">
   <a href="https://github.com/Snipez-Dev/Claudestrap/releases/latest"><b>Download for Windows</b></a> ·
-  <a href="https://github.com/Snipez-Dev/Claudestrap/releases/tag/mac-v1.0.1"><b>Download for Mac</b></a> ·
+  <a href="https://github.com/Snipez-Dev/Claudestrap/releases/tag/mac-v1.0.2"><b>Download for Mac</b></a> ·
   <a href="Windows/CHANGELOG.md">Changelog</a> ·
   <a href="https://github.com/Snipez-Dev/Claudestrap/issues">Report a problem</a>
 </p>
@@ -59,7 +59,7 @@ check off in the settings. A new release can take about five minutes to show up 
 The Mac app is a separate program with the same look. You need a Mac with Apple silicon (M1 or newer) and
 macOS 14 or newer.
 
-1. Download `Claudestrap-Mac.dmg` from the [Mac release](https://github.com/Snipez-Dev/Claudestrap/releases/tag/mac-v1.0.1).
+1. Download `Claudestrap-Mac.dmg` from the [Mac release](https://github.com/Snipez-Dev/Claudestrap/releases/tag/mac-v1.0.2).
 2. Open it and drag Claudestrap into Applications.
 3. Open Claudestrap. macOS blocks it the first time, because the app is not registered with Apple.
 4. Open **System Settings → Privacy & Security**, scroll down and click **Open Anyway**.

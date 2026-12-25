@@ -96,12 +96,7 @@ public partial class MainWindow : Window
         _filling = false;
     }
 
-    private async Task LoadSync()
-    {
-        var list = await Executors.Get();
-        if (list.Count > 0)
-            FillSync(list);
-    }
+    private async Task LoadSync() => FillSync(await Executors.Load());
 
     private void SyncChanged(object? sender, SelectionChangedEventArgs e)
     {
@@ -248,8 +243,14 @@ public partial class MainWindow : Window
             }
             ct.ThrowIfCancellationRequested();
             await Roblox.Start(studio, installed, null);
-            Head.Text = "Roblox Studio is starting";
+            for (int i = 0; i < 40 && studio.Running().Count == 0; i++)
+                await Task.Delay(250, ct);
+            if (studio.Running().Count == 0)
+                throw new RobloxException("Roblox Studio closed right after the start.");
+
+            Head.Text = Watcher.RobloxOpen ? "Roblox is running" : "Ready to launch";
             Info.Text = Hint;
+            Close();
         }
         catch (OperationCanceledException) when (ct.IsCancellationRequested) { ShowCancelled(); }
         catch (Exception ex) { ShowError(ex); }
@@ -331,13 +332,15 @@ public partial class MainWindow : Window
 
             await Watcher.StartPrograms();
             await Roblox.Start(Client.Player, version, uri);
-            for (int i = 0; i < 40 && Roblox.Players().Count == 0; i++)
+            for (int i = 0; i < 40 && !(Watcher.RobloxOpen && Roblox.Players().Count > 0); i++)
                 await Task.Delay(250, ct);
             if (Roblox.Players().Count == 0)
                 throw new RobloxException("Roblox closed right after the start.");
 
             Head.Text = "Roblox is running";
             Info.Text = acc is null ? Hint : $"Started as {acc.Username}";
+            if (Watcher.RobloxOpen)
+                Close();
         }
         catch (OperationCanceledException) when (ct.IsCancellationRequested)
         {
