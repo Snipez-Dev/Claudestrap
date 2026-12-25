@@ -26,7 +26,6 @@ Claudestrap replaces the normal Roblox launcher. It installs and updates Roblox,
 settings and mods, signs in the account you picked and starts the game. It is a fork of
 [Bloxstrap](https://github.com/bloxstraplabs/bloxstrap).
 
-It is a fan project and is not affiliated with Roblox or Anthropic.
 
 ## Install
 
