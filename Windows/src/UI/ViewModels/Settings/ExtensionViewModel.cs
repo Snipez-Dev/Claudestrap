@@ -151,6 +151,12 @@ namespace Claudestrap.UI.Elements.Settings.Pages
                 }
 
                 await fs.DisposeAsync();
+                using (var file = File.OpenRead(partPath))
+                {
+                    string hash = "sha256:" + Convert.ToHexString(await System.Security.Cryptography.SHA256.HashDataAsync(file, ct));
+                    if (!string.Equals(hash, asset.Digest, StringComparison.OrdinalIgnoreCase))
+                        throw new InvalidDataException("The download is damaged.");
+                }
                 File.Move(partPath, outputPath, true);
                 OnProgressChanged?.Invoke("Complete!", true);
             }

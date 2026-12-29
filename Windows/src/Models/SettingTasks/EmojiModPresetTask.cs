@@ -40,10 +40,12 @@ namespace Claudestrap.Models.SettingTasks
 
                     response.EnsureSuccessStatusCode();
 
-                    Directory.CreateDirectory(Path.GetDirectoryName(_filePath)!);
+                    byte[] font = await response.Content.ReadAsByteArrayAsync();
+                    if (!string.Equals(MD5Hash.FromBytes(font), NewState.GetHash(), StringComparison.OrdinalIgnoreCase))
+                        throw new InvalidDataException("The emoji font is damaged.");
 
-                    await using var fileStream = new FileStream(_filePath, FileMode.Create);
-                    await response.Content.CopyToAsync(fileStream);
+                    Directory.CreateDirectory(Path.GetDirectoryName(_filePath)!);
+                    await File.WriteAllBytesAsync(_filePath, font);
 
                     OriginalState = NewState;
                 }

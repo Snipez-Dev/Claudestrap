@@ -1,6 +1,6 @@
 # .NET 10 and update methods
 
-The application and tests target .NET 10. `global.json` selects SDK 10.0.402. The bundled runtime is 10.0.13. The existing vendored WPF UI library remains a compatible net9 class-library reference; the application runs on the .NET 10 runtime.
+The application and tests target .NET 10. `global.json` selects SDK 10.0.405. The bundled runtime is 10.0.16. The existing vendored WPF UI library remains a compatible net9 class-library reference; the application runs on the .NET 10 runtime.
 
 On this machine the toolchain is stored under the requested shared directory:
 

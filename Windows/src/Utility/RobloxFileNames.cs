@@ -12,6 +12,9 @@ public static class RobloxFileNames
             && !name.Contains(studio ? "_Player_" : "_Studio_", StringComparison.OrdinalIgnoreCase);
     }
 
+    public static string CleanUri(string args) =>
+        args.StartsWith("roblox", StringComparison.OrdinalIgnoreCase) ? args.Trim().Replace("\"", "%22").Replace(" ", "%20") : args;
+
     public static bool IsRobloxProcess(string processName, string? exePath)
     {
         if (!processName.Equals("eurotrucks2", StringComparison.OrdinalIgnoreCase))

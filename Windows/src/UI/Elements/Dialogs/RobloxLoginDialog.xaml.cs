@@ -22,6 +22,7 @@ namespace Claudestrap.UI.Elements.Dialogs
 
         private readonly TaskCompletionSource<LoginResult> _completionSource = new();
         private readonly DispatcherTimer _pollTimer;
+        private const string ProfilePrefix = "Claudestrap-login-";
         private readonly string _profileDir;
         private bool _isCompleted;
 
@@ -29,7 +30,7 @@ namespace Claudestrap.UI.Elements.Dialogs
         {
             InitializeComponent();
 
-            _profileDir = Path.Combine(Path.GetTempPath(), "Claudestrap-login-" + Guid.NewGuid().ToString("N"));
+            _profileDir = Path.Combine(Path.GetTempPath(), ProfilePrefix + Guid.NewGuid().ToString("N"));
 
             _pollTimer = new DispatcherTimer { Interval = TimeSpan.FromMilliseconds(1200) };
             _pollTimer.Tick += async (_, _) => await PollForCookieAsync();
@@ -140,14 +141,27 @@ namespace Claudestrap.UI.Elements.Dialogs
             if (!_isCompleted)
                 _completionSource.TrySetResult(new LoginResult(false, null, null, null, null));
 
-            try
+            LoginWebView.Dispose();
+            _ = Task.Run(() => RemoveProfilesAsync(_profileDir));
+        }
+
+        public static async Task RemoveProfilesAsync(string? only = null)
+        {
+            var dirs = only is not null ? new[] { only } : Directory.GetDirectories(Path.GetTempPath(), ProfilePrefix + "*")
+                .Where(d => DateTime.UtcNow - Directory.GetCreationTimeUtc(d) > TimeSpan.FromMinutes(10)).ToArray();
+
+            foreach (string dir in dirs)
             {
-                if (Directory.Exists(_profileDir))
-                    Directory.Delete(_profileDir, recursive: true);
-            }
-            catch
-            {
-                // best-effort cleanup -- WebView2 may still hold file locks briefly after close
+                for (int i = 0; i < 20 && Directory.Exists(dir); i++)
+                {
+                    try { Directory.Delete(dir, true); }
+                    catch (Exception ex) when (ex is IOException or UnauthorizedAccessException)
+                    {
+                        if (i == 19)
+                            App.Logger.WriteLine("RobloxLoginDialog::RemoveProfiles", $"Could not delete a login profile: {ex.Message}");
+                        await Task.Delay(500);
+                    }
+                }
             }
         }
 

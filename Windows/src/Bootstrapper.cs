@@ -97,7 +97,9 @@ namespace Claudestrap
         private readonly LaunchMode _launchMode;
         private readonly bool _diagnosticMode;
 
-        private string _launchCommandLine = App.LaunchSettings.RobloxLaunchArgs;
+        private string _launchCommandLine = RobloxFileNames.CleanUri(App.LaunchSettings.RobloxLaunchArgs);
+        private (string Title, Task<string?> Version)? _executorLookup;
+        private (string Url, Task<HttpResponseMessage> Response)? _versionLookup;
         private string _latestVersionGuid = null!;
         private string _latestVersionDirectory = null!;
         private PackageManifest _versionPackageManifest = null!;
@@ -220,6 +222,7 @@ namespace Claudestrap
 
             SetStatus(Strings.Bootstrapper_Status_Connecting);
 
+            StartLookups();
             var connectionResult = await Deployment.InitializeConnectivity();
             App.Logger.WriteLine(LOG_IDENT, "Connectivity check finished");
 
@@ -310,6 +313,16 @@ namespace Claudestrap
             Dialog?.CloseBootstrapper();
         }
 
+
+        private void StartLookups()
+        {
+            string url = Deployment.GetInfoUrl(Deployment.Channel);
+            _versionLookup = (url, App.HttpClient.GetAsync(url, HttpCompletionOption.ResponseHeadersRead));
+
+            string executor = App.Settings.Prop.SelectedExecutor;
+            if (App.Settings.Prop.ExecutorSyncEnabled && !IsStudioLaunch && !string.IsNullOrWhiteSpace(executor))
+                _executorLookup = (executor, WeaoAPI.ResolveSupportedVersionGuidAsync(executor, forceRefresh: true));
+        }
 
         private async Task HandleConnectionError(Exception exception)
         {
@@ -411,8 +424,9 @@ namespace Claudestrap
             ClientVersion? clientVersion = null;
             var infoUrl = Deployment.GetInfoUrl(Deployment.Channel);
 
-            using (var response = await App.HttpClient.GetAsync(
-                infoUrl, HttpCompletionOption.ResponseHeadersRead).ConfigureAwait(false))
+            var lookup = _versionLookup is { } started && started.Url == infoUrl
+                ? started.Response : App.HttpClient.GetAsync(infoUrl, HttpCompletionOption.ResponseHeadersRead);
+            using (var response = await lookup.ConfigureAwait(false))
             {
                 if (!response.IsSuccessStatusCode)
                 {
@@ -450,7 +464,8 @@ namespace Claudestrap
 
             _latestVersionDirectory = Path.Combine(Paths.Versions, _latestVersionGuid);
 
-            await LoadPackageManifestAsync();
+            if (AppData.State.VersionGuid != _latestVersionGuid || _mustUpgrade)
+                await LoadPackageManifestAsync();
         }
 
         private async Task LoadPackageManifestAsync()
@@ -515,9 +530,8 @@ namespace Claudestrap
 
                 App.Logger.WriteLine(LOG_IDENT, $"Sync enabled. Resolving version for '{executorTitle}' via WEAO.");
 
-                var supportedGuid = await Claudestrap.RobloxInterfaces.WeaoAPI
-                    .ResolveSupportedVersionGuidAsync(executorTitle, forceRefresh: true)
-                    .ConfigureAwait(false);
+                var supportedGuid = await (_executorLookup is { } started && started.Title == executorTitle
+                    ? started.Version : WeaoAPI.ResolveSupportedVersionGuidAsync(executorTitle, forceRefresh: true)).ConfigureAwait(false);
 
                 if (string.IsNullOrWhiteSpace(supportedGuid))
                 {
@@ -1839,10 +1853,13 @@ namespace Claudestrap
                 fileRestoreMap[pkgName].Add(loc.Substring(entry.Value.Length));
             }
 
+            if (fileRestoreMap.Count > 0 && _versionPackageManifest is null)
+                await LoadPackageManifestAsync();
+
             foreach (var (pkgName, files) in fileRestoreMap)
             {
                 if (_cancelTokenSource.IsCancellationRequested) return;
-                var pkg = _versionPackageManifest.Find(x => x.Name == pkgName);
+                var pkg = _versionPackageManifest!.Find(x => x.Name == pkgName);
                 if (pkg is not null) { await DownloadPackage(pkg); ExtractPackage(pkg, files); }
                 else if (_diagnosticMode) throw new InvalidDataException($"Cannot restore Roblox package {pkgName} for diagnostics.");
             }
@@ -2000,7 +2017,9 @@ namespace Claudestrap
                     if (string.IsNullOrEmpty(entry.Name)) continue;
 
                     var parts = entry.FullName.Split(new[] { '/', '\\' }, StringSplitOptions.RemoveEmptyEntries);
-                    string dest = Path.Combine(PackFolder, Path.Combine(parts.Skip(1).ToArray()));
+                    string dest = Path.GetFullPath(Path.Combine(PackFolder, Path.Combine(parts.Skip(1).ToArray())));
+                    if (!dest.StartsWith(PackFolder + Path.DirectorySeparatorChar, StringComparison.OrdinalIgnoreCase))
+                        throw new InvalidDataException("The skybox pack contains invalid file names.");
                     Directory.CreateDirectory(Path.GetDirectoryName(dest)!);
 
                     using var es = entry.Open();

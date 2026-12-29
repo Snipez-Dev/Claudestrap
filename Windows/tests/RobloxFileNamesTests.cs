@@ -22,4 +22,11 @@ public class RobloxFileNamesTests
     [InlineData("eurotrucks2", null, false)]
     public void RealEuroTruckSimulatorIsNotRoblox(string name, string? path, bool expected)
         => Assert.Equal(expected, RobloxFileNames.IsRobloxProcess(name, path));
+
+    [Theory]
+    [InlineData("roblox-player:1+launchmode:play+gameinfo:abc", "roblox-player:1+launchmode:play+gameinfo:abc")]
+    [InlineData("roblox://experiences/start?placeId=1\" --evil x", "roblox://experiences/start?placeId=1%22%20--evil%20x")]
+    [InlineData("-task EditFile -localPlaceFile \"C:\\a b.rbxl\"", "-task EditFile -localPlaceFile \"C:\\a b.rbxl\"")]
+    [InlineData("", "")]
+    public void LinksCannotAddArguments(string args, string clean) => Assert.Equal(clean, RobloxFileNames.CleanUri(args));
 }

@@ -18,6 +18,8 @@ namespace Claudestrap.Integrations
         private const string NVIDIA_INSPECTOR_URL =
             "https://github.com/Orbmu2k/nvidiaProfileInspector/releases/download/2.4.0.34/nvidiaProfileInspector.zip";
 
+        private const string NVIDIA_INSPECTOR_SHA256 = "7EF9DD7F3ED8F4C6689C32728BE483108824FC56698F287C6AF63A07D80ABD93";
+
         private static readonly string InspectorDir =
             Path.Combine(Paths.Integrations, "Nvidia"); // was too lazy to add auto-update
 
@@ -258,6 +260,11 @@ namespace Claudestrap.Integrations
                 }
 
                 await WaitForFileUnlock(tempZipPath);
+                using (var zip = File.OpenRead(tempZipPath))
+                {
+                    if (Convert.ToHexString(await System.Security.Cryptography.SHA256.HashDataAsync(zip)) != NVIDIA_INSPECTOR_SHA256)
+                        throw new InvalidDataException("The download is not the expected version.");
+                }
                 ZipFile.ExtractToDirectory(tempZipPath, InspectorDir, true);
                 SafeDelete(tempZipPath);
 

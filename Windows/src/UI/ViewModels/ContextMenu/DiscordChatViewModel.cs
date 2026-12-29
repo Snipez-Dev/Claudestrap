@@ -199,7 +199,7 @@ namespace Claudestrap.UI.Chat
                 var data = ChatTabs.Select(tab => new ChatTabData
                 {
                     TabName = tab.TabName,
-                    BotToken = tab.BotToken,
+                    BotToken = AccountCookieProtector.Protect(tab.BotToken),
                     ChannelId = tab.ChannelId,
                     Messages = tab.Messages.Select(m => new ChatMessageData
                     {
@@ -244,7 +244,7 @@ namespace Claudestrap.UI.Chat
 
                 foreach (var tabData in data)
                 {
-                    var tab = new ChatTab(tabData.TabName, tabData.BotToken, tabData.ChannelId, this);
+                    var tab = new ChatTab(tabData.TabName, AccountCookieProtector.Unprotect(tabData.BotToken) ?? tabData.BotToken, tabData.ChannelId, this);
 
                     foreach (var msgData in tabData.Messages)
                     {
@@ -267,6 +267,8 @@ namespace Claudestrap.UI.Chat
                 }
 
                 SelectedTab = ChatTabs.FirstOrDefault();
+                if (data.Any(t => AccountCookieProtector.Unprotect(t.BotToken) is null))
+                    SaveChats();
             }
             catch (Exception ex)
             {

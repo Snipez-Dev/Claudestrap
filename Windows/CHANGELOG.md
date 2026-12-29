@@ -1,3 +1,17 @@
+1.5.1
+
+# **Changed**
+
+* Roblox starts faster
+* Switching accounts is up to several seconds faster
+* Includes the latest security updates
+* NVIDIA Profile Inspector, Fleasion and emoji downloads are checked before they are used
+* Bot tokens in the Discord chat are saved encrypted
+
+# **Fixed**
+
+* Your Roblox login no longer stays in a temporary folder after you add an account
+
 1.5.0
 
 # **Added**

@@ -459,6 +459,7 @@ namespace Claudestrap
             {
                 var rpcVm = new RPCCustomizerViewModel();
                 Current.Resources["RPCCustomizerVM"] = rpcVm;
+                _ = Task.Run(() => UI.Elements.Dialogs.RobloxLoginDialog.RemoveProfilesAsync());
 
             }
             catch (Exception ex) { Logger.WriteException("App::OptionalIntegrations", ex); }

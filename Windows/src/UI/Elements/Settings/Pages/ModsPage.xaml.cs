@@ -94,7 +94,7 @@ namespace Claudestrap.UI.Elements.Settings.Pages
 
                             string destinationPath = Path.GetFullPath(Path.Combine(targetDir, entry.FullName));
 
-                            if (!destinationPath.StartsWith(Path.GetFullPath(targetDir), StringComparison.OrdinalIgnoreCase))
+                            if (!destinationPath.StartsWith(Path.TrimEndingDirectorySeparator(Path.GetFullPath(targetDir)) + Path.DirectorySeparatorChar, StringComparison.OrdinalIgnoreCase))
                                 throw new IOException($"Entry {entry.FullName} is trying to extract outside of {targetDir}");
 
                             Directory.CreateDirectory(Path.GetDirectoryName(destinationPath)!);

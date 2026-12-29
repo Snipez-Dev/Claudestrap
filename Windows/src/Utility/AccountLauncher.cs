@@ -158,8 +158,7 @@ namespace Claudestrap.Utility
 
                     App.Logger.WriteLine(logIdent, $"Closing Roblox pid {process.Id}");
 
-                    process.CloseMainWindow();
-                    if (!process.WaitForExit(3000))
+                    if (!process.CloseMainWindow() || !process.WaitForExit(3000))
                         process.Kill(entireProcessTree: true);
                 }
                 catch (Exception ex)
