@@ -6,7 +6,7 @@ public static class Presets
 {
     public const string Font = "content/fonts/CustomFont.ttf", DeathSound = "content/sounds/ouch.ogg", Emoji = "content/fonts/TwemojiMozilla.ttf", AvatarEditor = "ExtraContent/places/Mobile.rbxl";
     private const string CursorDir = "content/textures/Cursors/KeyboardMouse/";
-    private const string EmojiUrl = "https://github.com/BloxstrapLabs/rbxcustom-fontemojis/releases/download/my-phone-is-78-percent/";
+    private const string EmojiUrl = "https://github.com/selvoxel/rbxcustom-fontemojis/releases/download/my-phone-is-78-percent/";
 
     public static readonly (string Name, string? Folder)[] Cursors =
     {

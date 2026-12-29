@@ -17,6 +17,7 @@ public partial class SettingsWindow : Window
     public SettingsWindow(string page)
     {
         InitializeComponent();
+        Drag.Enable(this, 100);
         Logo.Source = MainWindow.LoadLogo(this);
         ActualThemeVariantChanged += (_, _) => Logo.Source = MainWindow.LoadLogo(this);
         AppVersion.Text = "v" + App.Version;
@@ -28,11 +29,12 @@ public partial class SettingsWindow : Window
             ["Integrations"] = ("Connect Claudestrap with Discord and your own programs.", () => new IntegrationsPage()),
             ["Deployment"] = ("Configure what Claudestrap should do when launching Roblox.", () => new DeploymentPage()),
             ["Appearance"] = ("Configure how Claudestrap should look.", () => new AppearancePage()),
-            ["Browser"] = ("Find a server by ping or player count.", () => new BrowserPage()),
+            ["Browser"] = ("Find a server by ping or player count. Region and age come from rovalra.com.", () => new BrowserPage()),
             ["FastFlag Settings"] = ("Options that Roblox still accepts. They apply on the next launch.", () => new FlagsPage(flags)),
             [Editor] = ("Edit your FastFlags as JSON. Roblox ignores flags that are not on its allowlist.", () => new EditorPage(flags)),
             ["Global"] = ("Change Roblox's own settings without starting a game.", () => new GlobalPage()),
             ["Mods"] = ("Replace cursors, sounds, fonts and textures of Roblox.", () => new ModsPage()),
+            ["Shortcuts"] = ("Start your games directly or put them on your desktop.", () => new ShortcutsPage()),
             ["News"] = ("Latest updates and announcements.", () => new NewsPage()),
             ["Help"] = ("Answers to common problems.", () => new HelpPage()),
             ["About"] = ("Version and links.", () => new AboutPage())

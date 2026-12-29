@@ -18,6 +18,7 @@ public partial class MainWindow : Window
     public MainWindow()
     {
         InitializeComponent();
+        Drag.Enable(this);
         AppVersion.Text = "v" + App.Version;
         Info.Text = Hint;
         ActualThemeVariantChanged += (_, _) => SetLogo();
@@ -52,7 +53,48 @@ public partial class MainWindow : Window
         UpdateBtn.IsVisible = true;
     }
 
-    private async void OpenUpdate(object? sender, RoutedEventArgs e) => await Shell.Run("/usr/bin/open", Updates.Page((string)UpdateBtn.Tag!));
+    private async void OpenUpdate(object? sender, RoutedEventArgs e)
+    {
+        string version = (string)UpdateBtn.Tag!;
+        if (!await Ask.Show(this, $"Install Claudestrap {version} now? Claudestrap restarts afterwards.", "Install"))
+            return;
+
+        var ct = Begin("Updating Claudestrap", "Loading the update...");
+        UpdateBtn.IsEnabled = false;
+        try
+        {
+            await Updates.Install(version, ShowProgress, ct);
+            await Updates.Restart();
+        }
+        catch (OperationCanceledException) when (ct.IsCancellationRequested) { ShowCancelled(); }
+        catch (Exception ex)
+        {
+            ShowError(ex);
+            await Shell.Run("/usr/bin/open", Updates.Page(version));
+        }
+        finally
+        {
+            Busy(false);
+            UpdateBtn.IsEnabled = true;
+        }
+    }
+
+    public async void OpenLink(string link)
+    {
+        App.Logger.WriteLine("MainWindow::OpenLink", link.Split(':')[0]);
+        Reopen();
+        foreach (var win in OwnedWindows.ToList())
+            win.Close();
+        if (Working.IsVisible)
+            return;
+
+        if (link.StartsWith("roblox-player:", StringComparison.OrdinalIgnoreCase))
+            await Start(false, null, link);
+        else if (Launch.TargetFrom(link) is { } target)
+            await Start(false, target);
+        else if (link.StartsWith("roblox:", StringComparison.OrdinalIgnoreCase))
+            await Start(false, null, link);
+    }
 
     private void ShowBuild() => Build.Text = Client.Player.Installed() ?? "no build installed";
 
@@ -287,9 +329,9 @@ public partial class MainWindow : Window
 
     private async void DiagnoseClick(object? sender, RoutedEventArgs e) => await Start(true);
 
-    private async Task Start(bool plain, Target? target = null)
+    private async Task Start(bool plain, Target? target = null, string? link = null)
     {
-        if (Roblox.Players().Count > 0 && !await Ask.Show(this, "Roblox is still running and has to be closed first.", "Close and launch"))
+        if (await Watcher.HasWindow() && !await Ask.Show(this, "Roblox is still running and has to be closed first.", "Close and launch"))
             return;
 
         var ct = Begin("Starting Roblox", "Checking the version...");
@@ -318,15 +360,15 @@ public partial class MainWindow : Window
             Mods.WriteFlags(app, plain ? new() : App.Settings.Flags);
             App.Logger.WriteLine("MainWindow::Start", $"{version}, {mods} mod files, {(plain ? 0 : App.Settings.Flags.Count)} flags");
 
-            string? uri = null;
-            if (acc is not null)
+            string? uri = link;
+            if (uri is null && acc is not null)
             {
                 Info.Text = $"Signing in as {acc.Username}...";
                 uri = await Accounts.LaunchUri(acc);
                 if (target is not null)
                     uri = Launch.WithTarget(uri, target);
             }
-            else if (target is not null)
+            else if (uri is null && target is not null)
                 uri = Launch.DeepLink(target);
             ct.ThrowIfCancellationRequested();
 
@@ -338,7 +380,7 @@ public partial class MainWindow : Window
                 throw new RobloxException("Roblox closed right after the start.");
 
             Head.Text = "Roblox is running";
-            Info.Text = acc is null ? Hint : $"Started as {acc.Username}";
+            Info.Text = acc is null || link is not null ? Hint : $"Started as {acc.Username}";
             if (Watcher.RobloxOpen)
                 Close();
         }

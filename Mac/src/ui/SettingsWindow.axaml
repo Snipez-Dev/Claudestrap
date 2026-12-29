@@ -29,6 +29,7 @@
           <RadioButton Classes="nav" GroupName="nav" Tag="Global"><StackPanel Orientation="Horizontal" Spacing="14"><TextBlock Classes="icon" Text="&#xF45B;" FontSize="17" /><TextBlock Text="Global" /></StackPanel></RadioButton>
           <RadioButton Classes="nav" GroupName="nav" Tag="Mods"><StackPanel Orientation="Horizontal" Spacing="14"><TextBlock Classes="icon" Text="&#xEE87;" FontSize="17" /><TextBlock Text="Mods" /></StackPanel></RadioButton>
           <Border Height="1" Background="{DynamicResource LineColor}" Margin="0,8,0,8" />
+          <RadioButton Classes="nav" GroupName="nav" Tag="Shortcuts"><StackPanel Orientation="Horizontal" Spacing="14"><TextBlock Classes="icon" Text="&#xF134;" FontSize="17" /><TextBlock Text="Shortcuts" /></StackPanel></RadioButton>
           <RadioButton Classes="nav" GroupName="nav" Tag="News"><StackPanel Orientation="Horizontal" Spacing="14"><TextBlock Classes="icon" Text="&#xF566;" FontSize="17" /><TextBlock Text="News" /></StackPanel></RadioButton>
         </StackPanel>
         </ScrollViewer>

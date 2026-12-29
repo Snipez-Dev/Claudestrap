@@ -18,12 +18,20 @@ public static class Launch
         return uri.Replace("+launchmode:app+", "+launchmode:play+") + "+placelauncherurl:" + launcher;
     }
 
+    public static Target? TargetFrom(string link)
+    {
+        if (PlaceFrom(link) is not { } place)
+            return null;
+        string? Get(string name) => System.Text.RegularExpressions.Regex.Match(link, name + @"=([0-9a-fA-F\-]{36})") is { Success: true } m ? m.Groups[1].Value : null;
+        return new Target(place, Get("gameInstanceId"), Get("accessCode"));
+    }
+
     public static long? PlaceFrom(string text)
     {
         text = text.Trim();
         if (long.TryParse(text, out long id))
             return id > 0 ? id : null;
-        var m = System.Text.RegularExpressions.Regex.Match(text, @"(?:games/|placeId=)(\d+)");
+        var m = System.Text.RegularExpressions.Regex.Match(text, @"(?:games/|placeId=|//play/)(\d+)");
         return m.Success && long.TryParse(m.Groups[1].Value, out id) ? id : null;
     }
 }

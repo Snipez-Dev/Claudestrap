@@ -13,6 +13,14 @@ public class App : Application
     public static AppSettings Settings { get; private set; } = new();
     public static string Version => typeof(App).Assembly.GetName().Version!.ToString(3);
 
+    public static void Use(AppSettings settings)
+    {
+        Settings = settings;
+        SaveSettings();
+        ApplyTheme();
+        ApplyCorners(settings.Radius);
+    }
+
     public static void SaveSettings() => Store.Save(Paths.Settings, Settings);
 
     public static void ApplyTheme() => Current!.RequestedThemeVariant = Settings.Theme switch
@@ -38,6 +46,7 @@ public class App : Application
         Logger.WriteLine("App", $"Claudestrap for Mac {Version}, macOS {Environment.OSVersion.Version}");
         Settings = Store.Load<AppSettings>(Paths.Settings);
         Accounts.Load();
+        Updates.Cleanup();
         ApplyTheme();
         ApplyCorners(Settings.Radius);
 
@@ -47,7 +56,13 @@ public class App : Application
             desktop.MainWindow = main;
             desktop.Exit += (_, _) => Discord.Close();
             if (this.TryGetFeature<IActivatableLifetime>() is { } life)
-                life.Activated += (_, e) => { if (e.Kind == ActivationKind.Reopen) main.Reopen(); };
+                life.Activated += (_, e) =>
+                {
+                    if (e is ProtocolActivatedEventArgs link)
+                        main.OpenLink(link.Uri.OriginalString);
+                    else if (e.Kind == ActivationKind.Reopen)
+                        main.Reopen();
+                };
             _ = Watcher.Run();
         }
         base.OnFrameworkInitializationCompleted();

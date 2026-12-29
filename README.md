@@ -10,7 +10,7 @@
 
 <p align="center">
   <a href="https://github.com/Snipez-Dev/Claudestrap/releases/latest"><b>Download for Windows</b></a> ·
-  <a href="https://github.com/Snipez-Dev/Claudestrap/releases/tag/mac-v1.0.2"><b>Download for Mac</b></a> ·
+  <a href="https://github.com/Snipez-Dev/Claudestrap/releases/tag/mac-v1.1.0"><b>Download for Mac</b></a> ·
   <a href="Windows/CHANGELOG.md">Changelog</a> ·
   <a href="https://github.com/Snipez-Dev/Claudestrap/issues">Report a problem</a>
 </p>
@@ -48,7 +48,7 @@ check off in the settings. A new release can take about five minutes to show up 
 - **Mods:** custom cursors, death sound, font, skybox, emoji and your own files in the mods folder.
 - **Overlays:** crosshair, clock, monitor refresh counter and screen brightness on top of the game.
 - **Discord status:** show the game you are playing, with an optional join button.
-- **Server browser and history:** find a server by player count or ping, or go back to an earlier one.
+- **Server browser and history:** find a server by player count, ping or region, or go back to an earlier one.
 - **Your own programs:** start them together with Roblox and close them with it.
 - **Themes:** dark, light and colored themes, adjustable corner roundness, and your own launch window.
 - **Studio:** installs and starts Roblox Studio too, separate from the player.
@@ -59,12 +59,12 @@ check off in the settings. A new release can take about five minutes to show up 
 The Mac app is a separate program with the same look. You need a Mac with Apple silicon (M1 or newer) and
 macOS 14 or newer.
 
-1. Download `Claudestrap-Mac.dmg` from the [Mac release](https://github.com/Snipez-Dev/Claudestrap/releases/tag/mac-v1.0.2).
+1. Download `Claudestrap-Mac.dmg` from the [Mac release](https://github.com/Snipez-Dev/Claudestrap/releases/tag/mac-v1.1.0).
 2. Open it and drag Claudestrap into Applications.
 3. Open Claudestrap. macOS blocks it the first time, because the app is not registered with Apple.
 4. Open **System Settings → Privacy & Security**, scroll down and click **Open Anyway**.
 
-This is the first version, so expect a few rough edges, above all when switching accounts. Please
+The Mac version is still new, so expect a few rough edges, above all when switching accounts. Please
 [report](https://github.com/Snipez-Dev/Claudestrap/issues) what does not work.
 
 | | Windows | Mac |
@@ -80,7 +80,9 @@ This is the first version, so expect a few rough edges, above all when switching
 | Several clients at the same time | yes | no |
 | Overlays | yes | no |
 | Skybox and custom launch windows | yes | no |
-| Updates | installs them itself | shows a button that opens the download |
+| Save games as shortcuts | yes | yes |
+| Anime window with ad blocker | yes | no |
+| Updates | installs them itself | installs them with one click |
 
 It installs its own copy of Roblox and leaves the one in your Applications folder alone.
 

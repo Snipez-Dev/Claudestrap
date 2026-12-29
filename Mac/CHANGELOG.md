@@ -1,3 +1,25 @@
+1.1.0
+
+# **Added**
+
+* Claudestrap updates itself with one click
+* The Play button on roblox.com can start games through Claudestrap
+* Save your games and put them on your desktop
+* Region and age of each server in the server browser
+* Total playtime for each game
+* Copy an invite link for your current server
+* Back up and restore your settings and mods
+
+# **Changed**
+
+* Executor Sync still works when the main executor list is offline
+
+# **Fixed**
+
+* The windows can be moved
+* Executors and updates no longer go missing on some networks
+* No more question about closing Roblox when it is already closed
+
 [+] = Added   [/] = Changed or fixed   [-] = Removed
 
 1.0.2

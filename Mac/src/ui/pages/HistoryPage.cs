@@ -1,5 +1,6 @@
 using Avalonia;
 using Avalonia.Controls;
+using Avalonia.Input.Platform;
 using Avalonia.Layout;
 using Avalonia.Media;
 using Avalonia.Media.Imaging;
@@ -22,7 +23,7 @@ public class HistoryPage : Page
     public override void Shown()
     {
         Body.Children.Clear();
-        var games = History.All.GroupBy(v => v.UniverseId != 0 ? v.UniverseId : -v.PlaceId).Select(g => g.First()).ToList();
+        var games = History.All.GroupBy(History.Key).Select(g => g.First()).ToList();
         if (games.Count == 0)
         {
             Body.Children.Add(new StackPanel
@@ -53,12 +54,15 @@ public class HistoryPage : Page
 
     private Border Entry(Visit v)
     {
-        var icon = new Border { Width = 48, Height = 48, CornerRadius = new CornerRadius(6), Margin = new Thickness(0, 0, 14, 0), Background = new SolidColorBrush(Colors.Gray, .15) };
-        _ = LoadIcon(v.Icon, icon);
+        var icon = IconBox(v.Icon);
 
         var buttons = Row();
         if (v == Watcher.Current)
+        {
+            if (v.Kind == ServerKind.Public)
+                buttons.Children.Add(Btn("Copy invite", () => CopyInvite(v)));
             buttons.Children.Add(new Border { Classes = { "tag" }, Child = new TextBlock { Text = "Playing now" } });
+        }
         else
         {
             if (v.Kind == ServerKind.Public || v.AccessCode.Length > 0)
@@ -72,15 +76,36 @@ public class HistoryPage : Page
 
         var text = new StackPanel
         {
-            VerticalAlignment = VerticalAlignment.Center,
+            VerticalAlignment = VerticalAlignment.Center, Margin = new Thickness(0, 0, 12, 0),
             Children =
             {
                 new TextBlock { Text = v.Name.Length > 0 ? v.Name : $"Place {v.PlaceId}", FontWeight = FontWeight.SemiBold, TextTrimming = TextTrimming.CharacterEllipsis },
-                new TextBlock { Text = Details(v), Classes = { "soft" } }
+                new TextBlock { Text = Details(v) + Total(v), Classes = { "soft" }, TextTrimming = TextTrimming.CharacterEllipsis }
             }
         };
         Grid.SetColumn(text, 1);
         return new Border { Classes = { "box" }, Child = new Grid { ColumnDefinitions = new ColumnDefinitions("Auto,*,Auto"), Children = { icon, text, buttons } } };
+    }
+
+    public static Border IconBox(string url)
+    {
+        var icon = new Border { Width = 48, Height = 48, CornerRadius = new CornerRadius(6), Margin = new Thickness(0, 0, 14, 0), Background = new SolidColorBrush(Colors.Gray, .15) };
+        _ = LoadIcon(url, icon);
+        return icon;
+    }
+
+    private async void CopyInvite(Visit v)
+    {
+        if (TopLevel.GetTopLevel(this)?.Clipboard is not { } clip)
+            return;
+        await clip.SetTextAsync(Launch.WebLink(v.PlaceId, v.JobId));
+        Host?.Say("Invite link copied");
+    }
+
+    private static string Total(Visit v)
+    {
+        var t = TimeSpan.FromMinutes(History.Time.GetValueOrDefault(History.Key(v)));
+        return t.TotalMinutes < 1 ? "" : t.TotalHours >= 1 ? $", total {(int)t.TotalHours} h {t.Minutes} min" : $", total {(int)t.TotalMinutes} min";
     }
 
     private static string Details(Visit v)

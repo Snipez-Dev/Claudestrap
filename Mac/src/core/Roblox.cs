@@ -27,7 +27,7 @@ public class Client(string name, string folder, string type, string zip)
 public static class Roblox
 {
     private const string TeamId = "2CFABCH843";
-    private static readonly HttpClient Http = new() { Timeout = Timeout.InfiniteTimeSpan };
+    private static readonly HttpClient Http = Net.Client(Timeout.InfiniteTimeSpan);
 
     public static async Task<string> LiveVersion(Client client)
     {
@@ -74,7 +74,7 @@ public static class Roblox
             Directory.Delete(old, true);
     }
 
-    private static async Task Download(string url, string path, string label, Action<double, string> progress, CancellationToken ct)
+    public static async Task Download(string url, string path, string label, Action<double, string> progress, CancellationToken ct)
     {
         using var res = await Http.GetAsync(url, HttpCompletionOption.ResponseHeadersRead, ct);
         if (res.StatusCode is HttpStatusCode.Forbidden or HttpStatusCode.NotFound)

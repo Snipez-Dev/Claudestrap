@@ -31,6 +31,7 @@
     <Compile Include="..\..\Windows\src\Utility\ReleaseNews.cs" Link="shared\ReleaseNews.cs" />
     <Compile Include="..\..\Windows\src\Utility\RobloxSettingsXml.cs" Link="shared\RobloxSettingsXml.cs" />
     <Compile Include="..\..\Windows\src\Utility\ServerPicker.cs" Link="shared\ServerPicker.cs" />
+    <Compile Include="..\..\Windows\src\Utility\ServerDetails.cs" Link="shared\ServerDetails.cs" />
     <Compile Include="..\..\Windows\src\Models\APIs\Roblox\ServerResponse.cs" Link="shared\ServerResponse.cs" />
     <Compile Include="..\..\Windows\src\Enums\GraphicsProfile.cs" Link="shared\GraphicsProfile.cs" />
     <Compile Include="..\..\Windows\src\Utility\GraphicsProfiles.cs" Link="shared\GraphicsProfiles.cs" />

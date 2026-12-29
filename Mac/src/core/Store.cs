@@ -15,6 +15,7 @@ public class AppSettings
     public bool DiscordJoin { get; set; }
     public bool DiscordCreator { get; set; } = true;
     public string BrowserPlace { get; set; } = "";
+    public List<SavedGame> Games { get; set; } = new();
     public List<Helper> Programs { get; set; } = new();
     public Dictionary<string, JsonElement> Flags { get; set; } = new();
 }
@@ -49,7 +50,8 @@ public static class Store
     {
         string tmp = path + ".tmp";
         File.WriteAllText(tmp, JsonSerializer.Serialize(value, Opts));
-        File.SetUnixFileMode(tmp, UnixFileMode.UserRead | UnixFileMode.UserWrite);
+        if (!OperatingSystem.IsWindows())
+            File.SetUnixFileMode(tmp, UnixFileMode.UserRead | UnixFileMode.UserWrite);
         File.Move(tmp, path, true);
     }
 }

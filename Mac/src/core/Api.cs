@@ -4,7 +4,7 @@ public record Game(long UniverseId, long RootPlaceId, string Name, string Creato
 
 public static class Api
 {
-    public static readonly HttpClient Http = new() { Timeout = TimeSpan.FromSeconds(30) };
+    public static readonly HttpClient Http = Net.Client(TimeSpan.FromSeconds(30));
 
     static Api() => Http.DefaultRequestHeaders.UserAgent.ParseAdd("Claudestrap/" + App.Version);
 

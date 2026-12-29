@@ -19,6 +19,7 @@ public class BrowserPage : Page
     private List<Server> _servers = new();
     private long _loaded;
     private bool _busy;
+    private readonly Dictionary<string, ServerDetails> _details = new();
 
     public BrowserPage()
     {
@@ -79,6 +80,7 @@ public class BrowserPage : Page
             App.SaveSettings();
             _state.Text = _servers.Count == 0 ? "No public servers found." : $"{_servers.Count} servers";
             Fill();
+            await LoadDetails(place);
         }
         catch (Exception ex) when (ex is HttpRequestException or OperationCanceledException or JsonException)
         {
@@ -86,6 +88,17 @@ public class BrowserPage : Page
             _state.Text = "The servers could not be loaded.";
         }
         finally { _busy = false; }
+    }
+
+    private async Task LoadDetails(long place)
+    {
+        try
+        {
+            foreach (var (id, info) in await ServerDetails.Load(Api.Http, place, _servers.Select(s => s.Id).Where(id => !_details.ContainsKey(id)).ToList()))
+                _details[id] = info;
+            Fill();
+        }
+        catch (Exception ex) when (ex is HttpRequestException or OperationCanceledException or JsonException) { App.Logger.WriteLine("BrowserPage::LoadDetails", ex.Message); }
     }
 
     internal void Fill(List<Server>? servers = null)
@@ -105,12 +118,14 @@ public class BrowserPage : Page
         {
             var join = Btn("Join", () => Join(s));
             join.IsEnabled = s.Playing < s.MaxPlayers && s.Id != Watcher.Current?.JobId;
-            var row = new Grid { ColumnDefinitions = new ColumnDefinitions("130,110,110,*,Auto") };
+            _details.TryGetValue(s.Id, out var info);
+            var row = new Grid { ColumnDefinitions = new ColumnDefinitions("62,62,*,84,64,Auto") };
             var cells = new Control[]
             {
-                new TextBlock { Text = $"{s.Playing} / {s.MaxPlayers} players" },
+                new TextBlock { Text = $"{s.Playing} / {s.MaxPlayers}" },
                 new TextBlock { Text = s.Ping > 0 ? $"{s.Ping} ms" : "no ping" },
-                new TextBlock { Text = $"{s.FPS:0} server FPS" },
+                new TextBlock { Text = info?.Region ?? "", TextTrimming = TextTrimming.CharacterEllipsis, Margin = new Thickness(0, 0, 8, 0) },
+                new TextBlock { Text = info?.Age(DateTime.UtcNow) ?? "" },
                 new Border { Classes = { "tag" }, IsVisible = s == closest, HorizontalAlignment = HorizontalAlignment.Left, Child = new TextBlock { Text = "Closest" } },
                 join
             };

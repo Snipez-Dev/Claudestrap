@@ -64,6 +64,8 @@ public static class Watcher
         ReadNew();
     }
 
+    public static async Task<bool> HasWindow() => (await Players()).Window;
+
     private static async Task<(DateTime? Since, bool Window)> Players()
     {
         var res = await Shell.Run("/usr/bin/pgrep", "-x", "RobloxPlayer");
@@ -131,6 +133,7 @@ public static class Watcher
     private static void OnLeft(Visit v)
     {
         App.Logger.WriteLine("Watcher", $"Left place {v.PlaceId}");
+        History.AddTime(v);
         History.Save();
         Discord.Clear();
         Changed?.Invoke();

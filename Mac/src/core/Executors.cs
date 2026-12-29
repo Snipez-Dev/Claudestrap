@@ -15,7 +15,7 @@ public class Executor
 
 public static class Executors
 {
-    private static readonly HttpClient Http = new() { Timeout = TimeSpan.FromSeconds(10) };
+    private static readonly HttpClient Http = Net.Client(TimeSpan.FromSeconds(10));
     private static List<Executor> _list = new();
     private static DateTime _loaded;
 
@@ -28,12 +28,18 @@ public static class Executors
 
         try
         {
-            var all = JsonSerializer.Deserialize<List<Executor>>(await Http.GetStringAsync("https://weao.xyz/api/status/exploits")) ?? new();
+            var all = JsonSerializer.Deserialize<List<Executor>>(await Fetch()) ?? new();
             _list = all.Where(e => e.Platform == "Mac" && e.Hidden != true && e.Title.Length > 0 && Roblox.IsVersion(e.RobloxVersion)).OrderBy(e => e.Title).ToList();
             _loaded = DateTime.UtcNow;
         }
         catch (Exception ex) when (ex is HttpRequestException or OperationCanceledException or JsonException) { App.Logger.WriteException("Executors", ex); }
         return _list;
+    }
+
+    private static async Task<string> Fetch()
+    {
+        try { return await Http.GetStringAsync("https://weao.xyz/api/status/exploits"); }
+        catch (Exception ex) when (ex is HttpRequestException or OperationCanceledException) { return await Http.GetStringAsync("https://weao.gg/api/status/exploits"); }
     }
 
     public static async Task<IReadOnlyList<Executor>> Load()
