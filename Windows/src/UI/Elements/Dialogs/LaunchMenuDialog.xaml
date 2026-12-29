@@ -52,7 +52,7 @@
                                 <Border.Effect>
                                     <DropShadowEffect BlurRadius="20" ShadowDepth="6"
                                                       Direction="270" Opacity="0.45"
-                                                      Color="#C6613F" RenderingBias="Performance" />
+                                                      Color="{DynamicResource ButtonShadow}" RenderingBias="Performance" />
                                 </Border.Effect>
                             </Border>
                             <ContentPresenter HorizontalAlignment="Center" VerticalAlignment="Center" />

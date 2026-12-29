@@ -1,3 +1,13 @@
+1.5.2
+
+# **Changed**
+
+* Buttons, switches and progress bars follow your color theme
+
+# **Fixed**
+
+* Color themes also apply to the launch menu, the loading window and the accounts window
+
 1.5.1
 
 # **Changed**

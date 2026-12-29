@@ -47,15 +47,18 @@ namespace Claudestrap.UI.Elements.Base
             var type = light ? ThemeType.Light : ThemeType.Dark;
 
             _themeService.SetTheme(type);
-            if (light)
-                Accent.Apply(DeepClay, DeepClay, DeepClay, DeepClay);
-            else
-                Accent.Apply(Clay, Clay, MidClay, Clay);
 
             app.Resources["AppLogo"] = BootstrapperIconEx.LoadLogo(light);
 
             var dictionary = (theme == Enums.Theme.Custom ? LoadCustomTheme() : null)
                 ?? new ResourceDictionary { Source = new Uri($"pack://application:,,,/UI/Style/{theme}.xaml") };
+
+            if (light)
+                Accent.Apply(DeepClay, DeepClay, DeepClay, DeepClay);
+            else if (ThemeTint.Apply(dictionary) is { } tint)
+                Accent.Apply(tint.Light, tint.Light, tint.Mid, tint.Light);
+            else
+                Accent.Apply(Clay, Clay, MidClay, Clay);
 
             var merged = app.Resources.MergedDictionaries;
             merged.Add(dictionary);

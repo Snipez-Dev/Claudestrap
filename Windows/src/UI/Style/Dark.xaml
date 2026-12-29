@@ -21,6 +21,7 @@
     <SolidColorBrush x:Key="IconHover" Color="#F5EFEB" />
     <SolidColorBrush x:Key="LineColor" Color="#372A25" />
     <SolidColorBrush x:Key="OrText" Color="#9A877F" />
+    <Color x:Key="ButtonShadow">#C6613F</Color>
     <SolidColorBrush x:Key="ButtonBase" Color="#B5532F" />
     <SolidColorBrush x:Key="ButtonHover" Color="#C6613F" />
     <SolidColorBrush x:Key="ButtonText" Color="#FFFFFF" />
