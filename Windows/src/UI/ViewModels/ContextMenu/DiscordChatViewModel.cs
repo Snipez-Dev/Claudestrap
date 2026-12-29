@@ -64,8 +64,8 @@ namespace Claudestrap.UI.Chat
             for (int i = 0x1F600; i <= 0x1F64F; i++)
                 AllEmojis.Add(char.ConvertFromUtf32(i));
 
-            foreach (var c in "❤️👍😂😮😢😡🎉💯🔥✨😎💖🥰🤯🤔")
-                AllEmojis.Add(c.ToString());
+            foreach (var c in "❤️ 👍 🎉 💯 🔥 ✨ 💖 🥰 🤯 🤔 🤣 🫡 💀 👀".Split(' '))
+                AllEmojis.Add(c);
         }
 
         public void StopAll()

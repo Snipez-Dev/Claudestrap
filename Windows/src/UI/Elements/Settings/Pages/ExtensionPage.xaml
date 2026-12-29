@@ -57,7 +57,7 @@
 
                         <controls:OptionControl Grid.Column="1" HorizontalAlignment="Stretch"
                                                 Header="AniWorld"
-                                                Description="Allows you to watch Anime while using Claudestrap/Roblox.">
+                                                Description="Watch anime in a small window next to Roblox. uBlock Origin is downloaded from GitHub and blocks the ads.">
                             <StackPanel>
                                 <ui:ToggleSwitch IsChecked="{Binding AniWorldenabler, Mode=TwoWay}" />
                                 <ui:Button Content="Open" Margin="0,8,0,0"

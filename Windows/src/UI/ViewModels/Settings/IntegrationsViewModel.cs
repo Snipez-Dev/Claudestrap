@@ -103,6 +103,7 @@ namespace Claudestrap.UI.ViewModels.Settings
                     return;
 
                 App.Settings.Prop.SelectedExecutor = normalized;
+                App.Settings.Prop.ExecutorSyncedVersionGuid = "";
                 OnPropertyChanged(nameof(SelectedExecutor));
                 _ = RefreshExecutorStatusAsync();
             }

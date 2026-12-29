@@ -564,7 +564,7 @@ private void UpdateFilteredLibrary()
                 _rpcClient?.Dispose();
                 _rpcConnected = false;
 
-                const string clientId = "1375529225230094507";
+                const string clientId = "1587263292215402539";
                 _rpcClient = new DRPC.DiscordRpcClient(clientId);
 
                 _rpcClient.OnReady += (sender, e) =>
@@ -629,7 +629,7 @@ private void UpdateFilteredLibrary()
                     State = "Claudestrap Music Player",
                     Assets = new DRPC.Assets
                     {
-                        LargeImageKey = "Claudestrap_logo",
+                        LargeImageKey = "https://raw.githubusercontent.com/Snipez-Dev/Claudestrap/main/Images/Claudestrap.png",
                         LargeImageText = "Claudestrap Music Player"
                     }
                 };
@@ -637,7 +637,6 @@ private void UpdateFilteredLibrary()
             else
             {
                 string loopText = IsLooping ? " (Loop)" : string.Empty;
-                string playIcon = _isPlaying ? "play_icon" : "pause_icon";
 
                 double elapsed = Math.Max(0, PositionSeconds);
                 double total = Math.Max(1, NowPlaying.Duration.TotalSeconds);
@@ -649,14 +648,12 @@ private void UpdateFilteredLibrary()
 
                 presence = new DRPC.RichPresence
                 {
-                    Details = _isPlaying ? $"🎵 {NowPlaying.Title}" : $"⏸️ {NowPlaying.Title}",
-                    State = infoString,
+                    Details = DiscordText.Fit(_isPlaying ? $"🎵 {NowPlaying.Title}" : $"⏸️ {NowPlaying.Title}"),
+                    State = DiscordText.Fit(infoString),
                     Assets = new DRPC.Assets
                     {
-                        LargeImageKey = "Claudestrap_logo",
-                        LargeImageText = "Claudestrap Music Player",
-                        SmallImageKey = playIcon,
-                        SmallImageText = _isPlaying ? "Playing" : "Paused"
+                        LargeImageKey = "https://raw.githubusercontent.com/Snipez-Dev/Claudestrap/main/Images/Claudestrap.png",
+                        LargeImageText = "Claudestrap Music Player"
                     }
                 };
                 if (_isPlaying && total > 1)

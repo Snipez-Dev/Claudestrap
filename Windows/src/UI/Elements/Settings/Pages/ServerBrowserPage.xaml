@@ -21,12 +21,13 @@
             Grid.Row="0"
             Margin="0,0,0,16"
             FontSize="13"
+            TextWrapping="Wrap"
             Foreground="{DynamicResource TextFillColorSecondaryBrush}"
-            Text="Browse public Roblox servers. This info might not be accurate to real ping." />
+            Text="Browse public Roblox servers. The ping is reported by Roblox and may differ from yours. Region and age come from rovalra.com." />
 
         <WrapPanel Grid.Row="1" Orientation="Horizontal" Margin="0,0,0,16">
-            <TextBlock Foreground="{DynamicResource TextFillColorSecondaryBrush}" VerticalAlignment="Center" Margin="0,0,8,0" FontSize="14" Text="Place ID:" />
-            <TextBox x:Name="PlaceIdTextBox" Width="200" Height="34" Margin="0,0,10,0" />
+            <TextBlock Foreground="{DynamicResource TextFillColorSecondaryBrush}" VerticalAlignment="Center" Margin="0,0,8,0" FontSize="14" Text="Game:" />
+            <TextBox x:Name="PlaceIdTextBox" ToolTip="Place ID or link of the game" Width="200" Height="34" Margin="0,0,10,0" />
 
             <TextBlock Margin="20,0,8,0" VerticalAlignment="Center" FontSize="14" Foreground="{DynamicResource TextFillColorSecondaryBrush}" Text="Servers Details:" />
 
@@ -91,11 +92,13 @@
                     </DataGrid.RowStyle>
 
                     <DataGrid.Columns>
+                        <DataGridTextColumn Header="Region" Binding="{Binding Region}" Width="2*" MinWidth="180" IsReadOnly="True"/>
+                        <DataGridTextColumn Header="Players" Binding="{Binding Playing}" Width="*" MinWidth="80" IsReadOnly="True"/>
+                        <DataGridTextColumn Header="Max Players" Binding="{Binding MaxPlayers}" Width="*" MinWidth="110" IsReadOnly="True"/>
+                        <DataGridTextColumn Header="Server FPS" Binding="{Binding FPS, StringFormat=0}" Width="*" MinWidth="100" IsReadOnly="True"/>
+                        <DataGridTextColumn Header="Ping" Binding="{Binding Ping}" Width="*" MinWidth="70" IsReadOnly="True"/>
+                        <DataGridTextColumn Header="Age" Binding="{Binding Age}" Width="*" MinWidth="110" IsReadOnly="True"/>
                         <DataGridTextColumn Header="Server ID" Binding="{Binding Id}" Width="2*" MinWidth="300" IsReadOnly="True"/>
-                        <DataGridTextColumn Header="Players" Binding="{Binding Playing}" Width="*" MinWidth="125" IsReadOnly="True"/>
-                        <DataGridTextColumn Header="Max Players" Binding="{Binding MaxPlayers}" Width="*" MinWidth="125" IsReadOnly="True"/>
-                        <DataGridTextColumn Header="Server FPS" Binding="{Binding FPS}" Width="*" MinWidth="120" IsReadOnly="True"/>
-                        <DataGridTextColumn Header="Ping" Binding="{Binding Ping}" Width="*" MinWidth="100" IsReadOnly="True"/>
                     </DataGrid.Columns>
                 </DataGrid>
             </ScrollViewer>

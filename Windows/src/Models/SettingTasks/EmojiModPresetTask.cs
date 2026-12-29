@@ -13,10 +13,9 @@ namespace Claudestrap.Models.SettingTasks
             if (!File.Exists(_filePath))
                 return null;
 
-            using var fileStream = File.OpenRead(_filePath);
-            string hash = Convert.ToHexString(App.ComputeSha256(fileStream));
+            string hash = MD5Hash.FromFile(_filePath);
 
-            return EmojiTypeEx.Hashes.Where(x => x.Value == hash);
+            return EmojiTypeEx.Hashes.Where(x => string.Equals(x.Value, hash, StringComparison.OrdinalIgnoreCase));
         }
 
         public EmojiModPresetTask() : base("ModPreset", "EmojiFont")
@@ -60,7 +59,7 @@ namespace Claudestrap.Models.SettingTasks
                     );
                 }
             }
-            else if (query is not null && query.Any())
+            else if (NewState == EmojiType.Default && query is not null)
             {
                 Filesystem.AssertReadOnly(_filePath);
                 File.Delete(_filePath);

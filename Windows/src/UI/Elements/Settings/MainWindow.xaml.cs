@@ -1252,10 +1252,10 @@ namespace Claudestrap.UI.Elements.Settings
             if (RootNavigation == null)
                 return;
 
-            var pages = RootNavigation.Items.Concat(RootNavigation.Footer).ToList();
+            var pages = RootNavigation.Items.Concat(RootNavigation.Footer).OfType<NavigationItem>().ToList();
             int page = App.State.Prop.LastPage;
-            if (pages.ElementAtOrDefault(page) is not NavigationItem { PageType: not null })
-                page = pages.FindIndex(x => x is NavigationItem { PageType: not null });
+            if (pages.ElementAtOrDefault(page)?.PageType is null)
+                page = pages.FindIndex(x => x.PageType is not null);
 
             RootNavigation.SelectedPageIndex = page;
             RootNavigation.Navigated += SaveNavigation;

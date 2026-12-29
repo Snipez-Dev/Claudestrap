@@ -215,8 +215,11 @@ namespace Claudestrap.UI.ViewModels.Installer
 
                 _selectedExecutor = value;
                 App.Settings.Prop.ExecutorSyncEnabled = value.Title is not null;
-                if (value.Title is not null)
+                if (value.Title is not null && value.Title != App.Settings.Prop.SelectedExecutor)
+                {
                     App.Settings.Prop.SelectedExecutor = value.Title;
+                    App.Settings.Prop.ExecutorSyncedVersionGuid = "";
+                }
                 App.Settings.Save();
 
                 OnPropertyChanged(nameof(SelectedExecutor));

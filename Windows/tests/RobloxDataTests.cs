@@ -91,6 +91,6 @@ public class RobloxDataTests
         """;
         var news = ReleaseNews.Parse(json);
         Assert.Equal(["Claudestrap 1.2.0", "v1.0.0"], news.Select(x => x.Title));
-        Assert.Equal("Fixed\n- Bold and code docs", news[0].Content);
+        Assert.Equal("Fixed\n• Bold and code docs", news[0].Content);
     }
 }

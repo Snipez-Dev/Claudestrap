@@ -87,8 +87,8 @@
             <TextBlock Grid.Row="2" Grid.Column="1" Foreground="{DynamicResource TextFillColorTertiaryBrush}" Text="{Binding ServerLocation}" Visibility="{Binding ServerLocationVisibility}" />
 
             <!-- Server Uptime / Connected Server -->
-            <TextBlock Grid.Row="3" Grid.Column="0" Margin="0,0,16,12" VerticalAlignment="Center" Text="Server Uptime:" Visibility="Collapsed"/>
-            <TextBlock Grid.Row="3" Grid.Column="1" Foreground="{DynamicResource TextFillColorTertiaryBrush}" Text="{Binding ConnectedServerId}" Visibility="Collapsed"/>
+            <TextBlock Grid.Row="3" Grid.Column="0" Margin="0,0,16,12" VerticalAlignment="Center" Text="Server Age:" Visibility="{Binding ServerUptimeVisibility}"/>
+            <TextBlock Grid.Row="3" Grid.Column="1" Foreground="{DynamicResource TextFillColorTertiaryBrush}" Text="{Binding ServerAge}" Visibility="{Binding ServerUptimeVisibility}" ToolTip="From rovalra.com"/>
 
             <!-- Instance ID -->
             <TextBlock Grid.Row="4" Grid.Column="0" Margin="0,0,16,12" VerticalAlignment="Center" Text="Instance ID:" />

@@ -76,18 +76,11 @@ namespace Claudestrap.UI.ViewModels.ContextMenu
             private set { if (_memoryUsage != value) { _memoryUsage = value; OnPropertyChanged(nameof(MemoryUsage)); } }
         }
 
-        private string _connectedServerId = "Unknown";
-        public string ConnectedServerId
+        private string _serverAge = Strings.Common_Loading;
+        public string ServerAge
         {
-            get => _connectedServerId;
-            private set
-            {
-                if (_connectedServerId != value)
-                {
-                    _connectedServerId = value;
-                    OnPropertyChanged(nameof(ConnectedServerId));
-                }
-            }
+            get => _serverAge;
+            private set { if (_serverAge != value) { _serverAge = value; OnPropertyChanged(nameof(ServerAge)); } }
         }
 
         public ICommand CopyInstanceIdCommand { get; }
@@ -147,14 +140,14 @@ namespace Claudestrap.UI.ViewModels.ContextMenu
             try
             {
                 await UpdateMetricsAsync();
-                await UpdateConnectedServerIdAsync();
+                await UpdateServerAgeAsync();
             }
             catch (Exception ex)
             {
                 Username = Strings.Common_NotAvailable;
                 PlayerCount = Strings.Common_ErrorFetchingPlayerCount;
                 PlayersInGame = Strings.Common_NotAvailable;
-                Uptime = CpuUsage = MemoryUsage = ConnectedServerId = "Error fetching metrics";
+                Uptime = CpuUsage = MemoryUsage = ServerAge = "Error fetching metrics";
                 Console.WriteLine($"ServerInformationViewModel: Error updating metrics: {ex}");
             }
         }
@@ -174,15 +167,16 @@ namespace Claudestrap.UI.ViewModels.ContextMenu
                 var logs = _activityWatcher.Data.PlayerLogs?.Values;
                 if (logs != null && logs.Any())
                 {
-                    var activeCount = logs
+                    var active = logs
                         .Where(p => p != null)
                         .GroupBy(p => p.UserId?.Trim() ?? "")
                         .Select(g => g.OrderByDescending(x => x.Time).First())
-                        .Count(u => string.Equals(u.Type, "added", StringComparison.OrdinalIgnoreCase));
+                        .Where(u => string.Equals(u.Type, "added", StringComparison.OrdinalIgnoreCase))
+                        .ToList();
 
-                    PlayerCount = activeCount.ToString();
+                    PlayerCount = active.Count.ToString();
 
-                    var allPlayers = logs
+                    var allPlayers = active
                         .Where(p => !string.IsNullOrWhiteSpace(p?.Username))
                         .Select(p => p.Username)
                         .Distinct()
@@ -225,91 +219,27 @@ namespace Claudestrap.UI.ViewModels.ContextMenu
         }
 
 
-        private bool _betterRobloxFetched = false;
-        private async Task UpdateConnectedServerIdAsync()
+        private string _ageJob = "";
+        private async Task UpdateServerAgeAsync()
         {
+            var data = _activityWatcher.Data;
+            if (data is null || data.JobId.Length == 0 || data.JobId == _ageJob)
+                return;
+
+            _ageJob = data.JobId;
+            ServerAge = Strings.Common_Loading;
             try
             {
-                if (_betterRobloxFetched)
-                    return;
-
-                _betterRobloxFetched = true;
-
-                string serverId = _activityWatcher.Data?.JobId?.Trim() ?? "Unknown";
-                if (string.IsNullOrEmpty(serverId) || serverId == "Unknown")
-                {
-                    ConnectedServerId = "No server ID found";
-                    Uptime = "Not Available";
-                    return;
-                }
-
-                string apiUrl = $"https://api.betterroblox.com/servers/server/{serverId}";
-                using var http = new HttpClient();
-
-                var response = await http.GetAsync(apiUrl);
-                string json = await response.Content.ReadAsStringAsync();
-
-                using var doc = System.Text.Json.JsonDocument.Parse(json);
-                var root = doc.RootElement;
-                bool success = root.TryGetProperty("success", out var successProp) && successProp.GetBoolean();
-
-                if (!success)
-                {
-                    string errorMsg = root.TryGetProperty("error", out var errProp)
-                        ? errProp.GetString()
-                        : "Unknown error";
-
-                    ConnectedServerId = errorMsg ?? "Server not found In database";
-                    Uptime = "Not Available";
-                    return;
-                }
-
-                var server = root.GetProperty("server");
-
-                string? age = server.TryGetProperty("serverAge", out var ageProp)
-                    ? ageProp.GetString()
-                    : null;
-
-                string? firstSeen = server.TryGetProperty("firstSeen", out var fsProp)
-                    ? fsProp.GetString()
-                    : null;
-
-                string displayUptime;
-
-                if (!string.IsNullOrEmpty(age))
-                {
-                    displayUptime = age;
-                }
-                else if (DateTime.TryParse(firstSeen, out var fsTime))
-                {
-                    var uptime = DateTime.UtcNow - fsTime;
-                    displayUptime = $"{(int)uptime.TotalHours}h {uptime.Minutes}m";
-                }
-                else
-                {
-                    displayUptime = "Unknown";
-                }
-
-                Uptime = displayUptime;
-                ConnectedServerId = displayUptime;
+                var found = await ServerDetails.Load(App.HttpClient, data.PlaceId, new[] { data.JobId });
+                string age = found.TryGetValue(data.JobId, out var info) ? info.Age(DateTime.UtcNow) : "";
+                ServerAge = age.Length > 0 ? age : Strings.Common_NotAvailable;
             }
-            catch (System.Text.Json.JsonException)
+            catch (Exception ex) when (ex is HttpRequestException or TaskCanceledException or System.Text.Json.JsonException)
             {
-                ConnectedServerId = "Invalid JSON response";
-                Uptime = "Unknown";
-            }
-            catch (HttpRequestException ex)
-            {
-                ConnectedServerId = $"Network error ({ex.Message})";
-                Uptime = "Unknown";
-            }
-            catch (Exception ex)
-            {
-                ConnectedServerId = $"Error ({ex.Message})";
-                Uptime = "Error fetching uptime";
+                App.Logger.WriteException("ServerInformationViewModel::UpdateServerAge", ex);
+                ServerAge = Strings.Common_NotAvailable;
             }
         }
-
 
         private void CopyInstanceId()
         {

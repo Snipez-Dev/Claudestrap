@@ -33,7 +33,9 @@
     <Compile Include="..\src\Utility\UpdateHandoff.cs" Link="Source\UpdateHandoff.cs" />
     <Compile Include="..\src\Utility\FastFlagSupportCatalog.cs" Link="Source\FastFlagSupportCatalog.cs" />
     <Compile Include="..\src\Utility\DiagnosticBundle.cs" Link="Source\DiagnosticBundle.cs" />
-    <Compile Include="..\src\RobloxInterfaces\KrypticAPI.cs" Link="Source\KrypticAPI.cs" />
+    <Compile Include="..\src\Utility\DiscordText.cs" Link="Source\DiscordText.cs" />
+    <Compile Include="..\src\Utility\ServerDetails.cs" Link="Source\ServerDetails.cs" />
+    <Compile Include="..\src\Utility\GameLink.cs" Link="Source\GameLink.cs" />
     <Compile Include="..\src\Utility\RestartArguments.cs" Link="Source\RestartArguments.cs" />
     <Compile Include="..\src\Utility\PersistentUpdateDownload.cs" Link="Source\PersistentUpdateDownload.cs" />
     <Compile Include="..\src\Utility\PackageDownload.cs" Link="Source\PackageDownload.cs" />

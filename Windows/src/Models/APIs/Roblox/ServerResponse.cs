@@ -14,5 +14,7 @@ namespace Claudestrap.Models.APIs.Roblox
         public int Ping { get; set; }
         public bool IsLowestPing { get; set; }
         public string? Tooltip { get; set; }
+        public string Region { get; set; } = "";
+        public string Age { get; set; } = "";
     }
 }

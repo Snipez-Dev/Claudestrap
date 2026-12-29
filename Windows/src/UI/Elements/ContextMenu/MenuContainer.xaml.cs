@@ -68,35 +68,6 @@ namespace Claudestrap.UI.Elements.ContextMenu
             return text.Substring(0, take) + dots;
         }
 
-        private void LoadFlags()
-        {
-            try
-            {
-                string modsPath = Path.Combine(Paths.Mods, "ClientSettings");
-                string settingsFile = Path.Combine(modsPath, "ClientAppSettings.json");
-
-                if (!File.Exists(settingsFile))
-                {
-                    Dispatcher.Invoke(() => FlagsTextBlock.Text = "Flags: 0");
-                    return;
-                }
-
-                string json = File.ReadAllText(settingsFile);
-
-                var options = new JsonSerializerOptions { PropertyNameCaseInsensitive = true };
-                var dict = JsonSerializer.Deserialize<Dictionary<string, string>>(json, options);
-
-                int totalFlags = dict?.Count ?? 0;
-
-                Dispatcher.Invoke(() => FlagsTextBlock.Text = $"Flags: {totalFlags}");
-            }
-            catch (Exception ex)
-            {
-                Dispatcher.Invoke(() => FlagsTextBlock.Text = "Flags: Error");
-                Debug.WriteLine($"Error loading flags: {ex.Message}");
-            }
-        }
-
         public MenuContainer(Watcher watcher)
         {
             InitializeComponent();
@@ -671,7 +642,7 @@ namespace Claudestrap.UI.Elements.ContextMenu
             int exStyle = PInvoke.GetWindowLong(hWnd, WINDOW_LONG_PTR_INDEX.GWL_EXSTYLE);
             exStyle |= 0x00000080; //NativeMethods.WS_EX_TOOLWINDOW;
             PInvoke.SetWindowLong(hWnd, WINDOW_LONG_PTR_INDEX.GWL_EXSTYLE, exStyle);
-            LoadFlags();
+            FlagsTextBlock.Text = $"Flags: {App.FastFlags.Prop.Count}";
         }
 
         private void Window_Closed(object sender, EventArgs e) => App.Logger.WriteLine("MenuContainer::Window_Closed", "Context menu container closed");

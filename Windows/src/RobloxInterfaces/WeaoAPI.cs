@@ -19,8 +19,8 @@ namespace Claudestrap.RobloxInterfaces
     public static class WeaoAPI
     {
         private const string UserAgent = "WEAO-3PService";
-        private const string VersionsCurrentUrl = "https://weao.xyz/api/versions/current";
-        private const string ExploitsUrl = "https://weao.xyz/api/status/exploits";
+        private const string VersionsCurrentUrl = "/api/versions/current";
+        private const string ExploitsUrl = "/api/status/exploits";
 
         private const string WindowsPlatform = "Windows";
 
@@ -28,7 +28,7 @@ namespace Claudestrap.RobloxInterfaces
 
         private static readonly HttpClient Http = new()
         {
-            Timeout = TimeSpan.FromSeconds(20)
+            Timeout = TimeSpan.FromSeconds(10)
         };
 
         private static readonly JsonSerializerOptions JsonOpts = new()
@@ -134,7 +134,7 @@ namespace Claudestrap.RobloxInterfaces
                 if (!forceRefresh && _versionsCache != null && (DateTime.UtcNow - _versionsFetchedAt) < CacheTtl)
                     return _versionsCache;
 
-                using var resp = await Http.GetAsync(VersionsCurrentUrl).ConfigureAwait(false);
+                using var resp = await GetAsync(VersionsCurrentUrl).ConfigureAwait(false);
                 if (!resp.IsSuccessStatusCode)
                 {
                     App.Logger.WriteLine(logIdent, $"HTTP {(int)resp.StatusCode} from {VersionsCurrentUrl}");
@@ -178,11 +178,11 @@ namespace Claudestrap.RobloxInterfaces
                 if (!forceRefresh && _executorsCache != null && (DateTime.UtcNow - _executorsFetchedAt) < CacheTtl)
                     return _executorsCache;
 
-                using var resp = await Http.GetAsync(ExploitsUrl).ConfigureAwait(false);
+                using var resp = await GetAsync(ExploitsUrl).ConfigureAwait(false);
                 if (!resp.IsSuccessStatusCode)
                 {
                     App.Logger.WriteLine(logIdent, $"HTTP {(int)resp.StatusCode} from {ExploitsUrl}");
-                    return await AddKrypticAsync(_executorsCache ?? new List<Executor>(), forceRefresh).ConfigureAwait(false);
+                    return _executorsCache ?? new List<Executor>();
                 }
 
                 var body = await resp.Content.ReadAsStringAsync().ConfigureAwait(false);
@@ -192,21 +192,20 @@ namespace Claudestrap.RobloxInterfaces
                     .Where(e =>
                         !e.Hidden
                         && !string.IsNullOrWhiteSpace(e.Title)
-                        && !string.Equals(e.Title, KrypticAPI.ExecutorTitle, StringComparison.OrdinalIgnoreCase)
                         && string.Equals(e.Platform, WindowsPlatform, StringComparison.OrdinalIgnoreCase)
                         && !string.IsNullOrWhiteSpace(e.RbxVersion)
                         && e.RbxVersion.StartsWith("version-", StringComparison.OrdinalIgnoreCase))
                     .OrderBy(e => e.Title, StringComparer.OrdinalIgnoreCase)
                     .ToList();
 
-                _executorsCache = await AddKrypticAsync(filtered, forceRefresh).ConfigureAwait(false);
+                _executorsCache = filtered;
                 _executorsFetchedAt = DateTime.UtcNow;
                 return _executorsCache;
             }
             catch (Exception ex)
             {
                 App.Logger.WriteLine(logIdent, $"Failed: {ex.Message}");
-                return await AddKrypticAsync(_executorsCache ?? new List<Executor>(), forceRefresh).ConfigureAwait(false);
+                return _executorsCache ?? new List<Executor>();
             }
             finally
             {
@@ -214,23 +213,20 @@ namespace Claudestrap.RobloxInterfaces
             }
         }
 
-        private static async Task<List<Executor>> AddKrypticAsync(List<Executor> executors, bool forceRefresh)
+        private static async Task<HttpResponseMessage> GetAsync(string path)
         {
-            var list = executors.Where(e => !string.Equals(e.Title, KrypticAPI.ExecutorTitle, StringComparison.OrdinalIgnoreCase)).ToList();
-            var kryptic = await KrypticAPI.GetSupportedVersionAsync(forceRefresh).ConfigureAwait(false);
-            if (kryptic is null)
-                return list;
-
-            var live = await GetCurrentVersionsAsync(forceRefresh).ConfigureAwait(false);
-            list.Add(new Executor
+            try
             {
-                Title = KrypticAPI.ExecutorTitle,
-                Version = kryptic.Release,
-                RbxVersion = kryptic.VersionGuid,
-                UpdateStatus = string.Equals(kryptic.VersionGuid, live?.Windows, StringComparison.OrdinalIgnoreCase),
-                Platform = WindowsPlatform
-            });
-            return list.OrderBy(e => e.Title, StringComparer.OrdinalIgnoreCase).ToList();
+                var resp = await Http.GetAsync("https://weao.xyz" + path).ConfigureAwait(false);
+                if (resp.IsSuccessStatusCode)
+                    return resp;
+                resp.Dispose();
+            }
+            catch (Exception ex) when (ex is HttpRequestException or TaskCanceledException)
+            {
+                App.Logger.WriteLine("WeaoAPI::GetAsync", $"weao.xyz failed, trying weao.gg: {ex.Message}");
+            }
+            return await Http.GetAsync("https://weao.gg" + path).ConfigureAwait(false);
         }
 
         /// <summary>
@@ -251,9 +247,6 @@ namespace Claudestrap.RobloxInterfaces
         /// </summary>
         public static async Task<string?> ResolveSupportedVersionGuidAsync(string executorTitle, bool forceRefresh = false)
         {
-            if (string.Equals(executorTitle, KrypticAPI.ExecutorTitle, StringComparison.OrdinalIgnoreCase))
-                return await KrypticAPI.GetSupportedVersionGuidAsync(forceRefresh).ConfigureAwait(false);
-
             var executor = await FindExecutorAsync(executorTitle, forceRefresh).ConfigureAwait(false);
             if (executor == null)
                 return null;

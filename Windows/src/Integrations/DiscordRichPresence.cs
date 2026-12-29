@@ -124,8 +124,7 @@ namespace Claudestrap.Integrations
         {
             if (string.IsNullOrEmpty(newValue)) return current;
             if (newValue == "<reset>") return original;
-            if (newValue.Length > maxLength) return current;
-            return newValue;
+            return DiscordText.Fit(newValue, maxLength);
         }
 
         private void UpdateAssets(Assets current, Assets original, RichPresenceImage? data, bool small)
@@ -156,8 +155,8 @@ namespace Claudestrap.Integrations
 
             if (!string.IsNullOrEmpty(data.CustomKey))
             {
-                if (small) current.SmallImageKey = data.CustomKey;
-                else current.LargeImageKey = data.CustomKey;
+                if (small) current.SmallImageKey = DiscordText.Image(data.CustomKey);
+                else current.LargeImageKey = DiscordText.Image(data.CustomKey);
                 return;
             }
 
@@ -170,8 +169,8 @@ namespace Claudestrap.Integrations
 
             if (!string.IsNullOrEmpty(data.HoverText))
             {
-                if (small) current.SmallImageText = data.HoverText;
-                else current.LargeImageText = data.HoverText;
+                if (small) current.SmallImageText = DiscordText.Fit(data.HoverText);
+                else current.LargeImageText = DiscordText.Fit(data.HoverText);
             }
         }
 
@@ -189,35 +188,10 @@ namespace Claudestrap.Integrations
             {
                 await SetCurrentGame();
             }
+            catch (Exception ex) { App.Logger.WriteException("DiscordRichPresence::SetCurrentGame", ex); }
             finally
             {
                 _updateLock.Release();
-            }
-        }
-
-        private int LoadFlags()
-        {
-            try
-            {
-                string modsPath = Path.Combine(Paths.Mods, "ClientSettings");
-                string settingsFile = Path.Combine(modsPath, "ClientAppSettings.json");
-
-                if (!File.Exists(settingsFile))
-                {
-                    return 0;
-                }
-
-                string json = File.ReadAllText(settingsFile);
-
-                var options = new JsonSerializerOptions { PropertyNameCaseInsensitive = true };
-                var dict = JsonSerializer.Deserialize<Dictionary<string, string>>(json, options);
-                int totalFlags = dict?.Count ?? 0;
-
-                return totalFlags;
-            }
-            catch (Exception ex)
-            {
-                return -1;
             }
         }
 
@@ -245,7 +219,7 @@ namespace Claudestrap.Integrations
 
             if (App.Settings.Prop.FFlagRPCDisplayer)
             {
-                totalFlags = LoadFlags();
+                totalFlags = App.FastFlags.Prop.Count;
             }
 
             if (activity.UniverseDetails is null)
@@ -316,6 +290,13 @@ namespace Claudestrap.Integrations
                 : (!string.IsNullOrWhiteSpace(App.Settings.Prop.UseCustomIcon)
                     ? ""
                     : (App.Settings.Prop.GameIconChecked && App.Settings.Prop.GameNameChecked ? universe.Data.Name : ""));
+
+            details = DiscordText.Fit(details);
+            state = DiscordText.Fit(state);
+            largeImageText = DiscordText.Fit(largeImageText);
+            smallText = DiscordText.Fit(smallText);
+            largeImageKey = DiscordText.Image(largeImageKey);
+            smallImage = DiscordText.Image(smallImage);
 
             // Timestamps nur wenn aktiviert
             Timestamps? timestamps = App.Settings.Prop.RpcShowTimestamp
@@ -430,6 +411,8 @@ namespace Claudestrap.Integrations
                     (data.ServerType == ServerType.Reserved && !string.IsNullOrEmpty(data.RPCLaunchData)))
                 {
                     inviteUrl = data.GetInviteDeeplink();
+                    if (Encoding.UTF8.GetByteCount(inviteUrl) > 512)
+                        inviteUrl = data.GetInviteDeeplink(false);
                 }
 
                 if (!string.IsNullOrEmpty(inviteUrl))
@@ -437,7 +420,7 @@ namespace Claudestrap.Integrations
                     string joinLabel = string.IsNullOrWhiteSpace(App.Settings.Prop.RpcJoinButtonLabel)
                         ? "Join server"
                         : App.Settings.Prop.RpcJoinButtonLabel;
-                    buttons.Add(new Button { Label = joinLabel, Url = inviteUrl });
+                    buttons.Add(new Button { Label = DiscordText.Fit(joinLabel, 32), Url = inviteUrl });
                 }
             }
 
@@ -447,7 +430,7 @@ namespace Claudestrap.Integrations
                 string gamePageLabel = string.IsNullOrWhiteSpace(App.Settings.Prop.RpcGamePageButtonLabel)
                     ? "Game Page"
                     : App.Settings.Prop.RpcGamePageButtonLabel;
-                buttons.Add(new Button { Label = gamePageLabel, Url = $"https://www.roblox.com/games/{data.PlaceId}" });
+                buttons.Add(new Button { Label = DiscordText.Fit(gamePageLabel, 32), Url = $"https://www.roblox.com/games/{data.PlaceId}" });
             }
 
             return buttons.ToArray();

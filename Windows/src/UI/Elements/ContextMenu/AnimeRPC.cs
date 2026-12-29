@@ -2,6 +2,7 @@ using DiscordRPC;
 using DiscordRPC.Message;
 using Claudestrap;
 using System.Linq;
+using Claudestrap.Utility;
 
 public static class DiscordManager
 {
@@ -18,20 +19,20 @@ public static class DiscordManager
     {
         if (_client == null) return;
 
-        var rpcButtons = buttons?.Select(b => new DiscordRPC.Button { Label = b.label, Url = b.link }).ToArray();
+        var rpcButtons = buttons?.Select(b => new DiscordRPC.Button { Label = DiscordText.Fit(b.label, 32), Url = b.link }).ToArray();
 
         var assets = new Assets();
 
         if (!string.IsNullOrWhiteSpace(largeImageKey))
         {
-            assets.LargeImageKey = largeImageKey;
-            assets.LargeImageText = title ?? "";
+            assets.LargeImageKey = DiscordText.Image(largeImageKey);
+            assets.LargeImageText = DiscordText.Fit(title);
         }
 
         _client.SetPresence(new DiscordRPC.RichPresence
         {
-            Details = title ?? "",
-            State = stateUrl ?? "",
+            Details = DiscordText.Fit(title),
+            State = DiscordText.Fit(stateUrl),
             Assets = assets,
             Buttons = rpcButtons
         });

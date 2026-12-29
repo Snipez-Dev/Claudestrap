@@ -290,6 +290,8 @@ namespace Claudestrap
 
                 () => Directory.Delete(Paths.Downloads, true),
 
+                () => Directory.Delete(Path.Combine(Paths.Base, "uBlock"), true),
+
                 () => File.Delete(App.State.FileLocation),
 
                 () =>
@@ -317,7 +319,8 @@ namespace Claudestrap
                         }
                     },
                     () => File.Delete(Path.Combine(Paths.Base, "ServerHistory.json")),
-                    () => Directory.Delete(Path.Combine(Paths.Base, "ProfileBackupsAcc"), true)
+                    () => Directory.Delete(Path.Combine(Paths.Base, "ProfileBackupsAcc"), true),
+                    () => Directory.Delete(Path.Combine(Paths.Base, "AniWorld"), true)
                 });
             }
 

@@ -423,6 +423,14 @@ namespace Claudestrap
                     HardwareAcceleration.MinimizeMemoryFootprint();
                 }
 
+                Settings.Prop.PinnedExecutors.Remove("Kryptic");
+                if (Settings.Prop.SelectedExecutor == "Kryptic")
+                {
+                    Settings.Prop.SelectedExecutor = Settings.Prop.ExecutorSyncedVersionGuid = "";
+                    Settings.Prop.ExecutorSyncEnabled = false;
+                    Settings.Save();
+                }
+
                 if (!Locale.SupportedLocales.ContainsKey(Settings.Prop.Locale))
                 {
                     Settings.Prop.Locale = "nil";

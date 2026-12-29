@@ -21,8 +21,9 @@ namespace Claudestrap.UI.Elements.Overlay
         private readonly string saveFilePath;
         private bool _fullscreenNotificationShown = false;
         private double _prevLeft, _prevTop, _prevWidth, _prevHeight;
-        private readonly string allowedUrl = "https://aniworld.to/home";
-        private const string DISCORD_CLIENT_ID = "1481518581354336336";
+        private const string Home = "https://aniworld.to/";
+        private bool _closed;
+        private const string DISCORD_CLIENT_ID = "1587263292215402539";
         private readonly AdBlocker _adBlocker = new();
 
         public AnimeWindow()
@@ -94,224 +95,103 @@ namespace Claudestrap.UI.Elements.Overlay
 
         private async void InitializeWebView()
         {
-            CoreWebView2Environment env = await CoreWebView2Environment.CreateAsync(null, null,
-            new CoreWebView2EnvironmentOptions("--disable-frame-rate-limit --disable-gpu-vsync"));
+            try { await StartWebView(); }
+            catch (Exception ex)
+            {
+                App.Logger.WriteException("AnimeWindow", ex);
+                if (!_closed)
+                    Frontend.ShowMessageBox($"AniWorld could not be opened: {ex.Message}", MessageBoxImage.Warning);
+            }
+        }
+
+        private async Task StartWebView()
+        {
+            var ublock = UBlock.GetAsync();
+            var env = await CoreWebView2Environment.CreateAsync(null, Path.Combine(Paths.Base, "AniWorld"),
+                new CoreWebView2EnvironmentOptions { AreBrowserExtensionsEnabled = true });
             await AnimeWebView.EnsureCoreWebView2Async(env);
             var core = AnimeWebView.CoreWebView2;
 
             core.Settings.AreDefaultScriptDialogsEnabled = false;
             core.Settings.AreDefaultContextMenusEnabled = false;
-
-            #if DEBUG
-            core.Settings.AreDevToolsEnabled = true;
-            #else
             core.Settings.AreDevToolsEnabled = false;
-#endif
 
-            // Start EasyList fetch in background (won't block page load)
-            _ = Task.Run(async () =>
+            if (!await AddUBlock(core, await ublock))
             {
-                try { await _adBlocker.InitializeAsync(); }
-                catch { /* keep base rules if fetch fails */ }
-            });
-
-            // Inject cached EasyList CSS + base rules
-            string injectCssScript = $@"
-        let style = document.createElement('style');
-        style.innerHTML = `{_adBlocker.GetCssInjection()}{AdBlocker.GetCachedCss()}`;
-        document.head.appendChild(style);
-    ";
-            await core.AddScriptToExecuteOnDocumentCreatedAsync(injectCssScript);
-
-            // Inject anti-adblock killer script
-            string antiAdblockScript = _adBlocker.GetAntiAdblockScript();
-            await core.AddScriptToExecuteOnDocumentCreatedAsync(antiAdblockScript);
-
-            string observeEpScript = @"
-        (function() {
-            function sendEpisode() {
-                if (window.location.pathname.startsWith('/home')) return;
-
-                const activeEp = document.querySelector('.ss-list .ssl-item.ep-item.active');
-                const epNumber = activeEp ? activeEp.getAttribute('data-number') : null;
-
-                const posterImg = document.querySelector('.film-poster img');
-                const posterSrc = posterImg ? posterImg.src : null;
-
-                window.chrome.webview.postMessage(JSON.stringify({ number: epNumber, poster: posterSrc }));
+                core.AddWebResourceRequestedFilter("*", CoreWebView2WebResourceContext.All);
+                core.WebResourceRequested += (_, args) =>
+                {
+                    if (_adBlocker.ShouldBlock(args.Request.Uri))
+                        args.Response = env.CreateWebResourceResponse(null, 403, "Blocked", "Content-Type: text/plain");
+                };
             }
 
-            const observer = new MutationObserver(sendEpisode);
-            observer.observe(document.body, { childList: true, subtree: true, attributes: true });
-            setTimeout(sendEpisode, 800);
-        })();
-    ";
-            await core.AddScriptToExecuteOnDocumentCreatedAsync(observeEpScript);
-
-            // Ad-blocking: intercept network requests via WebResourceRequested
-            core.AddWebResourceRequestedFilter("*", CoreWebView2WebResourceContext.Script);
-            core.AddWebResourceRequestedFilter("*", CoreWebView2WebResourceContext.Image);
-            core.AddWebResourceRequestedFilter("*", CoreWebView2WebResourceContext.Stylesheet);
-            core.AddWebResourceRequestedFilter("*", CoreWebView2WebResourceContext.Media);
-            core.AddWebResourceRequestedFilter("*", CoreWebView2WebResourceContext.Font);
-            core.AddWebResourceRequestedFilter("*", CoreWebView2WebResourceContext.XmlHttpRequest);
-            core.AddWebResourceRequestedFilter("*", CoreWebView2WebResourceContext.Fetch);
-            core.WebResourceRequested += (sender, args) =>
+            core.NavigationStarting += (_, args) => args.Cancel = !IsAniWorld(args.Uri);
+            core.NewWindowRequested += (_, args) =>
             {
-                if (_adBlocker.ShouldBlock(args.Request.Uri))
-                {
-                    args.Response = core.Environment.CreateWebResourceResponse(null, 403, "Blocked", "Content-Type: text/plain");
-                }
-            };
-
-            // Controls of nav very nice
-            core.NavigationStarting += (sender, args) =>
-            {
-                if (!args.Uri.StartsWith("https://aniworld.to", StringComparison.OrdinalIgnoreCase))
-                {
-                    args.Cancel = true;
-                }
-            };
-
-            core.NewWindowRequested += (sender, args) =>
-            {
-                if (args.Uri.Contains("login") || args.Uri.Contains("signup"))
-                {
-                    AnimeWebView.Source = new Uri(args.Uri);
-                }
                 args.Handled = true;
+                if (IsAniWorld(args.Uri))
+                    core.Navigate(args.Uri);
             };
+            core.DocumentTitleChanged += async (_, _) => await UpdateDiscord(core);
 
-            core.WebMessageReceived += (sender, args) =>
-            {
-                try
-                {
-                    string url = AnimeWebView.Source.ToString();
-
-                    if (url.Contains("/home"))
-                    {
-                        DiscordManager.UpdatePresence(
-                            "Browsing Anime",
-                            url,
-                            new (string, string)[] { ("AniWorld Home", "https://aniworld.to/home") },
-                            null
-                        );
-                        return;
-                    }
-
-                    string json = args.WebMessageAsJson.Trim('"').Replace("\\\"", "\"");
-                    var epInfo = System.Text.Json.JsonSerializer.Deserialize<EpisodeInfo>(json);
-
-                    string epNumber = epInfo?.number;
-                    string posterUrl = epInfo?.poster;
-
-                    string animeTitle = GetAnimeTitleFromUrl(url);
-                    string discordLabel = epNumber != null ? $"EP | {epNumber} → {animeTitle}" : animeTitle;
-                    string animeDetailsUrl = GetAnimeDetailsUrl(url);
-
-                    DiscordManager.UpdatePresence(
-                        discordLabel,
-                        url,
-                        new (string label, string link)[] { (discordLabel, url), ("Anime Details", animeDetailsUrl) },
-                        posterUrl
-                    );
-                }
-                catch (Exception ex)
-                {
-                    Debug.WriteLine("Failed to update episode info dynamically: " + ex.Message);
-                }
-            };
-
-            core.NavigationCompleted += async (sender, args) =>
-            {
-                if (!args.IsSuccess)
-                    return;
-
-                try
-                {
-                    await Task.Delay(500);
-                    string script = @"
-        (function() {
-            const activeEp = document.querySelector('.ss-list .ssl-item.ep-item.active');
-            const epNumber = activeEp ? activeEp.getAttribute('data-number') : null;
-            const posterImg = document.querySelector('.film-poster img');
-            const posterSrc = posterImg ? posterImg.src : null;
-            return JSON.stringify({ number: epNumber, poster: posterSrc });
-        })();
-        ";
-
-                    string rawResult = await core.ExecuteScriptAsync(script);
-                    string url = AnimeWebView.Source.ToString();
-                    if (url.Contains("/home"))
-                    {
-                        DiscordManager.UpdatePresence(
-                            "Browsing Anime",
-                            url,
-                            new (string, string)[] { ("AniWorld Home", "https://aniworld.to/home") },
-                            null
-                        );
-                        return;
-                    }
-
-                    if (!string.IsNullOrWhiteSpace(rawResult) && rawResult != "null")
-                    {
-                        rawResult = rawResult.Trim('"').Replace("\\\"", "\"");
-                        var epInfo = System.Text.Json.JsonSerializer.Deserialize<EpisodeInfo>(rawResult);
-
-                        string epNumber = epInfo?.number;
-                        string posterUrl = epInfo?.poster;
-                        string animeTitle = GetAnimeTitleFromUrl(url);
-                        string discordLabel = epNumber != null ? $"EP | {epNumber} → {animeTitle}" : animeTitle;
-                        string animeDetailsUrl = GetAnimeDetailsUrl(url);
-
-                        DiscordManager.UpdatePresence(
-                            discordLabel,
-                            url,
-                            new (string label, string link)[] { (discordLabel, url), ("Anime Details", animeDetailsUrl) },
-                            posterUrl
-                        );
-                    }
-                }
-                catch
-                {
-                    string urlFallback = AnimeWebView.Source.ToString();
-                    DiscordManager.UpdatePresence(urlFallback, urlFallback, new (string, string)[0], null);
-                }
-            };
-
-            AnimeWebView.Source = new Uri(allowedUrl);
+            core.Navigate(Home);
         }
 
-        private string GetAnimeTitleFromUrl(string url)
+        private static async Task<bool> AddUBlock(CoreWebView2 core, string? folder)
         {
+            if (folder is null)
+                return false;
+
+            string marker = Path.Combine(Paths.Base, "AniWorld", "ublock.txt");
             try
             {
-                Uri uri = new Uri(url);
-                string[] segments = uri.AbsolutePath.Split('/', StringSplitOptions.RemoveEmptyEntries);
-                if (segments.Length >= 2 && segments[0] == "watch")
+                var old = (await core.Profile.GetBrowserExtensionsAsync()).Where(x => x.Name == "uBlock Origin").ToList();
+                if (old.Count == 1 && File.Exists(marker) && File.ReadAllText(marker) == folder)
                 {
-                    string slug = System.Text.RegularExpressions.Regex.Replace(segments[1], @"-\d+$", "");
-                    return System.Globalization.CultureInfo.CurrentCulture.TextInfo
-                        .ToTitleCase(slug.Replace("-", " "));
+                    await Task.Delay(2500);
+                    return true;
                 }
+
+                foreach (var ext in old)
+                    await ext.RemoveAsync();
+                await core.Profile.AddBrowserExtensionAsync(folder);
+                File.WriteAllText(marker, folder);
+                UBlock.RemoveOthers(folder);
+                await Task.Delay(4000);
+                return true;
             }
-            catch { }
-            return "AniWorld - Home";
+            catch (Exception ex)
+            {
+                App.Logger.WriteException("AnimeWindow::AddUBlock", ex);
+                return false;
+            }
         }
 
-        private string GetAnimeDetailsUrl(string url)
+        private static bool IsAniWorld(string url) =>
+            Uri.TryCreate(url, UriKind.Absolute, out var uri) && uri.Scheme == Uri.UriSchemeHttps && (uri.Host == "aniworld.to" || uri.Host.EndsWith(".aniworld.to"));
+
+        private async Task UpdateDiscord(CoreWebView2 core)
         {
-            try
+            string url = core.Source, title = core.DocumentTitle.Split('|')[0].Trim();
+            if (_closed || !url.StartsWith(Home + "anime/", StringComparison.OrdinalIgnoreCase))
             {
-                Uri uri = new Uri(url);
-                string[] segments = uri.AbsolutePath.Split('/', StringSplitOptions.RemoveEmptyEntries);
-                if (segments.Length >= 2 && segments[0] == "watch")
-                {
-                    return $"https://aniworld.to/{segments[1]}";
-                }
+                DiscordManager.UpdatePresence("Browsing Anime", "on AniWorld", new[] { ("AniWorld", Home) });
+                return;
             }
-            catch { }
-            return url;
+
+            string poster;
+            try { poster = await core.ExecuteScriptAsync("document.querySelector('meta[property=\"og:image\"]')?.content ?? ''"); }
+            catch (Exception) when (_closed) { return; }
+            DiscordManager.UpdatePresence(title, "on AniWorld", new[] { ("Watch on AniWorld", url) }, JsonSerializer.Deserialize<string>(poster));
+        }
+
+        protected override void OnClosed(EventArgs e)
+        {
+            _closed = true;
+            AnimeWebView.Dispose();
+            DiscordManager.Shutdown();
+            base.OnClosed(e);
         }
 
         private void AnimeWindow_Loaded(object sender, RoutedEventArgs e)
@@ -362,38 +242,11 @@ namespace Claudestrap.UI.Elements.Overlay
             base.OnKeyDown(e);
         }
 
-        private async void Watch2GetherButton_Click(object sender, RoutedEventArgs e)
-        {
-            string script = @"
-        const btn = document.querySelector('a[href^=""/watch2gether""]');
-        if(btn) btn.click();
-    ";
-            await AnimeWebView.CoreWebView2.ExecuteScriptAsync(script);
-        }
+        private void HomeButton_Click(object sender, RoutedEventArgs e) => AnimeWebView.CoreWebView2?.Navigate(Home);
 
-        private async void RandomButton_Click(object sender, RoutedEventArgs e)
-        {
-            string script = @"
-        const btn = document.querySelector('a[href^=""/random""]');
-        if(btn) btn.click();
-    ";
-            await AnimeWebView.CoreWebView2.ExecuteScriptAsync(script);
-        }
+        private void NewButton_Click(object sender, RoutedEventArgs e) => AnimeWebView.CoreWebView2?.Navigate(Home + "neue-episoden");
 
-        private async void CommunityButton_Click(object sender, RoutedEventArgs e)
-        {
-            string script = @"
-        const btn = document.querySelector('a[href^=""/community/board""]');
-        if(btn) btn.click();
-    ";
-            await AnimeWebView.CoreWebView2.ExecuteScriptAsync(script);
-        }
-
-        public class EpisodeInfo
-        {
-            public string number { get; set; }
-            public string poster { get; set; }
-        }
+        private void RandomButton_Click(object sender, RoutedEventArgs e) => AnimeWebView.CoreWebView2?.Navigate(Home + "random");
 
         private async void FullscreenButton_Click(object sender, RoutedEventArgs e)
         {

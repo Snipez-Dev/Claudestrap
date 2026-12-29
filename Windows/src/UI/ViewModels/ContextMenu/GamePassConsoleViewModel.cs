@@ -89,12 +89,12 @@ namespace Claudestrap.UI.ViewModels.ContextMenu
             }
         }
 
-        private async Task<string> GetThumbnailUrlAsync(long assetId)
+        private async Task<string?> GetThumbnailUrlAsync(long assetId)
         {
             try
             {
                 if (assetId <= 0)
-                    return "https://tr.rbxcdn.com/6b05f76e9c083963b25a7e4216c86c93/150/150/Image/Png";
+                    return null;
 
                 var thumbUrl = $"https://thumbnails.roblox.com/v1/assets?assetIds={assetId}&size=150x150&format=Png&isCircular=false";
                 using var response = await _httpClient.GetAsync(thumbUrl);
@@ -108,13 +108,11 @@ namespace Claudestrap.UI.ViewModels.ContextMenu
                     .GetProperty("imageUrl")
                     .GetString();
 
-                return string.IsNullOrWhiteSpace(imageUrl)
-                    ? "https://tr.rbxcdn.com/6b05f76e9c083963b25a7e4216c86c93/150/150/Image/Png"
-                    : imageUrl;
+                return string.IsNullOrWhiteSpace(imageUrl) ? null : imageUrl;
             }
             catch
             {
-                return "https://tr.rbxcdn.com/6b05f76e9c083963b25a7e4216c86c93/150/150/Image/Png";
+                return null;
             }
         }
 
@@ -136,7 +134,7 @@ namespace Claudestrap.UI.ViewModels.ContextMenu
         public int? Price { get; set; }
         public GamePassCreator Creator { get; set; } = new();
 
-        public string IconUrl { get; set; } = string.Empty;
+        public string? IconUrl { get; set; }
         public string DisplayPrice { get; set; } = string.Empty;
         public string CreatorName => Creator?.Name ?? "Unknown";
     }

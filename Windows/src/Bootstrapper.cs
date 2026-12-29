@@ -513,9 +513,7 @@ namespace Claudestrap
                     return;
                 }
 
-                string source = string.Equals(executorTitle, KrypticAPI.ExecutorTitle, StringComparison.OrdinalIgnoreCase)
-                    ? "Kryptic API" : "WEAO";
-                App.Logger.WriteLine(LOG_IDENT, $"Sync enabled. Resolving version for '{executorTitle}' via {source}.");
+                App.Logger.WriteLine(LOG_IDENT, $"Sync enabled. Resolving version for '{executorTitle}' via WEAO.");
 
                 var supportedGuid = await Claudestrap.RobloxInterfaces.WeaoAPI
                     .ResolveSupportedVersionGuidAsync(executorTitle, forceRefresh: true)
@@ -523,9 +521,11 @@ namespace Claudestrap
 
                 if (string.IsNullOrWhiteSpace(supportedGuid))
                 {
+                    supportedGuid = App.Settings.Prop.ExecutorSyncedVersionGuid;
                     App.Logger.WriteLine(LOG_IDENT,
-                        $"{source} returned no usable version for '{executorTitle}'. Falling back to live Roblox guid '{_latestVersionGuid}'.");
-                    return;
+                        $"WEAO returned no usable version for '{executorTitle}'. Using the last known one: '{supportedGuid}'.");
+                    if (string.IsNullOrWhiteSpace(supportedGuid))
+                        return;
                 }
 
                 if (string.Equals(supportedGuid, _latestVersionGuid, StringComparison.OrdinalIgnoreCase))
@@ -1793,7 +1793,7 @@ namespace Claudestrap
                 string rel = file.Substring(Paths.Mods.Length + 1);
 
                 if (rel == "README.txt") { File.Delete(file); continue; }
-                if (rel.EndsWith(".lock")) continue;
+                if (rel.EndsWith(".lock") || rel.EndsWith(".bak")) continue;
                 if (rel.EndsWith(".mesh")) continue;
                 if (!App.Settings.Prop.UseFastFlagManager &&
                     string.Equals(rel, "ClientSettings\\ClientAppSettings.json",

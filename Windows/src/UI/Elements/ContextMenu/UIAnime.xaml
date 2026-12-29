@@ -58,11 +58,11 @@
                     <ColumnDefinition Width="Auto"/>
                 </Grid.ColumnDefinitions>
                 
-                <ui:Button x:Name="Watch2GetherButton"
+                <ui:Button x:Name="HomeButton"
             Grid.Column="0"
-            Content="Watch2gether"
-            ToolTip="Watch with friends" Icon="People24"
-            Click="Watch2GetherButton_Click"/>
+            Content="Home"
+            ToolTip="AniWorld start page" Icon="Home24"
+            Click="HomeButton_Click"/>
 
                 <ui:Button x:Name="RandomButton" Icon="PuzzlePiece24"
             Grid.Column="1"
@@ -70,11 +70,11 @@
             ToolTip="Watch random anime"
             Click="RandomButton_Click"/>
 
-                <ui:Button x:Name="CommunityButton" Icon="Comment24"
+                <ui:Button x:Name="NewButton" Icon="New24"
             Grid.Column="3"
-            Content="Community"
-            ToolTip="AniWorld Connect"
-            Click="CommunityButton_Click"/>
+            Content="New"
+            ToolTip="New episodes"
+            Click="NewButton_Click"/>
 
                 <StackPanel Grid.Column="4"/>
 

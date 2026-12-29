@@ -38,6 +38,7 @@ namespace Claudestrap.Utility
                 text = text[version.Length..].TrimStart();
 
             text = Regex.Replace(text, @"(?m)^#{1,6}\s*", "");
+            text = Regex.Replace(text, @"(?m)^[*-] ", "• ");
             text = Regex.Replace(text, @"\[([^\]]+)\]\((https?://[^)]+)\)", "$1");
             return text.Replace("**", "").Replace("`", "");
         }

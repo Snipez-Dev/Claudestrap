@@ -1,3 +1,37 @@
+1.5.0
+
+# **Added**
+
+* uBlock Origin in AniWorld, blocks ads and pop-ups
+* Buttons for the start page and new episodes in AniWorld
+* Region and age of each server in the server browser
+* The server browser accepts game links
+* Server age in Server Information
+
+# **Changed**
+
+* The music player and AniWorld are called Claudestrap on Discord
+* AniWorld uses less of your graphics card while you play
+* Executor Sync still works when the main executor list is offline
+* Removed Kryptic from Executor Sync
+* Removed the Watch2gether and Community buttons from AniWorld
+
+# **Fixed**
+
+* AniWorld opens again
+* The AniWorld status disappears from Discord when you close the window
+* Executor Sync no longer installs the newest Roblox when your executor can't be looked up
+* Discord status works in games with very long names
+* The music player no longer crashes on long song titles
+* The emoji mod can be set back to default
+* The server browser no longer loads everything twice
+* Server Information only lists players who are still there
+* The FastFlag counter no longer shows an error
+* No more error window during a game when the server location is missing
+* Settings open on the News or Extensions page again if you were there last
+* Emojis in the Discord chat are shown correctly
+* Supporters have pictures again
+
 [+] = Added   [/] = Changed or fixed   [-] = Removed
 
 1.4.3

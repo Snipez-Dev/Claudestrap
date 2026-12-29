@@ -35,6 +35,7 @@ namespace Claudestrap.UI.Elements.Settings.Pages
         private string pingSortMode = "Lowest Ping";
         private int rateLimitBackoffSeconds = CooldownSeconds;
         private string lastLoadedPlaceId;
+        private readonly Dictionary<string, ServerDetails> details = new();
 
         public ServerBrowserPage()
         {
@@ -59,7 +60,6 @@ namespace Claudestrap.UI.Elements.Settings.Pages
             };
             debounceTimer.Tick += DebounceTimer_Tick;
 
-            Loaded += Page_Loaded;
             Unloaded += Page_Unloaded;
         }
 
@@ -183,12 +183,13 @@ namespace Claudestrap.UI.Elements.Settings.Pages
         {
             debounceTimer.Stop();
 
-            string newPlaceId = PlaceIdTextBox.Text.Trim();
-            if (string.IsNullOrEmpty(newPlaceId))
+            if (GameLink.PlaceId(PlaceIdTextBox.Text) is not { } place)
             {
                 ClearServers();
                 return;
             }
+
+            string newPlaceId = place.ToString();
 
             if (newPlaceId == lastLoadedPlaceId)
                 return;
@@ -212,8 +213,7 @@ namespace Claudestrap.UI.Elements.Settings.Pages
         {
             if (isUnloaded) return;
 
-            string placeId = PlaceIdTextBox.Text.Trim();
-            if (string.IsNullOrWhiteSpace(placeId))
+            if (GameLink.PlaceId(PlaceIdTextBox.Text) is not { } placeId)
             {
                 ClearServers();
                 return;
@@ -240,6 +240,8 @@ namespace Claudestrap.UI.Elements.Settings.Pages
                 if (response.StatusCode == HttpStatusCode.TooManyRequests)
                 {
                     await HandleRateLimitAsync(token);
+                    if (!token.IsCancellationRequested)
+                        _ = LoadServersAsync(manual, ignoreCooldown: true);
                     return;
                 }
 
@@ -260,6 +262,7 @@ namespace Claudestrap.UI.Elements.Settings.Pages
                 }
 
                 await UpdateServersAsync(result.Data, token);
+                await LoadDetailsAsync(placeId, token);
             }
             catch (OperationCanceledException) { }
             catch (Exception ex)
@@ -293,6 +296,36 @@ namespace Claudestrap.UI.Elements.Settings.Pages
                     ? $"Join Lowest ({lowest.Ping}ms)"
                     : "No Server Detected";
             });
+        }
+
+        private async Task LoadDetailsAsync(long placeId, CancellationToken token)
+        {
+            foreach (var s in allServers.Where(s => details.ContainsKey(s.Id)))
+                ShowDetails(s, details[s.Id]);
+
+            try
+            {
+                var missing = allServers.Select(s => s.Id).Where(id => !details.ContainsKey(id)).ToList();
+                foreach (var (id, info) in await ServerDetails.Load(Http, placeId, missing, token))
+                {
+                    details[id] = info;
+                    if (allServers.FirstOrDefault(s => s.Id == id) is { } server)
+                        ShowDetails(server, info);
+                }
+            }
+            catch (Exception ex) when (ex is HttpRequestException or JsonException)
+            {
+                App.Logger.WriteException("ServerBrowserPage::LoadDetails", ex);
+            }
+
+            if (!token.IsCancellationRequested && !isUnloaded)
+                DataGrid.Items.Refresh();
+        }
+
+        private static void ShowDetails(Server server, ServerDetails info)
+        {
+            server.Region = info.Region;
+            server.Age = info.Age(DateTime.UtcNow);
         }
 
         private async Task HandleRateLimitAsync(CancellationToken token)
@@ -338,8 +371,7 @@ namespace Claudestrap.UI.Elements.Settings.Pages
 
         private void JoinServer(string serverId)
         {
-            string placeId = PlaceIdTextBox.Text.Trim();
-            if (string.IsNullOrEmpty(placeId))
+            if (GameLink.PlaceId(PlaceIdTextBox.Text) is not { } placeId)
                 return;
 
             try
