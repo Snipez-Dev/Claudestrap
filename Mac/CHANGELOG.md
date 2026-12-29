@@ -1,3 +1,11 @@
+1.1.1
+
+# **Changed**
+
+* Claudestrap opens faster
+* Includes the latest security updates
+* Emoji downloads are checked before they are used
+
 1.1.0
 
 # **Added**

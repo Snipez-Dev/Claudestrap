@@ -19,6 +19,12 @@ public static class Presets
         ("Default", null), ("Catmoji", "Catmoji.ttf"), ("Windows 11", "Win1122H2SegoeUIEmoji.ttf"), ("Windows 10", "Win10April2018SegoeUIEmoji.ttf"), ("Windows 8", "Win8.1SegoeUIEmoji.ttf")
     };
 
+    private static readonly Dictionary<string, string> EmojiHashes = new()
+    {
+        ["Catmoji.ttf"] = "98138f398a8cde897074dd2b8d53eca0", ["Win1122H2SegoeUIEmoji.ttf"] = "d50758427673578ddf6c9edcdbf367f5",
+        ["Win10April2018SegoeUIEmoji.ttf"] = "d8a7eecbebf9dfdf622db8ccda63aff5", ["Win8.1SegoeUIEmoji.ttf"] = "2b01c6caabbe95afc92aa63b9bf100f3"
+    };
+
     private static readonly Dictionary<string, string> OldSounds = new()
     {
         ["action_footsteps_plastic.mp3"] = "OldWalk.mp3", ["action_jump.mp3"] = "OldJump.mp3", ["action_get_up.mp3"] = "OldGetUp.mp3",
@@ -103,6 +109,11 @@ public static class Presets
         if (file is null)
             Remove(Emoji);
         else
-            Write(Emoji, await Api.Http.GetByteArrayAsync(EmojiUrl + file));
+        {
+            byte[] font = await Api.Http.GetByteArrayAsync(EmojiUrl + file);
+            if (Convert.ToHexStringLower(System.Security.Cryptography.MD5.HashData(font)) != EmojiHashes[file])
+                throw new IOException("The emoji font is damaged.");
+            Write(Emoji, font);
+        }
     }
 }
