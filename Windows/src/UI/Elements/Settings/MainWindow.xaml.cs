@@ -1080,7 +1080,7 @@ namespace Claudestrap.UI.Elements.Settings
         {
             LoadTabsStructure();
             InitializeNavigation();
-            if (App.Settings.Prop.SnowWOWSOCOOLWpfSnowbtw)
+            if (ParticleKind != "Off")
             {
                 InitSnow();
                 _snowTimer.Start();
@@ -1112,6 +1112,10 @@ namespace Claudestrap.UI.Elements.Settings
             InitSnow();
         }
 
+        private static string ParticleKind =>
+            App.Settings.Prop.BackgroundEffect is "Rain" or "Stars" or "Bubbles" ? App.Settings.Prop.BackgroundEffect
+            : App.Settings.Prop.SnowWOWSOCOOLWpfSnowbtw ? "Snow" : "Off";
+
         private const int FlakeCount = 40;
         private void InitSnow()
         {
@@ -1131,24 +1135,38 @@ namespace Claudestrap.UI.Elements.Settings
 
             for (int i = 0; i < FlakeCount; i++)
             {
-                double size = _snowRandom.Next(2, 6);
-                var ellipse = new Ellipse
+                string kind = ParticleKind;
+                double size = kind == "Bubbles" ? _snowRandom.Next(8, 20) : kind == "Stars" ? _snowRandom.Next(2, 4) : _snowRandom.Next(2, 6);
+                Shape shape = kind == "Rain"
+                    ? new Rectangle { Width = 1.5, Height = size * 4 }
+                    : new Ellipse { Width = size, Height = size };
+                shape.Opacity = _snowRandom.NextDouble() * 0.6 + 0.3;
+                if (kind == "Bubbles")
                 {
-                    Width = size,
-                    Height = size,
-                    Opacity = _snowRandom.NextDouble() * 0.6 + 0.3
-                };
-                ellipse.SetResourceReference(Shape.FillProperty, "IconColor");
-                SnowCanvas.Children.Add(ellipse);
+                    shape.SetResourceReference(Shape.StrokeProperty, "IconColor");
+                    shape.StrokeThickness = 1;
+                }
+                else
+                {
+                    shape.SetResourceReference(Shape.FillProperty, "IconColor");
+                }
+                SnowCanvas.Children.Add(shape);
 
                 _snowflakes.Add(new Snowflake
                 {
-                    Shape = ellipse,
+                    Shape = shape,
                     X = _snowRandom.NextDouble() * width,
                     Y = _snowRandom.NextDouble() * height,
-                    SpeedY = 0.7 + _snowRandom.NextDouble() * 1.5,
-                    DriftX = -0.3 + _snowRandom.NextDouble() * 0.6,
-                    Size = size
+                    SpeedY = kind switch
+                    {
+                        "Rain" => 9 + _snowRandom.NextDouble() * 5,
+                        "Stars" => 0,
+                        "Bubbles" => -(0.4 + _snowRandom.NextDouble() * 0.9),
+                        _ => 0.7 + _snowRandom.NextDouble() * 1.5
+                    },
+                    DriftX = kind is "Rain" or "Stars" ? 0 : -0.3 + _snowRandom.NextDouble() * 0.6,
+                    Size = kind == "Rain" ? size * 4 : size,
+                    Phase = _snowRandom.NextDouble() * Math.PI * 2
                 });
             }
         }
@@ -1159,6 +1177,7 @@ namespace Claudestrap.UI.Elements.Settings
 
             double width = SnowCanvas.ActualWidth;
             double height = SnowCanvas.ActualHeight;
+            bool twinkle = ParticleKind == "Stars";
 
             for (int i = 0; i < _snowflakes.Count; i++)
             {
@@ -1167,8 +1186,15 @@ namespace Claudestrap.UI.Elements.Settings
                 flake.X += flake.DriftX;
 
                 if (flake.Y > height + flake.Size) flake.Y = -flake.Size;
+                else if (flake.Y < -flake.Size) flake.Y = height + flake.Size;
                 if (flake.X < -flake.Size) flake.X = width + flake.Size;
                 else if (flake.X > width + flake.Size) flake.X = -flake.Size;
+
+                if (twinkle)
+                {
+                    flake.Phase += 0.06;
+                    flake.Shape.Opacity = 0.15 + 0.75 * Math.Abs(Math.Sin(flake.Phase));
+                }
 
                 Canvas.SetLeft(flake.Shape, flake.X);
                 Canvas.SetTop(flake.Shape, flake.Y);
@@ -1183,7 +1209,7 @@ namespace Claudestrap.UI.Elements.Settings
         protected override void OnActivated(EventArgs e)
         {
             base.OnActivated(e);
-            if (App.Settings.Prop.SnowWOWSOCOOLWpfSnowbtw)
+            if (ParticleKind != "Off")
                 _snowTimer.Start();
         }
 
@@ -1195,7 +1221,8 @@ namespace Claudestrap.UI.Elements.Settings
 
         private sealed class Snowflake
         {
-            public Ellipse Shape { get; set; } = null!;
+            public Shape Shape { get; set; } = null!;
+            public double Phase { get; set; }
             public double X { get; set; }
             public double Y { get; set; }
             public double SpeedY { get; set; }

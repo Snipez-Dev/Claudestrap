@@ -62,6 +62,7 @@ namespace Claudestrap.Models.Persistable
         public bool RenameClientToEuroTrucks2 { get; set; } = false;
         public bool SnowWOWSOCOOLWpfSnowbtw { get; set; } = false;
         public bool ModernNavigation { get; set; } = false;
+        public string BackgroundEffect { get; set; } = "Off";
 
         public bool MotionBlurOverlay { get; set; } = false;
 

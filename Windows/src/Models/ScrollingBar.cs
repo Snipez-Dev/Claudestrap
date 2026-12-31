@@ -45,7 +45,13 @@ namespace Claudestrap.Helpers
         {
             if (sender is not ScrollViewer sv) return;
             if (IsInsideDataGrid(sv)) return;
-            if (sv.ScrollableHeight <= 0) return;
+            // Only the innermost scrollable list may react, so a dropdown does not also scroll the page behind it
+            var inner = FindScrollTarget(e.OriginalSource as DependencyObject, out bool inPopup);
+            if (inner != sv)
+            {
+                if (inner == null && inPopup) e.Handled = true;
+                return;
+            }
 
             e.Handled = true;
             double delta = -e.Delta * 0.4;
@@ -82,6 +88,25 @@ namespace Claudestrap.Helpers
                 };
                 blur.BeginAnimation(BlurEffect.RadiusProperty, blurAnim);
             }
+        }
+
+        private static ScrollViewer? FindScrollTarget(DependencyObject? node, out bool inPopup)
+        {
+            inPopup = false;
+            while (node != null)
+            {
+                if (node is ScrollViewer viewer && viewer.ScrollableHeight > 0) return viewer;
+
+                var parent = node is Visual ? VisualTreeHelper.GetParent(node) : null;
+                parent ??= LogicalTreeHelper.GetParent(node);
+                if (parent is System.Windows.Controls.Primitives.Popup)
+                {
+                    inPopup = true;
+                    return null;
+                }
+                node = parent;
+            }
+            return null;
         }
 
         private static bool IsInsideDataGrid(DependencyObject obj)

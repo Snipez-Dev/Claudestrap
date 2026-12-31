@@ -33,6 +33,10 @@
                     <ui:ToggleSwitch Background="{DynamicResource SystemAccentBrush}" IsChecked="{Binding Snowww, Mode=TwoWay}" />
                 </controls:OptionControl>
 
+                <controls:OptionControl Header="Background Animation" Description="Rain, stars or bubbles. Replaces the snow. Save and reopen Settings to apply.">
+                    <ComboBox Width="200" ItemsSource="{Binding BackgroundEffects}" SelectedItem="{Binding BackgroundEffect, Mode=TwoWay}" />
+                </controls:OptionControl>
+
                 <controls:OptionControl
             Description="Adds a Smooth ScrollBar Movement (Restart Required)"
             Header="Smooth ScrollBar">

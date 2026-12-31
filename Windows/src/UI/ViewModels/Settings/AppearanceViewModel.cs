@@ -82,6 +82,14 @@ namespace Claudestrap.UI.ViewModels.Settings
             set => App.Settings.Prop.SnowWOWSOCOOLWpfSnowbtw = value;
         }
 
+        public string[] BackgroundEffects { get; } = { "Off", "Rain", "Stars", "Bubbles" };
+
+        public string BackgroundEffect
+        {
+            get => App.Settings.Prop.BackgroundEffect;
+            set => App.Settings.Prop.BackgroundEffect = value;
+        }
+
         public bool ClearFont
         {
             get => App.Settings.Prop.ClearFont;

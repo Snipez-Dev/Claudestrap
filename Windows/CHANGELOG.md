@@ -1,3 +1,13 @@
+1.5.5
+
+# **Added**
+
+* Background Animation under Appearance: Rain, Stars or Bubbles
+
+# **Fixed**
+
+* Scrolling in a dropdown no longer scrolls the page behind it
+
 1.5.4
 
 # **Changed**
