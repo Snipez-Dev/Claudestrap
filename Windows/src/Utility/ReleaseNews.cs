@@ -30,6 +30,24 @@ namespace Claudestrap.Utility
             return list.OrderByDescending(x => x.Date).ToList();
         }
 
+        public static List<Entry> ParseChangelog(string changelog, string releasesJson, string url)
+        {
+            using var doc = JsonDocument.Parse(releasesJson);
+            Version latest = new(0, 0);
+            foreach (var release in doc.RootElement.EnumerateArray())
+                if (!release.GetProperty("draft").GetBoolean()
+                    && Version.TryParse(release.GetProperty("tag_name").GetString()?.TrimStart('v'), out var v) && v > latest)
+                    latest = v;
+
+            // parts: text before the first version, then pairs of version and notes
+            string[] parts = Regex.Split(changelog.Replace("\r\n", "\n"), @"(?m)^(\d+\.\d+\.\d+)[ \t]*$");
+            var list = new List<Entry>();
+            for (int i = 1; i + 1 < parts.Length; i += 2)
+                if (Version.TryParse(parts[i], out var version) && version > latest)
+                    list.Add(new Entry(parts[i], default, Clean(parts[i + 1], parts[i]), url));
+            return list;
+        }
+
         private static string Clean(string body, string tag)
         {
             string text = body.Replace("\r\n", "\n").Trim();

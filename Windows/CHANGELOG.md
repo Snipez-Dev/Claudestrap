@@ -3,6 +3,7 @@
 # **Added**
 
 * Modern UI switch under Appearance: collapsible Core and Configuration groups in the sidebar
+* News also shows update notes for versions without a release yet
 
 # **Changed**
 

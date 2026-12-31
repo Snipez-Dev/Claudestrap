@@ -8,6 +8,8 @@ namespace Claudestrap.UI.ViewModels.Settings
     {
         private static readonly string FeedUrl = $"https://api.github.com/repos/{App.ProjectRepository}/releases?per_page=20";
 
+        private static readonly string ChangelogUrl = $"https://raw.githubusercontent.com/{App.ProjectRepository}/main/Windows/CHANGELOG.md";
+
         private readonly DispatcherTimer _timer = new() { Interval = TimeSpan.FromMinutes(30) };
         private bool _busy;
 
@@ -48,7 +50,18 @@ namespace Claudestrap.UI.ViewModels.Settings
                     offline = true;
                 }
 
-                NewsItems = new(entries.Select(x => new NewsItem { Title = x.Title, Date = x.Date, Content = x.Content, Url = x.Url }));
+                try
+                {
+                    string changelog = await App.HttpClient.GetStringAsync(ChangelogUrl);
+                    string releases = await File.ReadAllTextAsync(CachePath);
+                    entries.InsertRange(0, ReleaseNews.ParseChangelog(changelog, releases, ChangelogUrl));
+                }
+                catch (Exception ex)
+                {
+                    App.Logger.WriteException("NewsViewModel::Changelog", ex);
+                }
+
+                NewsItems = new(entries.Select(x => new NewsItem { Title = x.Title, Date = x.Date == default ? null : x.Date, Content = x.Content, Url = x.Url }));
                 LastUpdatedText = offline ? "Could not reach GitHub, showing saved news" : $"Last updated: {DateTime.Now:g}";
             }
             catch (Exception ex)
