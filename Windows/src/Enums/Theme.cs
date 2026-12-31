@@ -17,6 +17,8 @@ namespace Claudestrap.Enums
         Purple,
         Red,
         Yellow,
-        Custom
+        Custom,
+        Thunderstorm,
+        PolarNight
     }
 }

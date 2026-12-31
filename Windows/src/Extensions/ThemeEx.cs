@@ -37,6 +37,8 @@ namespace Claudestrap.Extensions
             Theme.Berry,
             Theme.Red,
             Theme.Yellow,
+            Theme.Thunderstorm,
+            Theme.PolarNight,
             Theme.Custom
         };
     }

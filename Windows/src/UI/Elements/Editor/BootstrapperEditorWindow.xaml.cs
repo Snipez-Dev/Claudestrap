@@ -165,7 +165,7 @@ namespace Claudestrap.UI.Elements.Editor
         private void LoadHighlightingTheme()
         {
             var theme = App.Settings.Prop.Theme2.GetFinal();
-            string name = $"Editor-Theme-{(theme == Enums.Theme.Custom ? Enums.Theme.Dark : theme)}.xshd";
+            string name = $"Editor-Theme-{(theme is Enums.Theme.Custom or Enums.Theme.Thunderstorm or Enums.Theme.PolarNight ? Enums.Theme.Dark : theme)}.xshd";
             using Stream xmlStream = Resource.GetStream(name);
             using XmlReader reader = XmlReader.Create(xmlStream);
             UIXML.SyntaxHighlighting = HighlightingLoader.Load(reader, HighlightingManager.Instance);

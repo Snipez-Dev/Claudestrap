@@ -3,6 +3,7 @@
     xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
     xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
     xmlns:base="clr-namespace:Claudestrap.UI.Elements.Base"
+    xmlns:controls="clr-namespace:Claudestrap.UI.Elements.Controls"
     xmlns:d="http://schemas.microsoft.com/expression/blend/2008"
     xmlns:dmodels="clr-namespace:Claudestrap.UI.ViewModels.Settings"
     xmlns:mc="http://schemas.openxmlformats.org/markup-compatibility/2006"
@@ -84,7 +85,7 @@
 
         </Grid>
 
-        <Canvas x:Name="SnowCanvas"
+        <controls:ParticleCanvas
                 Grid.RowSpan="3"
                 IsHitTestVisible="False"
                 Panel.ZIndex="0" />

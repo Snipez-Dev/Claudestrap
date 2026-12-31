@@ -582,6 +582,12 @@ If not, then please report this exception through a [GitHub issue]({1}) along wi
 	<data name="Enums.Theme.Purple" xml:space="preserve">
     <value>Purple</value>
   </data>
+	<data name="Enums.Theme.Thunderstorm" xml:space="preserve">
+	  <value>Thunderstorm</value>
+	</data>
+	<data name="Enums.Theme.PolarNight" xml:space="preserve">
+	  <value>Polar Night</value>
+	</data>
 	<data name="Enums.Theme.Berry" xml:space="preserve">
     <value>Berry</value>
   </data>

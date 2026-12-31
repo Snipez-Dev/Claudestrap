@@ -31,9 +31,6 @@ namespace Claudestrap.UI.Elements.Settings
     public partial class MainWindow : INavigationWindow
     {
         private Models.Persistable.WindowState _state => App.State.Prop.SettingsWindow;
-        private readonly Random _snowRandom = new();
-        private readonly List<Snowflake> _snowflakes = new();
-        private readonly DispatcherTimer _snowTimer;
         private AppearanceViewModel _appearanceViewModel;
         private DispatcherTimer _backgroundUpdateTimer;
         private string? _currentBackgroundPath;
@@ -63,11 +60,6 @@ namespace Claudestrap.UI.Elements.Settings
             ApplyBackgroundSettings();
             GlobalSearchBox.LostFocus += GlobalSearchBox_LostFocus;
             UpdateFastFlagEditorVisibility();
-            _snowTimer = new DispatcherTimer(DispatcherPriority.Background)
-            {
-                Interval = TimeSpan.FromMilliseconds(50)
-            };
-            _snowTimer.Tick += SnowTimer_Tick;
             _currentBackgroundPath = _appearanceViewModel.BackgroundFilePath;
 
             _backgroundUpdateTimer = new DispatcherTimer
@@ -76,8 +68,6 @@ namespace Claudestrap.UI.Elements.Settings
             };
             _backgroundUpdateTimer.Tick += BackgroundUpdateTimer_Tick;
             _backgroundUpdateTimer.Start();
-
-            SizeChanged += MainWindow_SizeChanged;
 
             RootFrame.Navigated += RootFrame_Navigated;
 
@@ -1080,155 +1070,8 @@ namespace Claudestrap.UI.Elements.Settings
         {
             LoadTabsStructure();
             InitializeNavigation();
-            if (ParticleKind != "Off")
-            {
-                InitSnow();
-                _snowTimer.Start();
-                if (SnowCanvas != null)
-                    SnowCanvas.Visibility = Visibility.Visible;
-            }
-            else
-            {
-                if (SnowCanvas != null)
-                    SnowCanvas.Visibility = Visibility.Collapsed;
-            }
         }
 
-        private Size _lastSnowCanvasSize = Size.Empty;
-        private void MainWindow_SizeChanged(object? sender, SizeChangedEventArgs e)
-        {
-            if (SnowCanvas == null)
-                return;
-
-            var newSize = new Size(SnowCanvas.ActualWidth, SnowCanvas.ActualHeight);
-            if (newSize.Width <= 0 || newSize.Height <= 0)
-                return;
-            const double minDelta = 20.0;
-            if (Math.Abs(newSize.Width - _lastSnowCanvasSize.Width) < minDelta &&
-                Math.Abs(newSize.Height - _lastSnowCanvasSize.Height) < minDelta)
-                return;
-
-            _lastSnowCanvasSize = newSize;
-            InitSnow();
-        }
-
-        private static string ParticleKind =>
-            App.Settings.Prop.BackgroundEffect is "Rain" or "Stars" or "Bubbles" ? App.Settings.Prop.BackgroundEffect
-            : App.Settings.Prop.SnowWOWSOCOOLWpfSnowbtw ? "Snow" : "Off";
-
-        private const int FlakeCount = 40;
-        private void InitSnow()
-        {
-            if (SnowCanvas == null) return;
-
-            double width = SnowCanvas.ActualWidth;
-            double height = SnowCanvas.ActualHeight;
-
-            if (width <= 0 || height <= 0)
-                return;
-
-            if (_snowflakes.Count == FlakeCount)
-                return;
-
-            _snowflakes.Clear();
-            SnowCanvas.Children.Clear();
-
-            for (int i = 0; i < FlakeCount; i++)
-            {
-                string kind = ParticleKind;
-                double size = kind == "Bubbles" ? _snowRandom.Next(8, 20) : kind == "Stars" ? _snowRandom.Next(2, 4) : _snowRandom.Next(2, 6);
-                Shape shape = kind == "Rain"
-                    ? new Rectangle { Width = 1.5, Height = size * 4 }
-                    : new Ellipse { Width = size, Height = size };
-                shape.Opacity = _snowRandom.NextDouble() * 0.6 + 0.3;
-                if (kind == "Bubbles")
-                {
-                    shape.SetResourceReference(Shape.StrokeProperty, "IconColor");
-                    shape.StrokeThickness = 1;
-                }
-                else
-                {
-                    shape.SetResourceReference(Shape.FillProperty, "IconColor");
-                }
-                SnowCanvas.Children.Add(shape);
-
-                _snowflakes.Add(new Snowflake
-                {
-                    Shape = shape,
-                    X = _snowRandom.NextDouble() * width,
-                    Y = _snowRandom.NextDouble() * height,
-                    SpeedY = kind switch
-                    {
-                        "Rain" => 9 + _snowRandom.NextDouble() * 5,
-                        "Stars" => 0,
-                        "Bubbles" => -(0.4 + _snowRandom.NextDouble() * 0.9),
-                        _ => 0.7 + _snowRandom.NextDouble() * 1.5
-                    },
-                    DriftX = kind is "Rain" or "Stars" ? 0 : -0.3 + _snowRandom.NextDouble() * 0.6,
-                    Size = kind == "Rain" ? size * 4 : size,
-                    Phase = _snowRandom.NextDouble() * Math.PI * 2
-                });
-            }
-        }
-
-        private void UpdateSnow()
-        {
-            if (SnowCanvas == null) return;
-
-            double width = SnowCanvas.ActualWidth;
-            double height = SnowCanvas.ActualHeight;
-            bool twinkle = ParticleKind == "Stars";
-
-            for (int i = 0; i < _snowflakes.Count; i++)
-            {
-                var flake = _snowflakes[i];
-                flake.Y += flake.SpeedY;
-                flake.X += flake.DriftX;
-
-                if (flake.Y > height + flake.Size) flake.Y = -flake.Size;
-                else if (flake.Y < -flake.Size) flake.Y = height + flake.Size;
-                if (flake.X < -flake.Size) flake.X = width + flake.Size;
-                else if (flake.X > width + flake.Size) flake.X = -flake.Size;
-
-                if (twinkle)
-                {
-                    flake.Phase += 0.06;
-                    flake.Shape.Opacity = 0.15 + 0.75 * Math.Abs(Math.Sin(flake.Phase));
-                }
-
-                Canvas.SetLeft(flake.Shape, flake.X);
-                Canvas.SetTop(flake.Shape, flake.Y);
-            }
-        }
-
-        private void SnowTimer_Tick(object? sender, EventArgs e)
-        {
-            UpdateSnow();
-        }
-
-        protected override void OnActivated(EventArgs e)
-        {
-            base.OnActivated(e);
-            if (ParticleKind != "Off")
-                _snowTimer.Start();
-        }
-
-        protected override void OnDeactivated(EventArgs e)
-        {
-            base.OnDeactivated(e);
-            _snowTimer.Stop();
-        }
-
-        private sealed class Snowflake
-        {
-            public Shape Shape { get; set; } = null!;
-            public double Phase { get; set; }
-            public double X { get; set; }
-            public double Y { get; set; }
-            public double SpeedY { get; set; }
-            public double DriftX { get; set; }
-            public double Size { get; set; }
-        }
 
         #region Initialization
 

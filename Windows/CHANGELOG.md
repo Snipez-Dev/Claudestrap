@@ -1,3 +1,20 @@
+1.5.6
+
+# **Added**
+
+* Thunderstorm and Polar Night themes with their own colors and effects
+* Thunderstorm and Polar Night can also be picked as Background Animation
+* Background effects also show in the Fluent loading windows
+* A shooting star passes by every 30 to 60 seconds
+
+# **Changed**
+
+* Stars twinkle more softly and rain runs smoother
+
+# **Fixed**
+
+* Smooth scrolling no longer blurs and feels less delayed
+
 1.5.5
 
 # **Added**

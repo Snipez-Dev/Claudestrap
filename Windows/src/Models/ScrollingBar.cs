@@ -4,7 +4,6 @@ using System.Windows.Controls;
 using System.Windows.Input;
 using System.Windows.Media;
 using System.Windows.Media.Animation;
-using System.Windows.Media.Effects;
 
 namespace Claudestrap.Helpers
 {
@@ -55,39 +54,24 @@ namespace Claudestrap.Helpers
 
             e.Handled = true;
             double delta = -e.Delta * 0.4;
-            double target = Math.Max(0, Math.Min((double)sv.GetValue(TargetOffsetProperty) + delta, sv.ScrollableHeight));
+            double current = sv.VerticalOffset;
+            double pending = (double)sv.GetValue(TargetOffsetProperty);
+            // after dragging the scrollbar the stored target is stale, so continue from what is on screen
+            if (Math.Abs(pending - current) > 300) pending = current;
+            double target = Math.Max(0, Math.Min(pending + delta, sv.ScrollableHeight));
             sv.SetValue(TargetOffsetProperty, target);
 
             var animation = new DoubleAnimation
             {
-                From = (double)sv.GetValue(VerticalOffsetProxyProperty),
+                From = current,
                 To = target,
-                Duration = TimeSpan.FromMilliseconds(250),
+                Duration = TimeSpan.FromMilliseconds(160),
                 EasingFunction = new CubicEase { EasingMode = EasingMode.EaseOut }
             };
             animation.FillBehavior = FillBehavior.Stop;
             animation.Completed += (s, a) => sv.SetValue(VerticalOffsetProxyProperty, target);
 
             sv.BeginAnimation(VerticalOffsetProxyProperty, animation);
-
-            if (Math.Abs(e.Delta) > 30)
-            {
-                if (!(sv.Effect is BlurEffect blur))
-                {
-                    blur = new BlurEffect { Radius = 0 };
-                    sv.Effect = blur;
-                }
-
-                var blurAnim = new DoubleAnimation
-                {
-                    From = 2,
-                    To = 0,
-                    Duration = TimeSpan.FromMilliseconds(150),
-                    EasingFunction = new CubicEase { EasingMode = EasingMode.EaseOut },
-                    FillBehavior = FillBehavior.Stop
-                };
-                blur.BeginAnimation(BlurEffect.RadiusProperty, blurAnim);
-            }
         }
 
         private static ScrollViewer? FindScrollTarget(DependencyObject? node, out bool inPopup)

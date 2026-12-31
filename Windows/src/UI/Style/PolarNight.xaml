@@ -1,0 +1,20 @@
+<ResourceDictionary xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
+                    xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+                    xmlns:base="clr-namespace:Claudestrap.UI.Elements.Base">
+
+    <SolidColorBrush x:Key="NewTextEditorBackground" Color="#070F17" />
+    <SolidColorBrush x:Key="NewTextEditorForeground" Color="#F0E6F6" />
+    <SolidColorBrush x:Key="NewTextEditorLink" Color="#5CF2C0" />
+    <SolidColorBrush x:Key="PrimaryBackgroundBrush" Color="#070F17" />
+    <Color x:Key="ControlFillColorDefault">#070F17</Color>
+    <Color x:Key="WindowBackgroundColorPrimary">#0C3B37</Color>
+    <Color x:Key="WindowBackgroundColorSecondary">#13243F</Color>
+    <Color x:Key="WindowBackgroundColorThird">#1D1438</Color>
+    <Color x:Key="WindowBackgroundColorPrimaryWithOpacity">#800C3B37</Color>
+    <Color x:Key="WindowBackgroundColorSecondaryWithOpacity">#8013243F</Color>
+    <Color x:Key="WindowBackgroundColorThirdWithOpacity">#801D1438</Color>
+    <SolidColorBrush x:Key="WindowBackgroundPrimaryBrushWithOpacity" Color="{StaticResource WindowBackgroundColorPrimaryWithOpacity}" />
+    <SolidColorBrush x:Key="WindowBackgroundSecondaryBrushWithOpacity" Color="{StaticResource WindowBackgroundColorSecondaryWithOpacity}" />
+    <SolidColorBrush x:Key="WindowBackgroundThirdBrushWithOpacity" Color="{StaticResource WindowBackgroundColorThirdWithOpacity}" />
+
+</ResourceDictionary>
