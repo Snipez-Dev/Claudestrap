@@ -1267,14 +1267,49 @@ namespace Claudestrap.UI.Elements.Settings
             }
 
             var timer = new DispatcherTimer { Interval = TimeSpan.FromSeconds(15) };
+            NavigationItem? opened = null;
+
+            void Slide(NavigationItem child, bool show)
+            {
+                var duration = TimeSpan.FromMilliseconds(220);
+                var ease = new System.Windows.Media.Animation.CubicEase { EasingMode = System.Windows.Media.Animation.EasingMode.EaseOut };
+                double from = child.Visibility == Visibility.Visible ? child.ActualHeight : 0;
+                child.Visibility = Visibility.Visible;
+                child.ClipToBounds = true;
+                child.Measure(new Size(double.PositiveInfinity, double.PositiveInfinity));
+                double full = Math.Max(48, child.DesiredSize.Height);
+
+                var height = new System.Windows.Media.Animation.DoubleAnimation(from, show ? full : 0, duration) { EasingFunction = ease };
+                height.Completed += (_, _) =>
+                {
+                    // a newer hover may have reversed the direction while this one was running
+                    bool wanted = groups.Any(g => g.Header == opened && g.Children.Contains(child));
+                    if (wanted)
+                        child.BeginAnimation(MaxHeightProperty, null);
+                    else
+                        child.Visibility = Visibility.Collapsed;
+                };
+                child.BeginAnimation(MaxHeightProperty, height);
+                child.BeginAnimation(OpacityProperty, new System.Windows.Media.Animation.DoubleAnimation(show ? 1 : 0, duration));
+            }
+
             void Open(NavigationItem? header)
             {
-                foreach (var group in groups)
-                    foreach (var child in group.Children)
-                        child.Visibility = group.Header == header ? Visibility.Visible : Visibility.Collapsed;
                 timer.Stop();
                 if (header is not null)
                     timer.Start();
+                if (header == opened)
+                    return;
+                opened = header;
+
+                foreach (var group in groups)
+                {
+                    bool show = group.Header == header;
+                    group.Header.Icon = show ? Wpf.Ui.Common.SymbolRegular.ChevronUp24 : Wpf.Ui.Common.SymbolRegular.ChevronDown24;
+                    foreach (var child in group.Children)
+                        if (show || child.Visibility == Visibility.Visible)
+                            Slide(child, show);
+                }
             }
             timer.Tick += (_, _) => Open(null);
             Closed += (_, _) => timer.Stop();
@@ -1286,8 +1321,10 @@ namespace Claudestrap.UI.Elements.Settings
                 header.Opacity = 1;
                 header.MouseEnter += (_, _) => Open(header);
                 header.PreviewMouseLeftButtonUp += (_, _) => Open(header);
+                header.Icon = Wpf.Ui.Common.SymbolRegular.ChevronDown24;
+                foreach (var child in group.Children)
+                    child.Visibility = Visibility.Collapsed;
             }
-            Open(null);
         }
 
         private void InitializeNavigation()

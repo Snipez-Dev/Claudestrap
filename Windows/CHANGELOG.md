@@ -1,3 +1,9 @@
+1.5.4
+
+# **Changed**
+
+* Modern UI: Core and Configuration show an arrow and open and close with an animation
+
 1.5.3
 
 # **Added**
