@@ -1247,6 +1247,49 @@ namespace Claudestrap.UI.Elements.Settings
             }
         }
 
+        private void ApplyModernNavigation()
+        {
+            if (!App.Settings.Prop.ModernNavigation)
+                return;
+
+            var groups = new List<(NavigationItem Header, List<NavigationItem> Children)>();
+            List<NavigationItem>? current = null;
+            foreach (object entry in RootNavigation.Items)
+            {
+                if (entry is not NavigationItem item)
+                    current = null;
+                else if (item.Content as string is "Core" or "Configuration")
+                    groups.Add((item, current = new List<NavigationItem>()));
+                else if (item.PageType is not null)
+                    current?.Add(item);
+                else
+                    current = null;
+            }
+
+            var timer = new DispatcherTimer { Interval = TimeSpan.FromSeconds(15) };
+            void Open(NavigationItem? header)
+            {
+                foreach (var group in groups)
+                    foreach (var child in group.Children)
+                        child.Visibility = group.Header == header ? Visibility.Visible : Visibility.Collapsed;
+                timer.Stop();
+                if (header is not null)
+                    timer.Start();
+            }
+            timer.Tick += (_, _) => Open(null);
+            Closed += (_, _) => timer.Stop();
+
+            foreach (var group in groups)
+            {
+                NavigationItem header = group.Header;
+                header.IsEnabled = true;
+                header.Opacity = 1;
+                header.MouseEnter += (_, _) => Open(header);
+                header.PreviewMouseLeftButtonUp += (_, _) => Open(header);
+            }
+            Open(null);
+        }
+
         private void InitializeNavigation()
         {
             if (RootNavigation == null)
@@ -1259,6 +1302,7 @@ namespace Claudestrap.UI.Elements.Settings
 
             RootNavigation.SelectedPageIndex = page;
             RootNavigation.Navigated += SaveNavigation;
+            ApplyModernNavigation();
         }
 
         #endregion

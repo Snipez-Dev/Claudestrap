@@ -70,6 +70,12 @@ namespace Claudestrap.UI.ViewModels.Settings
             PopulateCustomThemes();
         }
 
+        public bool ModernNavigation
+        {
+            get => App.Settings.Prop.ModernNavigation;
+            set => App.Settings.Prop.ModernNavigation = value;
+        }
+
         public bool Snowww
         {
             get => App.Settings.Prop.SnowWOWSOCOOLWpfSnowbtw;

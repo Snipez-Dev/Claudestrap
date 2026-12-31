@@ -61,6 +61,7 @@ namespace Claudestrap.Models.Persistable
         public bool ShowServerDetailsUI { get; set; } = false;
         public bool RenameClientToEuroTrucks2 { get; set; } = false;
         public bool SnowWOWSOCOOLWpfSnowbtw { get; set; } = false;
+        public bool ModernNavigation { get; set; } = false;
 
         public bool MotionBlurOverlay { get; set; } = false;
 

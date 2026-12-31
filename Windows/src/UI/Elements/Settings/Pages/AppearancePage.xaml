@@ -23,6 +23,10 @@
             </ui:CardExpander.Header>
             <StackPanel>
 
+                <controls:OptionControl Header="Modern UI" Description="Collapsible sidebar groups. Save and reopen Settings to apply.">
+                    <ui:ToggleSwitch IsChecked="{Binding ModernNavigation, Mode=TwoWay}" />
+                </controls:OptionControl>
+
                 <controls:OptionControl
             Description="Adds Snow to Claudestraps background (Restart Required)"
             Header="Background Snow">
@@ -203,7 +207,7 @@
                         </Grid.ColumnDefinitions>
                         <StackPanel Grid.Column="0">
                             <TextBlock FontSize="14" Text="Launcher" />
-                            <TextBlock FontSize="12" Text="{x:Static resources:Strings.Menu_Appearance_Style_Description}" Foreground="{DynamicResource TextFillColorTertiaryBrush}"  />
+                            <TextBlock FontSize="12" Text="{x:Static resources:Strings.Menu_Appearance_Style_Description}" TextWrapping="Wrap" Margin="0,0,16,0" Foreground="{DynamicResource TextFillColorTertiaryBrush}"  />
                         </StackPanel>
                         <ComboBox Width="200" Padding="10,5,10,5" ItemsSource="{Binding Dialogs, Mode=OneTime}" Text="{Binding Dialog, Mode=TwoWay}" Grid.Column="1">
                             <ComboBox.ItemTemplate>

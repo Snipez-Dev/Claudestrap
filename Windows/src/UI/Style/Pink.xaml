@@ -5,6 +5,6 @@
     <SolidColorBrush x:Key="PrimaryBackgroundColor" Color="#19000000" />
     <Color x:Key="ControlFillColorDefault">#8C444444</Color>
     <Color x:Key="WindowBackgroundColorPrimary">#8C000000</Color>
-    <Color x:Key="WindowBackgroundColorSecondary">#B3009B</Color>
+    <Color x:Key="WindowBackgroundColorSecondary">#5C2A50</Color>
     <Color x:Key="WindowBackgroundColorThird">#8C000000</Color>
 </ResourceDictionary>

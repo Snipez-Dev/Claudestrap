@@ -1,3 +1,17 @@
+1.5.3
+
+# **Added**
+
+* Modern UI switch under Appearance: collapsible Core and Configuration groups in the sidebar
+
+# **Changed**
+
+* Pink, Red, Cyan, Blue, Green, Yellow and Orange themes are less intense
+
+# **Fixed**
+
+* The Launcher description under Appearance is no longer cut off
+
 1.5.2
 
 # **Changed**
